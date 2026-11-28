@@ -19,6 +19,8 @@
 #include "entities/collision_bounds.h"
 #include "entities/collision_box.h"
 #include "entities/entity_dimensions.h"
+#include "entities/furniture_collision.h"
+#include "furniture_geometry.h"
 #include "farm/animals/animal_species.h"
 #include "farm/decorations/decoration.h"
 #include "farm/decorations/decoration_items.h"
@@ -391,7 +393,6 @@ void FarmTomlReader::validateInitialPlacements(const FarmLayout& layout,
         blocksMovement.push_back(true);
     }
 
-    const CollisionBox decorationBox{entity_dimensions::DECORATION};
     for (const auto& spawn : layout.decorations) {
         if (!validBase(spawn.base) || !decoration_items::isDecoration(spawn.item)) {
             invalid(server_constants::FARM_FURNITURE, server_constants::UNSUPPORTED_FURNITURE_OR_POSITION);
@@ -402,11 +403,12 @@ void FarmTomlReader::validateInitialPlacements(const FarmLayout& layout,
             invalid(server_constants::FARM_FURNITURE, server_constants::FURNITURE_OVERLAPS_OR_IS_OUTSIDE_THE_MAP);
         }
         occupiedBounds.push_back(bounds);
-        blocksMovement.push_back(spawn.item != ItemId::BeigeRug && spawn.item != ItemId::BlueRug);
+        blocksMovement.push_back(furnitureGeometry(decoration_items::furnitureFor(spawn.item), Direction::Down).blocksMovement);
     }
 
+    const auto chestBox = furnitureCollisionBox(FurnitureId::Chest, Direction::None);
     for (const auto& spawn: layout.chests) {
-        const auto bounds = decorationBox.at(spawn.base);
+        const auto bounds = chestBox.at(spawn.base);
         if (!validBase(spawn.base) || !canPlace(bounds)) {
             invalid(server_constants::FARM_CHESTS, server_constants::CHEST_OVERLAPS_OR_IS_OUTSIDE_THE_MAP);
         }

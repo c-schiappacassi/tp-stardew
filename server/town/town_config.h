@@ -4,6 +4,8 @@
 #include <string>
 #include <vector>
 
+#include "world/world_types.h"
+
 struct TownPosition {
     uint16_t x;
     uint16_t y;
@@ -40,4 +42,5 @@ struct TownConfig {
     std::vector<TownConnectionConfig> connections;
     std::vector<TownPosition> extraFarmDoors;
     std::vector<std::vector<bool>> walkableTiles;
+    std::vector<InteriorLayout> interiors;
 };

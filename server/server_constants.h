@@ -1014,6 +1014,15 @@ inline constexpr char ZONEDATA[] = "zoneData";
 
 inline constexpr unsigned int OUT_QUEUE_SIZE = 8;
 inline constexpr unsigned int COMMAND_QUEUE_SIZE = 256;
+
+inline constexpr int BED_SLEEP_OFFSET_Y = -22;
+inline constexpr int BED_INTERACTION_RANGE = 22;
+inline constexpr int MERCHANT_INTERACTION_RANGE = 32;
+
+inline constexpr int SAVED_POTTED_PLANT_WIDTH = 28;
+inline constexpr int SAVED_JUNIMO_PLUSH_WIDTH = 14;
+inline constexpr int SAVED_BROWN_SOFA_SIDE_WIDTH = 30;
+inline constexpr int SAVED_BROWN_SOFA_FRONT_WIDTH = 48;
 }  // namespace server_constants
 
 #define SERVER_MAP_LEVEL_COUNT_ASSERTION " editor and server needs to share te quantity of levels on the mine "

@@ -142,7 +142,7 @@ InteriorId MapConverter::townInteriorId(int buildingId) {
     }
 }
 
-TownConfig MapConverter::convertTown(const EditorZoneData& zone, std::vector<InteriorLayout>& interiors) {
+TownConfig MapConverter::convertTown(const EditorZoneData& zone, const InteriorTemplates& interiors) {
     if (zone.width <= 0 || zone.height <= 0 || zone.width > UINT16_MAX || zone.height > UINT16_MAX) {
         throw std::invalid_argument(server_constants::INVALID_TOWN_DIMENSIONS);
     }
@@ -188,11 +188,18 @@ TownConfig MapConverter::convertTown(const EditorZoneData& zone, std::vector<Int
         // vuelva a bloquearlos.
         const Position door = convertPosition(terrain, building.door, server_constants::TOWN_BUILDING_DOOR);
         const Position returnPosition = convertPosition(terrain, map_rules::returnTileOf(building.door), server_constants::TOWN_BUILDING_RETURN);
-        InteriorLayout room = makeTownInterior(interiorId);
+        InteriorLayout room;
+        room.location = {interiorId, 0};
+        room.outside.zone = Zone::Town;
+        if (const auto layout = interiors.find(interiorId); layout != interiors.end())
+            layout->second.applyTo(room);
+        else
+            room = makeTownInterior(interiorId);
+
         room.outside.position = door;
         room.extraOutside = extraDoors(terrain, building, server_constants::TOWN_BUILDING);
         room.returnPosition = returnPosition;
-        interiors.push_back(std::move(room));
+        town.interiors.push_back(std::move(room));
     }
     return town;
 }
@@ -253,7 +260,7 @@ WorldSetup MapConverter::convert(const MapData& data, uint8_t worldId,
     WorldSetup setup;
     setup.worldId = worldId;
     setup.farm = convertFarm(data.farm);
-    setup.townConfig = convertTown(data.town, setup.farm.interiors);
+    setup.townConfig = convertTown(data.town, interiors);
     for (auto& room: setup.farm.interiors) {
         const auto found = interiors.find(room.location.interior_id);
         if (found != interiors.end())

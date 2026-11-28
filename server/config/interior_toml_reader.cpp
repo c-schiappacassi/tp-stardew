@@ -111,7 +111,7 @@ InteriorTemplate InteriorTomlReader::readTemplate(const toml::table& table, Inte
     InteriorLayout layout;
     layout.location = {id, 0};
     result.applyTo(layout);
-    if (!Interior::validLayout(layout) || !Interior(layout).hasAccessibleBeds())
+    if (!Interior::validLayout(layout))
         invalid(field, server_constants::INVALID_INTERIOR_PASSAGES_BEDS_OR_MERCHANT_POSITION);
     return result;
 }

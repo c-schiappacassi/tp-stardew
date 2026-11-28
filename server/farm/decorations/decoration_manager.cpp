@@ -8,12 +8,13 @@ const std::map<EntityId, Decoration>& DecorationManager::getDecorations() const 
 bool DecorationManager::place(EntityId id, const Position& position, ItemId item,
     Placement& placement, Direction direction) {
     if (!Decoration::isDecoration(item) || id == 0 || placement.contains(id) ||
-        direction < Direction::Up || direction > Direction::Right ||
-        !placement.isAvailable(Decoration::collisionBoxFor(item, direction).at(position))) {
+        direction < Direction::Up || direction > Direction::Right) {
         return false;
     }
-    const Decoration decoration{id, position, item, direction};
     const CollisionBox collision = Decoration::collisionBoxFor(item, direction);
+    if (!placement.isAvailable(collision.at(position)))
+        return false;
+    const Decoration decoration{id, position, item, direction};
     PlacementReservation reservation{placement, id, position, collision, decoration.blocksMovement()};
     if (!reservation.isReserved() || !decorations.emplace(id, decoration).second) {
         return false;

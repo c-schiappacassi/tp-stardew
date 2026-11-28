@@ -69,8 +69,11 @@ target_sources(taller_server_core
         entities/entity_id_generator.cpp
         entities/collision_box.cpp
         entities/collision_bounds.cpp
+        entities/furniture_collision.cpp
         world/interactions/world_interactions.cpp
         world/interiors/interior.cpp
+        world/interiors/interior_player.cpp
+        world/interiors/interior_town.cpp
         world/interiors/interior_furniture_position.cpp
         world/interiors/interior_layout.cpp
         world/interiors/interior_rooms.cpp
@@ -227,6 +230,7 @@ target_sources(taller_server_core
         entities/collision_box.h
         entities/collision_bounds.h
         entities/entity_dimensions.h
+        entities/furniture_collision.h
         dungeon/dungeon_room.h
         dungeon/mining/mineral.h
         dungeon/rooms/dungeon_rooms.h
@@ -240,6 +244,8 @@ target_sources(taller_server_core
         world/contracts/world_setup.h
         world/interactions/world_interactions.h
         world/interiors/interior.h
+        world/interiors/interior_player.h
+        world/interiors/interior_town.h
         world/interiors/interior_layout.h
         world/interiors/interior_furniture_position.h
         world/interiors/interior_rooms.h

@@ -19,11 +19,6 @@ struct WorldLocation {
     Position position{0, 0};
 };
 
-struct ZonePortal {
-    WorldLocation source;
-    WorldLocation destination;
-};
-
 // Interiors
 struct InteriorLayout {
     InteriorLocation location;

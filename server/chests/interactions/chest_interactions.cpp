@@ -4,6 +4,7 @@
 
 #include "chests/chest_manager.h"
 #include "entities/entity_id_generator.h"
+#include "entities/furniture_collision.h"
 #include "items/ground_items.h"
 #include "player/player_manager.h"
 #include "world/zone_map.h"
@@ -60,9 +61,10 @@ std::optional<bool> ChestInteractions::interact(PlayerManager& players, uint16_t
         players.apply(playerId, player_action::FaceTarget{target->getPosition()});
         return players.apply(playerId, player_action::OpenChest{target->getId()}).applied;
     }
+    const auto chestBox = furnitureCollisionBox(FurnitureId::Chest, Direction::None);
     if (target && shovel) {
         const auto adjacent = terrain.findAdjacentPosition(player.getPosition(), direction,
-            player.getCollisionBounds(player.getPosition()), CollisionBox{entity_dimensions::DECORATION});
+            player.getCollisionBounds(player.getPosition()), chestBox);
         if (!adjacent || !terrain.sameBaseCell(*adjacent, target->getPosition()))
             return std::nullopt;
         if (!target->isEmpty() || !player.canUseTool(now) || !groundItems.drop(target->getPosition(), ItemId::Chest, 1, Quality::None, ids))
@@ -82,8 +84,8 @@ std::optional<bool> ChestInteractions::interact(PlayerManager& players, uint16_t
     if (!player.canPerformAction(now) || ids.getNextId() == 0)
         return false;
     const auto position = terrain.findAdjacentPosition(player.getPosition(), direction,
-        player.getCollisionBounds(player.getPosition()), CollisionBox{entity_dimensions::DECORATION});
-    if (!position || overlapsPlayer(players, player, CollisionBox{entity_dimensions::DECORATION}.at(*position)))
+        player.getCollisionBounds(player.getPosition()), chestBox);
+    if (!position || overlapsPlayer(players, player, chestBox.at(*position)))
         return false;
     const auto id = ids.getNextId();
     if (!chests.place(id, *position, placement))

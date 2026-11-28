@@ -5,7 +5,8 @@
 #include <stdexcept>
 
 #include "decoration_items.h"
-#include "world/interiors/interior_furniture_position.h"
+#include "entities/furniture_collision.h"
+#include "furniture_geometry.h"
 
 Decoration::Decoration(EntityId id, const Position& position, ItemId item, Direction direction):
     id(id), position(position), item(item), direction(direction) {
@@ -30,7 +31,7 @@ CollisionBox Decoration::collisionBoxFor(ItemId item, Direction direction) {
 CollisionBounds Decoration::getBounds() const { return collisionBoxFor(item, direction).at(position); }
 
 bool Decoration::blocksMovement() const {
-    return item != ItemId::BeigeRug && item != ItemId::BlueRug;
+    return furnitureGeometry(decoration_items::furnitureFor(item), direction).blocksMovement;
 }
 
 FurnitureData Decoration::getPublicData() const {

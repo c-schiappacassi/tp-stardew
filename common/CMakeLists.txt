@@ -1,6 +1,7 @@
 target_sources(taller_common
     PRIVATE
     # .cpp files
+        furniture_geometry.cpp
         liberror.cpp
         protocol_base.cpp
         protocol_errors.cpp
@@ -14,7 +15,10 @@ target_sources(taller_common
         message_buffer.h
         constants.h
         dtos.h
+        furniture_constants.h
         furniture_data.h
+        furniture_geometry.h
+        furniture_types.h
         game_time.h
         foo.h
         position.h
