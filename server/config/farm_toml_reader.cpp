@@ -19,10 +19,8 @@
 #include "entities/collision_bounds.h"
 #include "entities/collision_box.h"
 #include "entities/entity_dimensions.h"
-#include "entities/furniture_collision.h"
-#include "furniture_geometry.h"
+#include "entities/furniture_manager.h"
 #include "farm/animals/animal_species.h"
-#include "farm/decorations/decoration.h"
 #include "farm/decorations/decoration_items.h"
 #include "inventory/inventory.h"
 #include "town/town_map.h"
@@ -398,22 +396,23 @@ void FarmTomlReader::validateInitialPlacements(const FarmLayout& layout,
             invalid(server_constants::FARM_FURNITURE, server_constants::UNSUPPORTED_FURNITURE_OR_POSITION);
         }
 
-        const auto bounds = Decoration::collisionBoxFor(spawn.item, Direction::Down).at(spawn.base);
+        const auto& definition = FurnitureManager::definitionFor(decoration_items::furnitureFor(spawn.item), Direction::Down);
+        const auto bounds = definition.collision.at(spawn.base);
         if (!canPlace(bounds)) {
             invalid(server_constants::FARM_FURNITURE, server_constants::FURNITURE_OVERLAPS_OR_IS_OUTSIDE_THE_MAP);
         }
         occupiedBounds.push_back(bounds);
-        blocksMovement.push_back(furnitureGeometry(decoration_items::furnitureFor(spawn.item), Direction::Down).blocksMovement);
+        blocksMovement.push_back(definition.blocksMovement);
     }
 
-    const auto chestBox = furnitureCollisionBox(FurnitureId::Chest, Direction::None);
+    const auto& chest = FurnitureManager::definitionFor(FurnitureId::Chest, Direction::None);
     for (const auto& spawn: layout.chests) {
-        const auto bounds = chestBox.at(spawn.base);
+        const auto bounds = chest.collision.at(spawn.base);
         if (!validBase(spawn.base) || !canPlace(bounds)) {
             invalid(server_constants::FARM_CHESTS, server_constants::CHEST_OVERLAPS_OR_IS_OUTSIDE_THE_MAP);
         }
         occupiedBounds.push_back(bounds);
-        blocksMovement.push_back(true);
+        blocksMovement.push_back(chest.blocksMovement);
     }
 
     const auto playerBounds = playerBox.at(layout.spawn);

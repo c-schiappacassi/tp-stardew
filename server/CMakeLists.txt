@@ -69,7 +69,7 @@ target_sources(taller_server_core
         entities/entity_id_generator.cpp
         entities/collision_box.cpp
         entities/collision_bounds.cpp
-        entities/furniture_collision.cpp
+        entities/furniture_manager.cpp
         world/interactions/world_interactions.cpp
         world/interiors/interior.cpp
         world/interiors/interior_player.cpp
@@ -230,7 +230,8 @@ target_sources(taller_server_core
         entities/collision_box.h
         entities/collision_bounds.h
         entities/entity_dimensions.h
-        entities/furniture_collision.h
+        entities/furniture_definition.h
+        entities/furniture_manager.h
         dungeon/dungeon_room.h
         dungeon/mining/mineral.h
         dungeon/rooms/dungeon_rooms.h
@@ -335,6 +336,6 @@ target_link_libraries(taller_server_core PUBLIC taller_common tomlplusplus::toml
 set_project_warnings(taller_server_core ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
 
 if(TALLER_SERVER)
-    target_sources(taller_server PRIVATE main.cpp)
+    target_sources(taller_server PRIVATE main.cpp server.cpp server.h)
     target_link_libraries(taller_server taller_server_core)
 endif()

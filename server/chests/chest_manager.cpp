@@ -2,7 +2,7 @@
 
 #include <limits>
 
-#include "entities/furniture_collision.h"
+#include "entities/furniture_manager.h"
 #include "entities/placement/placement_reservation.h"
 
 #include "interactions/chest_interactions.h"
@@ -12,7 +12,8 @@ bool ChestManager::place(EntityId id, const Position& position, Placement& place
         position.getY() > std::numeric_limits<uint16_t>::max())
         return false;
     const Chest chest{id, position, items};
-    PlacementReservation reservation{placement, id, position, furnitureCollisionBox(FurnitureId::Chest, Direction::None)};
+    const auto& definition = FurnitureManager::definitionFor(FurnitureId::Chest, Direction::None);
+    PlacementReservation reservation{placement, id, position, definition.collision, definition.blocksMovement};
     if (!reservation.isReserved() || !chests.emplace(id, chest).second)
         return false;
     reservation.commit();

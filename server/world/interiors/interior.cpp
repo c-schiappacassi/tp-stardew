@@ -5,8 +5,7 @@
 #include <limits>
 
 #include "commerce/shop_products.h"
-#include "entities/furniture_collision.h"
-#include "furniture_geometry.h"
+#include "entities/furniture_manager.h"
 #include "player/queries/player_snapshot.h"
 #include "server_constants.h"
 
@@ -23,8 +22,9 @@ Interior::Interior(const InteriorLayout& layout):
         background.furniture.push_back({bed, FurnitureId::BedSheet, Direction::None});
     }
     for (const auto& item: background.furniture) {
-        if (furnitureGeometry(item.id, item.dir).blocksMovement)
-            obstacles.push_back(furnitureCollisionBox(item.id, item.dir).at(item.pos));
+        const auto& definition = FurnitureManager::definitionFor(item.id, item.dir);
+        if (definition.blocksMovement)
+            obstacles.push_back(definition.collision.at(item.pos));
     }
     if (background.interior && background.interior->npc)
         obstacles.push_back(CollisionBox{entity_dimensions::PLAYER}.at(background.interior->npc->pos));
@@ -48,8 +48,9 @@ bool Interior::validLayout(const InteriorLayout& room) {
             return false;
     }
     std::vector<CollisionBounds> occupiedBeds;
+    const auto& bedBox = FurnitureManager::definitionFor(FurnitureId::Bed, Direction::None).collision;
     for (const auto& bed: room.beds) {
-        const auto bounds = furnitureCollisionBox(FurnitureId::Bed, Direction::None).at(bed);
+        const auto bounds = bedBox.at(bed);
         if (!validPosition(bed) || !room.terrain.isWalkable(bounds) ||
             (room.background.interior && room.background.interior->npc && bounds.intersects(playerBox.at(room.background.interior->npc->pos))) ||
             std::any_of(occupiedBeds.begin(), occupiedBeds.end(), [&](const auto& other) { return bounds.intersects(other); }))

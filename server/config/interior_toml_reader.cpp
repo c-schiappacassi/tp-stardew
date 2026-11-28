@@ -103,7 +103,7 @@ InteriorTemplate InteriorTomlReader::readTemplate(const toml::table& table, Inte
             const int y = numberAt(item.get(1), height - 1, field + server_constants::FIELD_FURNITURE);
             const auto type = static_cast<FurnitureId>(numberAt(item.get(2), static_cast<int>(FurnitureId::RobinPlantTable), field + server_constants::FIELD_FURNITURE_ID));
             const auto direction = static_cast<Direction>(numberAt(item.get(3), static_cast<int>(Direction::Right), field + server_constants::FIELD_FURNITURE_DIRECTION));
-            const auto position = interiorFurnitureBaseFromTileOrigin(Position{x * tileSize, y * tileSize}, type, direction);
+            const auto position = InteriorFurniturePosition::baseFromTileOrigin(Position{x * tileSize, y * tileSize}, type, direction);
             result.background.furniture.push_back({position, type, direction});
         }
     }

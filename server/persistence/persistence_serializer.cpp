@@ -11,7 +11,7 @@
 #include "world/interiors/interior_furniture_position.h"
 
 static toml::table furnitureTilePosition(const FurnitureData& item) {
-    const auto origin = savedFurnitureTileOriginFromBase(item.pos, item.type, item.dir);
+    const auto origin = InteriorFurniturePosition::savedTileOriginFromBase(item.pos, item.type, item.dir);
     constexpr int tileSize = entity_dimensions::TILE_SIZE;
     toml::table result;
     const auto insertCoordinate = [&](const char* key, int pixels) {

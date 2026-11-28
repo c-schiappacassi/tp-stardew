@@ -26,7 +26,7 @@ static int tileCoordinateInPixels(const toml::table& coordinates, const char* ke
 
 static Position furnitureBase(const toml::table& coordinates, FurnitureId type, Direction direction) {
     const Position origin{tileCoordinateInPixels(coordinates, server_constants::X), tileCoordinateInPixels(coordinates, server_constants::Y)};
-    const auto base = savedFurnitureBaseFromTileOrigin(origin, type, direction);
+    const auto base = InteriorFurniturePosition::savedBaseFromTileOrigin(origin, type, direction);
     if (base.getX() < 0 || base.getX() > UINT16_MAX || base.getY() < 0 || base.getY() > UINT16_MAX)
         throw std::runtime_error(server_constants::INVALID_INTERIOR_FURNITURE_POSITION);
     return base;

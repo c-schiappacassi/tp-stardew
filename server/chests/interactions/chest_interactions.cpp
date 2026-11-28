@@ -4,7 +4,7 @@
 
 #include "chests/chest_manager.h"
 #include "entities/entity_id_generator.h"
-#include "entities/furniture_collision.h"
+#include "entities/furniture_manager.h"
 #include "items/ground_items.h"
 #include "player/player_manager.h"
 #include "world/zone_map.h"
@@ -61,7 +61,7 @@ std::optional<bool> ChestInteractions::interact(PlayerManager& players, uint16_t
         players.apply(playerId, player_action::FaceTarget{target->getPosition()});
         return players.apply(playerId, player_action::OpenChest{target->getId()}).applied;
     }
-    const auto chestBox = furnitureCollisionBox(FurnitureId::Chest, Direction::None);
+    const auto& chestBox = FurnitureManager::definitionFor(FurnitureId::Chest, Direction::None).collision;
     if (target && shovel) {
         const auto adjacent = terrain.findAdjacentPosition(player.getPosition(), direction,
             player.getCollisionBounds(player.getPosition()), chestBox);

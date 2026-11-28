@@ -3,6 +3,12 @@
 #include "position.h"
 #include "protocol_types.h"
 
-Position interiorFurnitureBaseFromTileOrigin(const Position& origin, FurnitureId type, Direction direction);
-Position savedFurnitureBaseFromTileOrigin(const Position& origin, FurnitureId type, Direction direction);
-Position savedFurnitureTileOriginFromBase(const Position& base, FurnitureId type, Direction direction);
+class InteriorFurniturePosition {
+private:
+    static int savedFurnitureWidth(FurnitureId type, Direction direction);
+
+public:
+    static Position baseFromTileOrigin(const Position& origin, FurnitureId type, Direction direction);
+    static Position savedBaseFromTileOrigin(const Position& origin, FurnitureId type, Direction direction);
+    static Position savedTileOriginFromBase(const Position& base, FurnitureId type, Direction direction);
+};
