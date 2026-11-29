@@ -33,6 +33,7 @@ class PlayerSnapshot {
 public:
     PlayerSnapshot(const Player& player, const PlayerConfig& config,std::chrono::steady_clock::time_point readyAt);
 
+    const std::string& getCharacterName() const;
     const PlayerVitalsData& getVitals() const;
     uint8_t getInventoryCapacity() const;
     const Position& getPosition() const;

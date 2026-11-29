@@ -101,7 +101,7 @@ using ParsedChatCommand = std::variant<
 // Context & Services
 struct ChatCommandContext {
     uint16_t playerId;
-    const std::string& playerName;
+    const std::string& userName;
     PlayerManager& players;
     bool actionsBlocked;
     std::vector<Position> occupiedPositions{};

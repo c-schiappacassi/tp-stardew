@@ -17,7 +17,7 @@ std::vector<ChatMessageData> CommunityChat::execute(const ChatCommandContext&, c
 
 std::vector<ChatMessageData> CommunityChat::execute(const ChatCommandContext& context, const CommunityRewardsCommand&) {
     auto messages = collectRewards(context);
-    const auto pending = CommunityMessages::pending(rewards.pendingFor(context.playerName));
+    const auto pending = CommunityMessages::pending(rewards.pendingFor(context.userName));
     messages.insert(messages.end(), pending.begin(), pending.end());
     if (messages.empty()) {
         messages.push_back(CommunityMessages::message(server_constants::ALL_YOUR_UNLOCKED_REWARDS_HAVE_BEEN_DELIVERED));
@@ -65,8 +65,8 @@ std::vector<ChatMessageData> CommunityChat::locationMessages(const ChatCommandCo
 }
 
 std::vector<ChatMessageData> CommunityChat::collectRewards(const ChatCommandContext& context) {
-    auto messages = CommunityMessages::delivery(rewards.collect(context.players, context.playerId, context.playerName));
-    if (center.finished() && victoryRecipients.insert(context.playerName).second) {
+    auto messages = CommunityMessages::delivery(rewards.collect(context.players, context.playerId, context.userName));
+    if (center.finished() && victoryRecipients.insert(context.userName).second) {
         messages.push_back(CommunityMessages::message(server_constants::CONGRATULATIONS_ALL_COMMUNITY_CENTER_BUNDLES_ARE_COMPLETE_YOU_FINISHED_THE_GAME));
     }
     return messages;
@@ -90,7 +90,7 @@ CommunityDonationReply CommunityChat::donate(const ChatCommandContext& context, 
 }
 
 CommunityStateData CommunityChat::state(const ChatCommandContext& context) const {
-    return snapshot.forPlayer(context.players.snapshot(context.playerId), context.playerName, context.actionsBlocked);
+    return snapshot.forPlayer(context.players.snapshot(context.playerId), context.userName, context.actionsBlocked);
 }
 
 void CommunityChat::onDisconnect(uint16_t playerId) noexcept { visitors.erase(playerId); }
