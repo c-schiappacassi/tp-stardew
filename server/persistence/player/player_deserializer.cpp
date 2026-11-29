@@ -35,7 +35,7 @@ PlayerDataLocal PlayerDeserializer::player(const toml::table& table) {
         if (slot > UINT8_MAX) throw std::runtime_error(server_constants::INVENTORY_SLOT_OUT_OF_RANGE);
         result.items.emplace(static_cast<uint8_t>(slot), DeserializationUtils::stack(*node.as_table()));
     }
-    result.current_slot = PersistenceConstants::INITIAL_SLOT;
+    result.current_slot = INITIAL_SLOT;
     result.cap_inventory = static_cast<uint8_t>(DeserializationUtils::integer(table, server_constants::INVENTORYCAPACITY, 1, UINT8_MAX));
     if (result.current_slot >= result.cap_inventory ||
         (!result.items.empty() && result.items.rbegin()->first >= result.cap_inventory)) {
