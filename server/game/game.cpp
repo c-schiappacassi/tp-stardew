@@ -13,7 +13,7 @@
 #include "community/chat/community_chat.h"
 #include "constants.h"
 #include "loading/game_loader.h"
-#include "persistence/community_persistence.h"
+#include "persistence/community_center/community_persistence.h"
 #include "time/game_clock.h"
 
 Game::Game(const std::string& id, const std::string& name, uint8_t worldId, PreparedWorld prepared, const GameConfig& config, ChatServices chatServices, std::optional<uint32_t> savedSeed):

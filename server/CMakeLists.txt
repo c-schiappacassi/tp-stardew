@@ -32,7 +32,7 @@ target_sources(taller_server_core
         community/application/community_state.cpp
         community/chat/community_chat.cpp
         community/chat/community_messages.cpp
-        persistence/community_persistence.cpp
+        persistence/community_center/community_persistence.cpp
         player/chat/player_chat_commands.cpp
         config/community_toml_reader.cpp
         commerce/commerce_manager.cpp
@@ -141,6 +141,14 @@ target_sources(taller_server_core
         config/town_toml_reader.cpp
         config/farm_toml_reader.cpp
         persistence/persistence_serializer.cpp
+        persistence/utils/serialization_utils.cpp
+        persistence/utils/deserialization_utils.cpp
+        persistence/farm/farm_serializer.cpp
+        persistence/farm/farm_deserializer.cpp
+        persistence/player/player_serializer.cpp
+        persistence/player/player_deserializer.cpp
+        persistence/community_center/community_center_serializer.cpp
+        persistence/community_center/community_center_deserializer.cpp
         persistence/persistence_deserializer.cpp
         persistence/persistence_reader.cpp
         persistence/persistence_writer.cpp
@@ -191,8 +199,8 @@ target_sources(taller_server_core
         community/application/community_state.h
         community/chat/community_chat.h
         community/chat/community_messages.h
-        persistence/community_persistence.h
-        persistence/community_save_data.h
+        persistence/community_center/community_persistence.h
+        persistence/community_center/community_save_data.h
         config/community_toml_reader.h
         commerce/commerce_manager.h
         commerce/chat/merchant_chat.h
@@ -323,6 +331,15 @@ target_sources(taller_server_core
         config/town_toml_reader.h
         config/farm_toml_reader.h
         persistence/persistence_serializer.h
+        persistence/utils/serialization_utils.h
+        persistence/utils/deserialization_utils.h
+        persistence/farm/farm_serializer.h
+        persistence/farm/farm_deserializer.h
+        persistence/player/player_serializer.h
+        persistence/player/player_deserializer.h
+        persistence/community_center/community_center_serializer.h
+        persistence/community_center/community_center_deserializer.h
+        persistence/persistence_constants.h
         persistence/persistence_deserializer.h
         persistence/persistence_reader.h
         persistence/persistence_writer.h
