@@ -21,6 +21,7 @@ private:
     std::unordered_map<CropType, ItemId> crop_to_item;
     bool day_confirmation = false;
     bool completed = false;
+    uint8_t completed_bundles = 0;
 
     void refresh_alerts() {
         ready_harvest.clear();
@@ -51,8 +52,9 @@ public:
         players = s.players;
         local = s.localPlayer;
         day_confirmation = s.dayConfirmationRequired;
-        completed = completed || s.gameCompleted;  // una vez completado, queda completado
+        completed = completed || s.gameCompleted;
         local_time = s.timeOfDayMinutes;
+        completed_bundles = s.completedBundles;
         chat_session_history.insert(
             chat_session_history.end(),
             s.localPlayer.newMessages.begin(),
@@ -71,6 +73,7 @@ public:
     }
     bool day_confirmation_required() const { return day_confirmation; }
     bool game_completed() const { return completed; }
+    uint8_t get_completed_bundles() const { return completed_bundles; }
     const std::vector<ChatMessageData>& get_chat_history() const { return chat_session_history; }
     const std::set<ItemId>& get_alerts() const { return ready_harvest; }
 };

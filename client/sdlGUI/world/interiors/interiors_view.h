@@ -25,6 +25,7 @@ public:
         shops.try_emplace(InteriorId::RobinsShop, data.robins, assets);
         shops.try_emplace(InteriorId::ClintsShop, data.clints, assets);
         shops.try_emplace(InteriorId::MarniesShop, data.marnies, assets);
+        shops.try_emplace(InteriorId::ComunityCenter, data.community_center, assets);
     }
 
     void update(const InteriorData& d) {

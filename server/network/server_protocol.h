@@ -16,14 +16,9 @@ private:
     static constexpr size_t MAX_U16 = std::numeric_limits<uint16_t>::max();
 
     static constexpr uint8_t BUNDLE_COUNT = 5;
-    static constexpr uint8_t REQUIREMENT_LIMIT = 10;
-    static constexpr uint8_t SEED_COUNT = 4;
 
     static void requireCommunity(bool condition, const char* message);
-    static void validateCommunityQuality(Quality quality);
-    static void validateCommunityStacks(const std::vector<Stack>& items);
     static void validateDonationKind(DonationKind kind);
-    static void validateCommunityState(const CommunityStateData& state);
     static void validateCount(size_t count, size_t limit, const char* what);
     static void validateFarmCounts(const FarmData& farm);
     static void validatePosition(const Position& pos);
@@ -45,8 +40,6 @@ private:
 
     void writeStack(MessageBuffer& out, const Stack& stack);
     void writeOpenChest(MessageBuffer& out, const std::optional<OpenChestData>& chest);
-    void writeCommunityStacks(MessageBuffer& out, const std::vector<Stack>& items);
-    void writeCommunityState(MessageBuffer& out, const CommunityStateData& state);
     void writeMineralData(MessageBuffer& out, const MineralData& mineral);
     void writeLootData(MessageBuffer& out, const std::vector<LootData>& loot);
     void writeCombatData(MessageBuffer& out, const DungeonCombatData& combat);
