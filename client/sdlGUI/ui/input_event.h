@@ -16,7 +16,7 @@ enum class Key : int32_t {
     Num1 = '1', Num2 = '2', Num3 = '3', Num4 = '4', Num5 = '5',
     Num6 = '6', Num7 = '7', Num8 = '8', Num9 = '9',
 
-    A = 'a', D = 'd', M = 'm', S = 's', T = 't', V = 'v', W = 'w',
+    A = 'a', C = 'c', D = 'd', M = 'm', S = 's', T = 't', V = 'v', W = 'w',
 
     Minus = '-', Plus = '+',
 

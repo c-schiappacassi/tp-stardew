@@ -21,7 +21,7 @@ GameUI::GameUI(const std::string& local_player, const std::string& gameId, const
         cam(WINDOW_W, WINDOW_H, CAMERA_ZOOM),
         local_player(local_player),
         world(local_player, map_data, asset_manager, audio),
-        ui(local_player, audio) {
+        ui(local_player, gameId, audio) {
 
     SDL_StartTextInput();
 }
