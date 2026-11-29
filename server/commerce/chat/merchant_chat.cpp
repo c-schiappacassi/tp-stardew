@@ -25,7 +25,8 @@ std::optional<std::vector<ChatMessageData>> MerchantChat::interact(const ChatCom
     const std::string name{shop_products::merchantName(npc->id)};
     context.players.apply(context.playerId, player_action::FaceTarget{npc->pos});
     return std::vector<ChatMessageData>{
-        {name, server_constants::HELLO_PREFIX + context.playerName + server_constants::FIELD_USE_CATALOG_TO_SEE_MY_PRODUCTS_AND_PRICES}, {name, server_constants::COMMANDS_CATALOG_BUY_PRODUCT_AMOUNT_SELL_PRODUCT_AMOUNT}};
+        {name, server_constants::HELLO_PREFIX + player.getCharacterName() + server_constants::FIELD_USE_CATALOG_TO_SEE_MY_PRODUCTS_AND_PRICES},
+        {name, server_constants::COMMANDS_CATALOG_BUY_PRODUCT_AMOUNT_SELL_PRODUCT_AMOUNT}};
 }
 
 std::vector<ChatMessageData> MerchantChat::execute(const ChatCommandContext& context, const TradeCommand& command) {

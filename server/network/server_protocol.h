@@ -1,6 +1,9 @@
 #ifndef SERVER_PROTOCOL_H
 #define SERVER_PROTOCOL_H
 
+#include <cstddef>
+#include <limits>
+
 #include "dtos.h"
 #include "protocol_base.h"
 #include "protocol_types.h"
@@ -9,6 +12,22 @@
 
 class ServerProtocol {
 private:
+    static constexpr size_t MAX_U8 = std::numeric_limits<uint8_t>::max();
+    static constexpr size_t MAX_U16 = std::numeric_limits<uint16_t>::max();
+
+    static constexpr uint8_t BUNDLE_COUNT = 5;
+
+    static void requireCommunity(bool condition, const char* message);
+    static void validateDonationKind(DonationKind kind);
+    static void validateCount(size_t count, size_t limit, const char* what);
+    static void validateFarmCounts(const FarmData& farm);
+    static void validatePosition(const Position& pos);
+    static void validateOpenChest(const OpenChestData& chest, const ZoneData& zone);
+    static void validateLoot(const std::vector<LootData>& loot);
+    static void validateCombat(const DungeonCombatData& combat);
+    static bool hasMatchingZoneData(const PlayerDataLocal& data);
+    static void validateStatus(const ServerStatus& status);
+
     ProtocolBase base;
 
     Position receivePosition();
@@ -21,8 +40,6 @@ private:
 
     void writeStack(MessageBuffer& out, const Stack& stack);
     void writeOpenChest(MessageBuffer& out, const std::optional<OpenChestData>& chest);
-    void writeCommunityStacks(MessageBuffer& out, const std::vector<Stack>& items);
-    void writeCommunityState(MessageBuffer& out, const CommunityStateData& state);
     void writeMineralData(MessageBuffer& out, const MineralData& mineral);
     void writeLootData(MessageBuffer& out, const std::vector<LootData>& loot);
     void writeCombatData(MessageBuffer& out, const DungeonCombatData& combat);

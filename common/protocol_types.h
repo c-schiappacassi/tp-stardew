@@ -267,6 +267,12 @@ enum class TileTextureId : uint8_t{
     DungeonBottomLeftCorner1,
     DungeonBottomRightCorner1,
     DungeonInnerCornerTopRight,
+    ConnctionStonePathGrassTopRightCorner,
+    ConnctionStonePathGrassBottomRightCorner,
+    ConnctionStonePathGrassBottomLeftCorner,
+    ConnctionStonePathGrassRightSide,
+    DungeonDottedFloor,
+    DungeonPebbledFloor,
     DungeonInnerCornerTopLeft,
 };
 
@@ -334,6 +340,20 @@ enum class DecorId : uint8_t{
     CornerSpiderWeb,
     PottedPlants,
     SmallBlueFlower,
+    SmallBench,
+    PottedFern,
+    ChairFacingRight,
+    Mailbox,
+    TrashCan,
+    ChairFacingLeft,
+    FlowerBox,
+    PottedFlower,
+    Table,
+    WallSpiderWeb,
+    WallLantern,
+    SmallWallLantern,
+    FenceSideLeft,
+    FenceSideRight,
     SignPost,
 };
 
@@ -371,6 +391,16 @@ enum class FurnitureId : uint8_t{
     BrownSofa,
     BrownArmCouch,
     Chest,
+
+    // Exclusivo de los shops
+    PierreShopShelf,
+    PierreCashRegister,
+    PierreProductBin,
+    MarnieGrass,
+    CashRegister,
+    ClintsChair,
+    RobinCashRegister,
+    RobinPlantTable,
 };
 
 enum class BuildingId : uint8_t{

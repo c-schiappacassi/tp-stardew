@@ -12,101 +12,37 @@
 #include "furniture_data.h"
 #include "protocol_errors.h"
 
-namespace {
-constexpr size_t MAX_U8 = std::numeric_limits<uint8_t>::max();
-constexpr size_t MAX_U16 = std::numeric_limits<uint16_t>::max();
-
-constexpr uint8_t BUNDLE_COUNT = 5;
-constexpr uint8_t REQUIREMENT_LIMIT = 10;
-constexpr uint8_t SEED_COUNT = 4;
-
-void requireCommunity(bool condition, const char* message) {
+void ServerProtocol::requireCommunity(bool condition, const char* message) {
     if (!condition) throw ProtocolError(message);
 }
 
-void validateCommunityQuality(Quality quality) {
-    switch (quality) {
-        case Quality::None:
-        case Quality::Base:
-        case Quality::Good:
-        case Quality::Excellent:
-        case Quality::Incredible:
-        case Quality::Perfect:
-            return;
-    }
-    throw ProtocolError(server_constants::INVALID_COMMUNITY_ITEM_QUALITY);
-}
-
-void validateCommunityStacks(const std::vector<Stack>& items) {
-    requireCommunity(items.size() <= SEED_COUNT, server_constants::TOO_MANY_COMMUNITY_REWARD_ITEMS);
-    for (const auto& stack : items) {
-        requireCommunity(stack.quantity != 0, server_constants::EMPTY_COMMUNITY_REWARD_STACK);
-        validateCommunityQuality(stack.qual);
-    }
-}
-
-void validateDonationKind(DonationKind kind) {
+void ServerProtocol::validateDonationKind(DonationKind kind) {
     requireCommunity(kind <= DonationKind::Coins, server_constants::INVALID_DONATION_KIND);
-}
-
-void validateCommunityState(const CommunityStateData& state) {
-    requireCommunity(state.bundles.size() <= BUNDLE_COUNT, server_constants::TOO_MANY_COMMUNITY_BUNDLES);
-    requireCommunity(state.discount <= MarketDiscount::Active, server_constants::INVALID_COMMUNITY_DISCOUNT);
-    requireCommunity(!state.canDonate || (state.insideCenter && !state.completed), server_constants::INVALID_DONATION_AVAILABILITY);
-    requireCommunity(state.coinsDonated <= state.coinsRequired, server_constants::INVALID_COMMUNITY_COINS);
-    if (state.available) {
-        requireCommunity(state.bundles.size() == BUNDLE_COUNT && state.coinsRequired != 0,
-                server_constants::INCOMPLETE_COMMUNITY_STATE);
-    }
-    std::set<CommunityBundle> seen;
-    for (const auto& bundle : state.bundles) {
-        requireCommunity(bundle.id <= CommunityBundle::Money && seen.insert(bundle.id).second,
-                server_constants::INVALID_COMMUNITY_BUNDLE);
-        requireCommunity(!bundle.rewardGranted || bundle.completed, server_constants::REWARD_GRANTED_FOR_AN_INCOMPLETE_BUNDLE);
-        requireCommunity(bundle.items.size() <= REQUIREMENT_LIMIT, server_constants::TOO_MANY_COMMUNITY_REQUIREMENTS);
-        for (const auto& item : bundle.items) {
-            requireCommunity(item.required != 0 && item.donated <= item.required, server_constants::INVALID_COMMUNITY_REQUIREMENT);
-            validateCommunityQuality(item.minimumQuality);
-        }
-        validateCommunityStacks(bundle.reward.items);
-    }
-    if (state.completed) {
-        requireCommunity(state.available && std::all_of(state.bundles.begin(), state.bundles.end(),
-            [](const auto& bundle) { return bundle.completed; }), server_constants::INVALID_COMPLETED_COMMUNITY_STATE);
-    }
-    validateCommunityStacks(state.pendingItems);
-    if (state.lastDonation) {
-        const auto& receipt = *state.lastDonation;
-        validateDonationKind(receipt.kind);
-        requireCommunity(receipt.error <= CommunityDonationError::InvalidSlot, server_constants::INVALID_DONATION_RESULT);
-        requireCommunity(receipt.error == CommunityDonationError::None ? receipt.accepted != 0 : receipt.accepted == 0,
-                server_constants::INVALID_ACCEPTED_DONATION_AMOUNT);
-    }
 }
 
 // Los contadores viajan en 1 o 2 bytes: si no entran, se rechaza el mensaje
 // ANTES de armarlo (si no, el contador se truncaba y el cliente se desincronizaba).
-void validateCount(size_t count, size_t limit, const char* what) {
+void ServerProtocol::validateCount(size_t count, size_t limit, const char* what) {
     if (count > limit) {
         throw ProtocolError(std::string(server_constants::TOO_MANY_PROTOCOL_ENTRIES_PREFIX) + what);
     }
 }
 
-void validateFarmCounts(const FarmData& farm) {
+void ServerProtocol::validateFarmCounts(const FarmData& farm) {
     validateCount(farm.crops.size(), MAX_U16, server_constants::CROPS);
     validateCount(farm.animals.size(), MAX_U16, server_constants::ANIMALS);
     validateCount(farm.tilledSoil.size(), MAX_U16, server_constants::TILLED_SOIL);
     validateCount(farm.furniture.size(), MAX_U16, server_constants::FURNITURE);
 }
 
-void validatePosition(const Position& pos) {
+void ServerProtocol::validatePosition(const Position& pos) {
     if (pos.getX() < 0 || pos.getY() < 0 || pos.getX() > static_cast<int>(MAX_U16) ||
         pos.getY() > static_cast<int>(MAX_U16)) {
         throw ProtocolError(server_constants::POSITION_OUTSIDE_PROTOCOL_RANGE);
     }
 }
 
-void validateOpenChest(const OpenChestData& chest, const ZoneData& zone) {
+void ServerProtocol::validateOpenChest(const OpenChestData& chest, const ZoneData& zone) {
     if (!hasChest(zone, chest.id) || chest.capacity != CHEST_INVENTORY_CAPACITY || chest.items.size() > chest.capacity) {
         throw ProtocolError(server_constants::INVALID_OPEN_CHEST);
     }
@@ -117,7 +53,7 @@ void validateOpenChest(const OpenChestData& chest, const ZoneData& zone) {
     }
 }
 
-void validateLoot(const std::vector<LootData>& loot) {
+void ServerProtocol::validateLoot(const std::vector<LootData>& loot) {
     validateCount(loot.size(), MAX_U16, server_constants::GROUND_ITEMS);
     for (const auto& item: loot) {
         validatePosition(item.pos);
@@ -127,7 +63,7 @@ void validateLoot(const std::vector<LootData>& loot) {
     }
 }
 
-void validateCombat(const DungeonCombatData& combat) {
+void ServerProtocol::validateCombat(const DungeonCombatData& combat) {
     validateCount(combat.enemies.size(), MAX_U16, server_constants::ENEMIES);
     validateCount(combat.projectiles.size(), MAX_U16, server_constants::PROJECTILES);
     validateCount(combat.traps.size(), MAX_U16, server_constants::TRAPS);
@@ -154,7 +90,7 @@ void validateCombat(const DungeonCombatData& combat) {
     }
 }
 
-bool hasMatchingZoneData(const PlayerDataLocal& data) {
+bool ServerProtocol::hasMatchingZoneData(const PlayerDataLocal& data) {
     switch (data.currentZone) {
         case Zone::Farm:
             return std::holds_alternative<FarmData>(data.zoneData);
@@ -172,7 +108,7 @@ bool hasMatchingZoneData(const PlayerDataLocal& data) {
     return false;
 }
 
-void validateStatus(const ServerStatus& status) {
+void ServerProtocol::validateStatus(const ServerStatus& status) {
     const auto& local = status.localPlayer;
     const bool emptyEntryError =
             status.status == StatusCode::Error &&
@@ -209,7 +145,6 @@ void validateStatus(const ServerStatus& status) {
     if (const auto* inside = std::get_if<InteriorData>(&local.zoneData))
         validateLoot(inside->loot);
 }
-}  // namespace
 
 ServerProtocol::ServerProtocol(Socket&& socket) : base(std::move(socket)) {}
 
@@ -699,7 +634,8 @@ void ServerProtocol::sendStatus(const ServerStatus& status) {
     out.putUint8(status.dayConfirmationRequired ? 1 : 0);
     out.putUint16(status.timeOfDayMinutes);
     out.putUint8(status.gameCompleted ? 1 : 0);
-    writeCommunityState(out, status.community);
+    requireCommunity(status.completedBundles <= BUNDLE_COUNT, server_constants::TOO_MANY_COMMUNITY_BUNDLES);
+    out.putUint8(status.completedBundles);
     base.send(out);
 }
 
@@ -718,53 +654,3 @@ void ServerProtocol::sendQtStatus(const qtStatus& status) {
     base.send(out);
 }
 
-void ServerProtocol::writeCommunityStacks(MessageBuffer& out, const std::vector<Stack>& items) {
-    out.putUint8(static_cast<uint8_t>(items.size()));
-    for (const auto& item : items) writeStack(out, item);
-}
-
-void ServerProtocol::writeCommunityState(MessageBuffer& out, const CommunityStateData& state) {
-    validateCommunityState(state);
-    out.putUint8(state.available);
-    out.putUint8(state.insideCenter);
-    out.putUint8(state.canDonate);
-    out.putUint8(state.completed);
-    out.putUint8(static_cast<uint8_t>(state.discount));
-    out.putUint8(static_cast<uint8_t>(state.bundles.size()));
-    for (const auto& bundle : state.bundles) {
-        out.putUint8(static_cast<uint8_t>(bundle.id));
-        out.putUint8(bundle.completed);
-        out.putUint8(bundle.rewardGranted);
-        out.putUint8(static_cast<uint8_t>(bundle.items.size()));
-        for (const auto& item : bundle.items) {
-            out.putUint16(static_cast<uint16_t>(item.item));
-            out.putUint32(item.donated);
-            out.putUint32(item.required);
-            out.putUint8(static_cast<uint8_t>(item.minimumQuality));
-        }
-        writeCommunityStacks(out, bundle.reward.items);
-        out.putUint32(bundle.reward.coins);
-        out.putUint8(bundle.reward.cows);
-        out.putUint8(bundle.reward.chickens);
-        out.putUint8(bundle.reward.statsBonusPercent);
-        out.putUint8(bundle.reward.marketDiscountNextDay);
-    }
-    out.putUint32(state.coinsDonated);
-    out.putUint32(state.coinsRequired);
-    out.putUint8(state.combat.skeletons);
-    out.putUint8(state.combat.vampires);
-    out.putUint8(state.combat.orcs);
-    out.putUint8(state.combat.skull);
-    writeCommunityStacks(out, state.pendingItems);
-    out.putUint32(static_cast<uint32_t>(state.pendingCoins >> 32));
-    out.putUint32(static_cast<uint32_t>(state.pendingCoins));
-    out.putUint8(state.lastDonation.has_value());
-    if (state.lastDonation) {
-        const auto& receipt = *state.lastDonation;
-        out.putUint32(receipt.requestId);
-        out.putUint8(static_cast<uint8_t>(receipt.kind));
-        out.putUint8(receipt.slot);
-        out.putUint8(static_cast<uint8_t>(receipt.error));
-        out.putUint32(receipt.accepted);
-    }
-}

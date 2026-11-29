@@ -1,5 +1,6 @@
 #include "player_status.h"
 
+#include <algorithm>
 #include <utility>
 
 #include "player/sessions/player_roster.h"
@@ -62,8 +63,10 @@ void PlayerStatus::completeLocalData(ServerStatus& status, const PlayerRecord& r
     status.playerId = record.getId();
     status.localPlayer = record.getPlayer().getLocalData();
     zones.completeZoneData(record.getPlayer().snapshot(), status.localPlayer, includeBroken);
-    status.community = record.getCommunityData();
-    status.gameCompleted = status.gameCompleted || status.community.completed;
+    const auto community = record.getCommunityData();
+    status.completedBundles = static_cast<uint8_t>(std::count_if(community.bundles.begin(), community.bundles.end(),
+            [](const CommunityBundleData& bundle) { return bundle.completed; }));
+    status.gameCompleted = status.gameCompleted || community.completed;
     status.dayConfirmationRequired =!status.gameCompleted && day && day->requiresConfirmation(record.getId(), record.getPlayer(), multiplayer);
     if (status.gameCompleted)
         status.dayEnded = false;

@@ -487,8 +487,6 @@ struct CheckCodeDTO : public CommandDTO {
 
 // SERVIDOR -> CLIENTE
 
-// seguir completando server status
-
 struct ServerStatus {
     StatusCode status = StatusCode::Ok;
     std::string errorMsg;
@@ -496,13 +494,13 @@ struct ServerStatus {
     std::string gameId;
     uint16_t playerId = 0;
     uint8_t worldId = 0;
-    std::map<std::string, PlayerData> players; // All connected players, regardless of location.
+    std::map<std::string, PlayerData> players;
     PlayerDataLocal localPlayer;
     bool dayEnded = false;
     bool dayConfirmationRequired = false;
     uint16_t timeOfDayMinutes = game_time::START_MINUTES;
     bool gameCompleted = false;
-    CommunityStateData community;
+    uint8_t completedBundles = 0;
 };
 
 struct qtStatus {

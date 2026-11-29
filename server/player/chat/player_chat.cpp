@@ -131,8 +131,9 @@ void PlayerChat::handle(PlayerRoster& players, uint16_t senderId, const std::str
         command(players, sender, message, actionsBlocked);
         return;
     }
+    const auto& senderName = sender.getPlayer().getCharacterName();
     for (auto& [id, record]: players) {
         if (record.isConnected())
-            record.enqueueMessage({sender.getName(), message});
+            record.enqueueMessage({senderName, message});
     }
 }

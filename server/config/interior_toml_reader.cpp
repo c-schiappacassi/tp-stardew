@@ -10,24 +10,24 @@
 #include "commerce/shop_products.h"
 #include "config/toml_helpers.h"
 #include "world/interiors/interior.h"
+#include "world/interiors/interior_furniture_position.h"
 
-namespace {
 using toml_helpers::invalid;
 
-const toml::array& arrayAt(const toml::node* node, std::string_view field) {
+const toml::array& InteriorTomlReader::arrayAt(const toml::node* node, std::string_view field) {
     if (!node || !node->is_array())
         invalid(std::string(field), server_constants::EXPECTED_AN_ARRAY);
     return *node->as_array();
 }
 
-const toml::array& tupleAt(const toml::node* node, std::size_t size, std::string_view field) {
+const toml::array& InteriorTomlReader::tupleAt(const toml::node* node, std::size_t size, std::string_view field) {
     const auto& array = arrayAt(node, field);
     if (array.size() != size)
         invalid(std::string(field), server_constants::UNEXPECTED_TUPLE_SIZE);
     return array;
 }
 
-int numberAt(const toml::node* node, int maximum, const std::string& field) {
+int InteriorTomlReader::numberAt(const toml::node* node, int maximum, const std::string& field) {
     if (!node || !node->is_integer())
         invalid(field, server_constants::EXPECTED_AN_INTEGER);
     const auto value = *node->value<int64_t>();
@@ -36,17 +36,17 @@ int numberAt(const toml::node* node, int maximum, const std::string& field) {
     return static_cast<int>(value);
 }
 
-Position baseAt(const toml::array& tuple, const ZoneMap& terrain, int width, int height, const std::string& field) {
+Position InteriorTomlReader::baseAt(const toml::array& tuple, const ZoneMap& terrain, int width, int height, const std::string& field) {
     const int x = numberAt(tuple.get(0), width - 1, field);
     const int y = numberAt(tuple.get(1), height - 1, field);
     return *terrain.baseAt({y, x});
 }
 
-Position positionAt(const toml::node* node, const ZoneMap& terrain, int width, int height, const std::string& field) {
+Position InteriorTomlReader::positionAt(const toml::node* node, const ZoneMap& terrain, int width, int height, const std::string& field) {
     return baseAt(tupleAt(node, 2, field), terrain, width, height, field);
 }
 
-InteriorTemplate readTemplate(const toml::table& table, InteriorId id, const std::string& field) {
+InteriorTemplate InteriorTomlReader::readTemplate(const toml::table& table, InteriorId id, const std::string& field) {
     const int width = numberAt(table.get(server_constants::WIDTH), 256, field + server_constants::FIELD_WIDTH);
     const int height = numberAt(table.get(server_constants::HEIGHT), 256, field + server_constants::FIELD_HEIGHT);
     if (width == 0 || height == 0 || width * height > std::numeric_limits<uint16_t>::max())
@@ -62,14 +62,13 @@ InteriorTemplate readTemplate(const toml::table& table, InteriorId id, const std
         const auto& tile = tupleAt(&node, 4, field + server_constants::FIELD_BACKGROUND);
         const int x = numberAt(tile.get(0), width - 1, field + server_constants::FIELD_BACKGROUND_X);
         const int y = numberAt(tile.get(1), height - 1, field + server_constants::FIELD_BACKGROUND_Y);
-        const auto texture = static_cast<TileTextureId>(numberAt(tile.get(2),
-            static_cast<int>(TileTextureId::DungeonInnerCornerTopLeft), field + server_constants::FIELD_BACKGROUND_TEXTURE_ID));
+        numberAt(tile.get(2), static_cast<int>(TileTextureId::DungeonInnerCornerTopLeft),
+            field + server_constants::FIELD_BACKGROUND_TEXTURE_ID);
         const auto* state = tile.get(3)->as_string();
         if (seen[y][x] || !state || (state->get() != server_constants::WALKABLE && state->get() != server_constants::UNWALKABLE))
             invalid(field + server_constants::FIELD_BACKGROUND, server_constants::INVALID_OR_DUPLICATE_FLOOR_TILE);
         seen[y][x] = true;
         floor[y][x] = state->get() == server_constants::WALKABLE;
-        result.background.floor.push_back({Position{x * entity_dimensions::TILE_SIZE, y * entity_dimensions::TILE_SIZE}, texture});
     }
     result.terrain = ZoneMap{floor, entity_dimensions::TILE_SIZE};
     result.entry = positionAt(table.get(server_constants::ENTRY), result.terrain, width, height, field + server_constants::FIELD_ENTRY);
@@ -97,11 +96,14 @@ InteriorTemplate readTemplate(const toml::table& table, InteriorId id, const std
         const auto& entries = arrayAt(furniture, field + server_constants::FIELD_FURNITURE);
         if (entries.size() > std::numeric_limits<uint16_t>::max() - result.beds.size() * 2)
             invalid(field + server_constants::FIELD_FURNITURE, server_constants::TOO_MANY_FURNITURE_ENTRIES);
+        const int tileSize = result.terrain.getCellSize();
         for (const auto& node: entries) {
             const auto& item = tupleAt(&node, 4, field + server_constants::FIELD_FURNITURE);
-            const auto position = baseAt(item, result.terrain, width, height, field + server_constants::FIELD_FURNITURE);
-            const auto type = static_cast<FurnitureId>(numberAt(item.get(2), static_cast<int>(FurnitureId::Chest), field + server_constants::FIELD_FURNITURE_ID));
+            const int x = numberAt(item.get(0), width - 1, field + server_constants::FIELD_FURNITURE);
+            const int y = numberAt(item.get(1), height - 1, field + server_constants::FIELD_FURNITURE);
+            const auto type = static_cast<FurnitureId>(numberAt(item.get(2), static_cast<int>(FurnitureId::RobinPlantTable), field + server_constants::FIELD_FURNITURE_ID));
             const auto direction = static_cast<Direction>(numberAt(item.get(3), static_cast<int>(Direction::Right), field + server_constants::FIELD_FURNITURE_DIRECTION));
+            const auto position = InteriorFurniturePosition::baseFromTileOrigin(Position{x * tileSize, y * tileSize}, type, direction);
             result.background.furniture.push_back({position, type, direction});
         }
     }
@@ -109,11 +111,10 @@ InteriorTemplate readTemplate(const toml::table& table, InteriorId id, const std
     InteriorLayout layout;
     layout.location = {id, 0};
     result.applyTo(layout);
-    if (!Interior::validLayout(layout) || !Interior(layout).hasAccessibleBeds())
+    if (!Interior::validLayout(layout))
         invalid(field, server_constants::INVALID_INTERIOR_PASSAGES_BEDS_OR_MERCHANT_POSITION);
     return result;
 }
-}  // namespace
 
 InteriorTemplates InteriorTomlReader::read(const toml::table& root) const {
     InteriorTemplates result;
