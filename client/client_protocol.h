@@ -20,8 +20,6 @@ private:
 
     Stack receiveStack();
     std::optional<OpenChestData> receiveOpenChest();
-    std::vector<Stack> receiveCommunityStacks();
-    CommunityStateData receiveCommunityState();
 
     MineralData receiveMineralData();
     EnemySnapshot receiveEnemyData();

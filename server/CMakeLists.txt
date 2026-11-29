@@ -15,6 +15,7 @@ target_sources(taller_server_core
         dungeon/combat/projectile_combat.cpp
         dungeon/combat/trap_combat.cpp
         config/combat_toml_reader.cpp
+        config/interior_toml_reader.cpp
         network/acceptor.cpp
         network/client_handler.cpp
         network/client_sender.cpp
@@ -68,8 +69,12 @@ target_sources(taller_server_core
         entities/entity_id_generator.cpp
         entities/collision_box.cpp
         entities/collision_bounds.cpp
+        entities/furniture_manager.cpp
         world/interactions/world_interactions.cpp
         world/interiors/interior.cpp
+        world/interiors/interior_player.cpp
+        world/interiors/interior_town.cpp
+        world/interiors/interior_furniture_position.cpp
         world/interiors/interior_layout.cpp
         world/interiors/interior_rooms.cpp
         world/loading/map_converter.cpp
@@ -142,6 +147,7 @@ target_sources(taller_server_core
         persistence/persistence_manager.cpp
     PUBLIC
     # .h files
+        server_constants.h
         dungeon/enemies/enemy.h
         dungeon/contracts/enemy_definition.h
         dungeon/enemies/enemy_generator.h
@@ -224,6 +230,8 @@ target_sources(taller_server_core
         entities/collision_box.h
         entities/collision_bounds.h
         entities/entity_dimensions.h
+        entities/furniture_definition.h
+        entities/furniture_manager.h
         dungeon/dungeon_room.h
         dungeon/mining/mineral.h
         dungeon/rooms/dungeon_rooms.h
@@ -237,7 +245,10 @@ target_sources(taller_server_core
         world/contracts/world_setup.h
         world/interactions/world_interactions.h
         world/interiors/interior.h
+        world/interiors/interior_player.h
+        world/interiors/interior_town.h
         world/interiors/interior_layout.h
+        world/interiors/interior_furniture_position.h
         world/interiors/interior_rooms.h
         world/loading/map_converter.h
         world/loading/world_loader.h
@@ -308,6 +319,7 @@ target_sources(taller_server_core
         config/death_toml_reader.h
         config/shop_toml_reader.h
         config/dungeon_toml_reader.h
+        config/interior_toml_reader.h
         config/town_toml_reader.h
         config/farm_toml_reader.h
         persistence/persistence_serializer.h
@@ -324,6 +336,6 @@ target_link_libraries(taller_server_core PUBLIC taller_common tomlplusplus::toml
 set_project_warnings(taller_server_core ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
 
 if(TALLER_SERVER)
-    target_sources(taller_server PRIVATE main.cpp)
+    target_sources(taller_server PRIVATE main.cpp server.cpp server.h)
     target_link_libraries(taller_server taller_server_core)
 endif()

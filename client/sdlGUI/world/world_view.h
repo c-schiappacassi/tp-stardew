@@ -30,7 +30,7 @@ private:
     }
 
 public:
-    explicit WorldView(const std::string& local_name, const ConstMapData& map_data, AssetManager& assets) : local_name(local_name), map(map_data, assets) {}
+    explicit WorldView(const std::string& local_name, const ConstMapData& map_data, AssetManager& assets, Audio& audio) : local_name(local_name), map(map_data, assets, audio) {}
     
     std::optional<SDL2pp::Point> world_size() const { return map.world_size(); }
 
@@ -65,9 +65,7 @@ public:
         for (auto& [name, view] : player_views) {
             if (same_zone(local, players.at(name))) {
                 if (const auto l = view.light(ctx)) lights.push_back(*l);
-                if (name != local_name) {
-                    view.draw_name(ctx);
-                }
+                view.draw_name(ctx);
             }
         }
         light_map.draw(ctx, map.ambient_light(ctx), lights);

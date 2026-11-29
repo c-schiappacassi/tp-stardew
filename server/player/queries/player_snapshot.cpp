@@ -25,6 +25,7 @@ PlayerSnapshot::PlayerSnapshot(const Player& player, const PlayerConfig& config,
         miningPower(player.getMiningPower()),
         openChestId(player.activity.getOpenChestId()) {}
 
+const std::string& PlayerSnapshot::getCharacterName() const { return data.characterName; }
 const PlayerVitalsData& PlayerSnapshot::getVitals() const { return vitals; }
 uint8_t PlayerSnapshot::getInventoryCapacity() const { return inventoryCapacity; }
 const Position& PlayerSnapshot::getPosition() const { return data.pos; }

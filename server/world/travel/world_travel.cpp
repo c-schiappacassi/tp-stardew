@@ -1,5 +1,7 @@
 #include "world_travel.h"
 
+#include <algorithm>
+
 #include "dungeon/contracts/dungeon_entrance.h"
 #include "dungeon/dungeon_manager.h"
 #include "farm/farm_manager.h"
@@ -14,21 +16,6 @@ WorldTravel::WorldTravel(DungeonManager& dungeon, const FarmManager& farm, const
 void WorldTravel::configureFarm(const FarmLayout& layout) {
     resetDungeon();
     farmTown.reset();
-    portals.clear();
-    for (const auto& room: layout.interiors) {
-        const WorldLocation inside{Zone::InsideHouse, 0, room.location, room.entry};
-        auto exit = inside;
-        exit.position = room.exit;
-        auto outsideReturn = room.outside;
-        outsideReturn.position = room.returnPosition;
-        portals.push_back({room.outside, inside});
-        for (const auto& position: room.extraOutside) {
-            auto extra = room.outside;
-            extra.position = position;
-            portals.push_back({extra, inside});
-        }
-        portals.push_back({exit, outsideReturn});
-    }
     if (layout.townDoor)
         farmTown = FarmTownPassage{*layout.townDoor, layout.townReturn.value_or(layout.spawn), layout.extraTownDoors};
 }
@@ -69,15 +56,6 @@ bool WorldTravel::canArrive(const PlayerSnapshot& player, const ReturnPoint& tar
     return target.zone == Zone::Town && town.canWalk(bounds);
 }
 
-bool WorldTravel::sameBaseCell(const PlayerSnapshot& player, const WorldLocation& location) const {
-    if (location.zone == Zone::Farm)
-        return farm.sameBaseCell(player.getPosition(), location.position);
-    if (location.zone == Zone::Town)
-        return town.getMap().sameBaseCell(player.getPosition(), location.position);
-    const auto* room = location.zone == Zone::InsideHouse && location.interior ? interiors.find(*location.interior) : nullptr;
-    return room && room->sameBaseCell(player.getPosition(), location.position);
-}
-
 bool WorldTravel::enterMine(PlayerManager& players, uint16_t playerId, const ReturnPoint& origin) {
     if (!dungeon.enter(players, playerId, ids))
         return false;
@@ -86,14 +64,30 @@ bool WorldTravel::enterMine(PlayerManager& players, uint16_t playerId, const Ret
 }
 
 std::optional<bool> WorldTravel::usePortal(PlayerManager& players, uint16_t playerId, const PlayerSnapshot& player) {
-    for (const auto& portal: portals) {
-        const auto& source = portal.source;
-        if (source.zone != player.getZone() || source.level != player.getDungeonLevel() || source.interior != player.getInterior() || !sameBaseCell(player, source))
+    if (player.getZone() == Zone::InsideHouse && player.getInterior()) {
+        const auto* room = interiors.find(*player.getInterior());
+        if (!room || !room->sameBaseCell(player.getPosition(), room->getExit()))
+            return std::nullopt;
+        const auto& outside = room->getOutside();
+        const auto& target = room->getReturnPosition();
+        return canArrive(player, {outside.zone, target}) &&
+            players.apply(playerId, player_action::ChangeLocation{outside.zone, outside.level, target}).applied;
+    }
+    if (player.getZone() != Zone::Farm && player.getZone() != Zone::Town)
+        return std::nullopt;
+    const auto atDoor = [&](const Position& door) {
+        return player.getZone() == Zone::Farm ? farm.sameBaseCell(player.getPosition(), door) :
+            town.getMap().sameBaseCell(player.getPosition(), door);
+    };
+    for (const auto& room: interiors.all()) {
+        if (room.getOutside().zone != player.getZone())
             continue;
-        const auto& target = portal.destination;
-        const bool canWalk = target.zone == Zone::InsideHouse && target.interior ?
-            interiors.canWalk(*target.interior, player.getCollisionBounds(target.position)) : canArrive(player, {target.zone, target.position});
-        return canWalk && players.apply(playerId, player_action::ChangeLocation{target.zone, target.level, target.position, target.interior}).applied;
+        const auto& extraDoors = room.getExtraOutside();
+        if (!atDoor(room.getOutside().position) && std::none_of(extraDoors.begin(), extraDoors.end(), atDoor))
+            continue;
+        const auto& target = room.getEntry();
+        return room.canWalk(player.getCollisionBounds(target)) &&
+            players.apply(playerId, player_action::ChangeLocation{Zone::InsideHouse, 0, target, room.getLocation()}).applied;
     }
     return std::nullopt;
 }

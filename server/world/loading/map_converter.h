@@ -10,7 +10,8 @@
 
 class MapConverter {
 public:
-    WorldSetup convert(const MapData& data, uint8_t worldId) const;
+    WorldSetup convert(const MapData& data, uint8_t worldId,
+                       const InteriorTemplates& interiors = {}) const;
     ConstMapData convertVisuals(const MapData& data) const;
 
 private:
@@ -22,7 +23,7 @@ private:
     static std::vector<Position> extraDoors(const ZoneMap& terrain, const EditorBuildingData& building, const std::string& field);
     static FarmLayout convertFarm(const EditorZoneData& zone);
     static InteriorId townInteriorId(int buildingId);
-    static TownConfig convertTown(const EditorZoneData& zone, std::vector<InteriorLayout>& interiors);
+    static TownConfig convertTown(const EditorZoneData& zone, const InteriorTemplates& interiors);
     static DungeonRoomLayout convertRoom(const EditorZoneData& zone, uint8_t level);
 };
 

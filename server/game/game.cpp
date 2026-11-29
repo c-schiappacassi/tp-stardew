@@ -1,5 +1,7 @@
 #include "game.h"
 
+#include "server_constants.h"
+
 #include <algorithm>
 #include <iostream>
 #include <random>
@@ -14,9 +16,11 @@
 #include "persistence/community_persistence.h"
 #include "time/game_clock.h"
 
-Game::Game(const std::string& id, const std::string& name, uint8_t worldId, PreparedWorld prepared, const GameConfig& config, ChatServices chatServices):
+Game::Game(const std::string& id, const std::string& name, uint8_t worldId, PreparedWorld prepared, const GameConfig& config, ChatServices chatServices, std::optional<uint32_t> savedSeed):
     id(id), name(name), worldId(worldId),
-    world(config.dungeon, std::random_device{}(), config.farm),
+    input(server_constants::COMMAND_QUEUE_SIZE),
+    worldSeed(savedSeed ? *savedSeed : std::random_device{}()),
+    world(config.dungeon, worldSeed, config.farm),
     commerce(std::make_shared<CommerceManager>(world, config.market)),
     community(config.community), communityRewards(community, world, *commerce),
     communityChat(std::make_shared<CommunityChat>(community, communityRewards)),
@@ -31,47 +35,44 @@ Game::Game(const std::string& id, const std::string& name, uint8_t worldId, Prep
 GameSession Game::createGame(const CreateGameDTO& dto, const std::shared_ptr<OutQueue>& output) {
     std::lock_guard<std::mutex> lock(mtx);
     if (configured)
-        return GameSessions::failure("The game has already been created");
+        return GameSessions::failure(server_constants::THE_GAME_HAS_ALREADY_BEEN_CREATED);
     if (dto.gameName.empty())
-        return GameSessions::failure("The game name is required");
+        return GameSessions::failure(server_constants::THE_GAME_NAME_IS_REQUIRED);
     if (!world.acceptsWorld(dto.worldId))
-        return GameSessions::failure("The loaded dungeon belongs to another world");
+        return GameSessions::failure(server_constants::THE_LOADED_DUNGEON_BELONGS_TO_ANOTHER_WORLD);
 
     name = dto.gameName;
     worldId = dto.worldId;
     auto session = sessions.createPlayer(dto, output);
     configured = session.status.status == StatusCode::Ok;
-    return completeEntry(std::move(session));
+    return session;
 }
 
-GameSession Game::joinGame(const JoinGameDTO& dto, const std::shared_ptr<OutQueue>& output) {
+GameSession Game::joinGame(const JoinGameDTO& dto, const std::shared_ptr<OutQueue>& output, const PlayerRegistration& registerPlayer) {
     std::lock_guard<std::mutex> lock(mtx);
     if (!configured || dto.code != id || community.finished())
-        return GameSessions::failure(community.finished() ? "The game has already ended" : "No game exists with that code");
-    return completeEntry(sessions.joinPlayer(dto, output));
+        return GameSessions::failure(community.finished() ? server_constants::THE_GAME_HAS_ALREADY_ENDED : server_constants::NO_GAME_EXISTS_WITH_THAT_CODE);
+    return sessions.joinPlayer(dto, output, registerPlayer);
 }
 
 GameSession Game::resumeGame(const ResumeGameDTO& dto, const std::shared_ptr<OutQueue>& output) {
     std::lock_guard<std::mutex> lock(mtx);
     if (!configured || dto.gameId != id) {
-        auto failure = GameSessions::failure("That game does not exist");
+        auto failure = GameSessions::failure(server_constants::THAT_GAME_DOES_NOT_EXIST);
         failure.userName = dto.userName;
         return failure;
     }
-    return completeEntry(sessions.resumePlayer(dto.userName, output));
-}
-
-GameSession Game::completeEntry(GameSession session) {
-    if (session.status.status == StatusCode::Ok) {
+    auto session = sessions.resumePlayer(dto.userName, output);
+    if (session.status.status == StatusCode::Ok)
         session.status.gameCompleted = community.finished();
-        ++saveRequests;
-    }
     return session;
 }
 
 CommandSubmission Game::enqueueCommand(uint16_t playerId, std::shared_ptr<CommandDTO> command) {
     try {
-        input.push({playerId, std::move(command)});
+        PlayerCommand entry{playerId, std::move(command)};
+        while (!input.try_push(entry))
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
         return CommandSubmission::Enqueued;
     } catch (const ClosedQueue&) {
         return CommandSubmission::GameClosed;
@@ -81,7 +82,6 @@ CommandSubmission Game::enqueueCommand(uint16_t playerId, std::shared_ptr<Comman
 void Game::setSaveCallback(std::function<void(const PersistenceDTO&)> callback) {
     std::lock_guard<std::mutex> lock(mtx);
     saveCallback = std::move(callback);
-    ++saveRequests;
 }
 
 PersistenceDTO Game::getPersistenceData() const {
@@ -95,10 +95,10 @@ PersistenceDTO Game::buildPersistenceData() const {
     snapshot.farmName = name;
     snapshot.mapId = worldId;
     snapshot.currentDay = currentDay;
+    snapshot.worldSeed = worldSeed;
     snapshot.players = playerManager.getPersistencePlayers();
     snapshot.communityCenterActionProgress = CommunityPersistence::save(community, communityRewards);
-    for (const auto& [userName, player]: snapshot.players)
-        snapshot.users.push_back(userName);
+    snapshot.users = playerManager.playerNames();
     world.saveFarmAndStorage(snapshot);
     return snapshot;
 }
@@ -106,36 +106,34 @@ PersistenceDTO Game::buildPersistenceData() const {
 void Game::restorePersistenceData(const PersistenceDTO& saved) {
     std::lock_guard<std::mutex> lock(mtx);
     if (configured || saved.id != id || saved.mapId != worldId || saved.currentDay == 0)
-        throw std::runtime_error("Cannot restore game with mismatched identity or state");
+        throw std::runtime_error(server_constants::CANNOT_RESTORE_GAME_WITH_MISMATCHED_IDENTITY_OR_STATE);
     world.restoreFarm(saved);
     CommunityPersistence::restore(community, communityRewards, saved.communityCenterActionProgress);
-    playerManager.restorePlayers(saved.players);
+    playerManager.restorePlayers(saved.players, saved.users);
     name = saved.farmName;
     currentDay = saved.currentDay;
     configured = true;
+    completionHandled = community.finished();
     updateCommunity();
 }
 
-void Game::saveIfNeeded(bool force) {
+void Game::savePendingDay() {
     try {
-        PersistenceDTO snapshot;
+        std::shared_ptr<const PersistenceDTO> snapshot;
         std::function<void(const PersistenceDTO&)> callback;
-        SaveRevision revision{};
         {
             std::lock_guard<std::mutex> lock(mtx);
-            if (!configured || !saveCallback)
+            if (!pendingSave || !saveCallback)
                 return;
-            revision = {saveRequests, community.getRevision(), communityRewards.getRevision()};
-            if (!force && savedRevision && *savedRevision == revision)
-                return;
-            snapshot = buildPersistenceData();
+            snapshot = pendingSave;
             callback = saveCallback;
         }
-        callback(snapshot);
+        callback(*snapshot);
         std::lock_guard<std::mutex> lock(mtx);
-        savedRevision = revision;
+        if (pendingSave == snapshot)
+            pendingSave.reset();
     } catch (const std::exception& error) {
-        std::cerr << "Error saving game " << id << ": " << error.what() << '\n';
+        std::cerr << server_constants::ERROR_SAVING_GAME_PREFIX << id << server_constants::COLON_SPACE << error.what() << '\n';
     }
 }
 
@@ -154,7 +152,6 @@ void Game::updateToolStates() {
 }
 
 void Game::advancePlayers() {
-    std::lock_guard<std::mutex> lock(mtx);
     if (!community.finished())
         playerManager.advancePlayers(PLAYER_STEP);
 }
@@ -166,7 +163,6 @@ void Game::sendStatus() {
 }
 
 void Game::advanceWorld(std::chrono::milliseconds elapsed) {
-    std::lock_guard<std::mutex> lock(mtx);
     if (community.finished()) {
         updateCommunity();
         return;
@@ -186,31 +182,43 @@ void Game::advanceWorld(std::chrono::milliseconds elapsed) {
         world.finishDay(playerManager, remainingTime);
         commerce->finishDay();
         ++currentDay;
-        ++saveRequests;
         updateCommunity();
+        pendingSave = std::make_shared<PersistenceDTO>(buildPersistenceData());
     }
 }
 
 void Game::processCommands() {
     PlayerCommand command;
-    while (should_keep_running() && input.try_pop(command)) {
-        std::lock_guard<std::mutex> lock(mtx);
-        playerManager.handleCommand(command, community.finished());
-        if (command.command && command.command->type() == MessageType::ExitGame)
-            ++saveRequests;
-        updateCommunity();
+    unsigned int processed = 0;
+    try {
+        while (should_keep_running() && processed++ < server_constants::COMMAND_QUEUE_SIZE &&
+               input.try_pop(command)) {
+            playerManager.handleCommand(command, community.finished());
+            updateCommunity();
+        }
+    } catch (const ClosedQueue&) {
+        // Game cerro
     }
 }
 
 void Game::updateCommunity() {
     community.observeCombat(world.getCombatProgress());
     communityRewards.updateMarket();
+    playerManager.collectCommunityRewards();
     if (community.finished() && !completionHandled) {
         playerManager.finishGame();
         completionHandled = true;
-        ++saveRequests;
+        pendingSave = std::make_shared<PersistenceDTO>(buildPersistenceData());
     }
-    playerManager.collectCommunityRewards();
+}
+
+bool Game::disconnectAndCheckEmpty(uint16_t playerId) {
+    std::lock_guard<std::mutex> lock(mtx);
+    // Apply earlier commands (including the last DayOk) before handling the exit.
+    processCommands();
+    advanceWorld(std::chrono::milliseconds{0});
+    playerManager.disconnectPlayer(playerId);
+    return !playerManager.hasConnectedPlayers();
 }
 
 qtStatus Game::checkJoin(const CheckCodeDTO& dto) const {
@@ -220,16 +228,16 @@ qtStatus Game::checkJoin(const CheckCodeDTO& dto) const {
 
     if (!configured || dto.code != id) {
         reply.status = StatusCode::Error;
-        reply.errorMsg = "No game exists with that code";
+        reply.errorMsg = server_constants::NO_GAME_EXISTS_WITH_THAT_CODE;
     } else if (community.finished()) {
         reply.status = StatusCode::Error;
-        reply.errorMsg = "The game has already ended";
+        reply.errorMsg = server_constants::THE_GAME_HAS_ALREADY_ENDED;
     } else if (playerManager.dataFor(dto.userName).has_value()) {
         reply.status = StatusCode::Error;
-        reply.errorMsg = "A player with that name already exists";
+        reply.errorMsg = server_constants::A_PLAYER_WITH_THAT_NAME_ALREADY_EXISTS;
     } else if (!playerManager.hasAvailableSlot()) {
         reply.status = StatusCode::Error;
-        reply.errorMsg = "The game is full";
+        reply.errorMsg = server_constants::THE_GAME_IS_FULL;
     } else {
         reply.status = StatusCode::Ok;
     }
@@ -244,10 +252,13 @@ void Game::run() {
         auto nextTick = std::chrono::steady_clock::now();
         while (should_keep_running()) {
             updateToolStates();
-            processCommands();
-            advancePlayers();
-            advanceWorld(clock.advance());
-            saveIfNeeded();
+            {
+                std::lock_guard<std::mutex> lock(mtx);
+                processCommands();
+                advancePlayers();
+                advanceWorld(clock.advance());
+            }
+            savePendingDay();
             if (should_keep_running())
                 sendStatus();
             nextTick += rate;
@@ -261,11 +272,11 @@ void Game::run() {
     } catch (const ClosedQueue&) {
         // La entrada se cerro durante la detencion de la partida.
     } catch (const std::exception& error) {
-        std::cerr << "Error in Game: " << error.what() << '\n';
+        std::cerr << server_constants::ERROR_IN_GAME_PREFIX << error.what() << '\n';
     } catch (...) {
-        std::cerr << "Unknown error in Game\n";
+        std::cerr << server_constants::UNKNOWN_ERROR_IN_GAME_PREFIX;
     }
-    saveIfNeeded(true);
+    savePendingDay();
     closeAll();
 }
 

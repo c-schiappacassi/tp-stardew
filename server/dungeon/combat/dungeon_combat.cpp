@@ -1,5 +1,7 @@
 #include "dungeon_combat.h"
 
+#include "server_constants.h"
+
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
@@ -16,8 +18,7 @@
 #include "sword_combat.h"
 #include "trap_combat.h"
 
-namespace {
-bool hasSkull(const DungeonRoom& room) {
+bool DungeonCombat::hasSkull(const DungeonRoom& room) {
     for (const auto& [id, enemy]: room.getCombat().enemies) {
         if (enemy.getType() == EnemyType::Skull) {
             return true;
@@ -25,7 +26,6 @@ bool hasSkull(const DungeonRoom& room) {
     }
     return false;
 }
-}  // namespace
 
 DungeonCombat::DungeonCombat(const EnemyConfig& config, uint32_t seed): config(config), generator(config, seed), trapRandom(seed), routeRandom(seed) {}
 
@@ -162,7 +162,7 @@ void DungeonCombat::spawnPendingAmbush(DungeonRoom& room, const std::vector<Comb
 void DungeonCombat::update(
     CombatTime elapsed, DungeonRooms& rooms, const std::vector<Combatant>& combatants, PlayerManager& players, EntityIdGenerator& ids, std::chrono::steady_clock::time_point now) {
     if (elapsed.count() < 0) {
-        throw std::invalid_argument("Time cannot move backwards");
+        throw std::invalid_argument(server_constants::TIME_CANNOT_MOVE_BACKWARDS);
     }
     clock += elapsed;
     const CombatTime movementTime{std::min<int64_t>(elapsed.count(), 250)};
