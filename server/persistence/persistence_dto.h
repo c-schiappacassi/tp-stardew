@@ -8,7 +8,7 @@
 #include <vector>
 
 #include "dtos.h"
-#include "community_save_data.h"
+#include "community_center/community_save_data.h"
 
 struct PersistenceDTO {
     std::string id;
