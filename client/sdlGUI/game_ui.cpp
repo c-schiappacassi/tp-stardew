@@ -1,8 +1,5 @@
 #include "game_ui.h"
 
-#include "sdlGUI/render_info.h"
-#include "sdlGUI/ui/sdl_input.h"
-
 namespace {
     constexpr int WINDOW_W = 1920;
     constexpr int WINDOW_H = 1280;
@@ -28,7 +25,7 @@ std::vector<std::shared_ptr<CommandDTO>> GameUI::poll_input() {
     std::vector<std::shared_ptr<CommandDTO>> out;
     SDL_Event e;
     while (SDL_PollEvent(&e)) {
-        if (const auto event = sdl_input::translate(e)) {
+        if (const auto event = input.translate(e)) {
             ui.dispatch(*event, out);
         }
     }

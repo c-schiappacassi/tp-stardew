@@ -13,7 +13,9 @@
 #include "sdlGUI/camera.h"
 #include "sdlGUI/world/world_view.h"
 #include "state.h"
+#include "sdlGUI/ui/sdl_input.h"
 #include "sdlGUI/ui/ui_manager.h"
+#include "sdlGUI/render_info.h"
 
 class GameUI {
 private:
@@ -26,6 +28,7 @@ private:
     Zone currentZone = Zone::Farm;
     std::string local_player;
     WorldView world;
+    SdlInput input;
     UiManager ui;
 
     void update_camera(const State& state);

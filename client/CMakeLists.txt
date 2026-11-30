@@ -4,6 +4,7 @@ target_sources(taller_client
     main.cpp
     client.cpp
     client_protocol.cpp
+
     network.cpp
     recv_thread.cpp
     send_thread.cpp
@@ -13,6 +14,25 @@ target_sources(taller_client
     sdlGUI/asset_handling/asset_manager.cpp
     sdlGUI/audio/audio.cpp
     sdlGUI/sprite.cpp
+
+    sdlGUI/ui/input_event.cpp
+    sdlGUI/ui/sdl_input.cpp
+    sdlGUI/ui/hitboxes.cpp
+    sdlGUI/ui/ui_layer.cpp
+    sdlGUI/ui/ui_manager.cpp
+    sdlGUI/ui/world_input.cpp
+    sdlGUI/ui/layers/modal_layer.cpp
+    sdlGUI/ui/layers/chat_layer.cpp
+    sdlGUI/ui/layers/chest_layer.cpp
+    sdlGUI/ui/layers/chat_prompt.cpp
+    sdlGUI/ui/layers/game_code_layer.cpp
+    sdlGUI/ui/layers/game_completed_layer.cpp
+    sdlGUI/ui/layers/hud_layer.cpp
+    sdlGUI/ui/layers/minimap_layer.cpp
+    sdlGUI/ui/layers/night_sky_layer.cpp
+    sdlGUI/ui/layers/quit_layer.cpp
+    sdlGUI/ui/layers/ready_to_sleep_layer.cpp
+    sdlGUI/ui/layers/volume_layer.cpp
 
     sdlGUI/world/background/furniture_view.cpp
     sdlGUI/world/background/chest_view.cpp
@@ -76,7 +96,9 @@ target_sources(taller_client
     sdlGUI/ui/world_input.h
     sdlGUI/ui/layers/modal_layer.h
     sdlGUI/ui/layers/chat_layer.h
+    sdlGUI/ui/layers/chat_prompt.h
     sdlGUI/ui/layers/chest_layer.h
+    sdlGUI/ui/layers/game_code_layer.h
     sdlGUI/ui/layers/ready_to_sleep_layer.h
     sdlGUI/ui/layers/hud_layer.h
     sdlGUI/ui/layers/quit_layer.h

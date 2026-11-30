@@ -1,4 +1,5 @@
 #pragma once
+
 #include <cstddef>
 #include <string>
 
@@ -10,24 +11,12 @@ private:
     DialogView::Spec dialog;
 
 protected:
-    Focus on_key(Key key, Out&) override {
-        switch (key) {
-            case Key::C:
-            case Key::Escape:
-            case Key::Enter: return Focus::Release;
-            default: return Focus::Keep;
-        }
-    }
-
-    Focus on_button(std::size_t, Out&) override { return Focus::Release; }
+    Focus on_key(Key key, Out& out) override;
+    Focus on_button(std::size_t index, Out& out) override;
 
 public:
-    explicit GameCodeLayer(const std::string& game_id): dialog{{"Game code: " + game_id}, {UiSpriteId::OkButton}} {}
+    explicit GameCodeLayer(const std::string& game_id);
 
-    bool visible() const override { return focused(); }
-
-    void draw(const RenderInfo& ctx) override {
-        hits.begin(ctx);
-        DialogView::draw(ctx, dialog, hits);
-    }
+    bool visible() const override;
+    void draw(const RenderInfo& ctx) override;
 };

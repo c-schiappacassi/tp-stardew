@@ -9,7 +9,6 @@ namespace audio_volumes {
     static constexpr int DEFAULT_LEVEL = 8;
 }
 
-
 class Audio {
 private:
     bool ready = false;
