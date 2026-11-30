@@ -12,7 +12,8 @@ void FurnitureView::update(const FurnitureData& data) {
 
 std::optional<float> FurnitureView::depth(const RenderInfo& ctx) const {
     const Sprite& sprite = ctx.assets.get_sprite(type, dir).get_sprite();
-    return depth_if_visible(ctx, pos, sprite.get_height(), is_flat(type) ? -sprite.get_height() : 0);
+    const int y_offset = flat_rules::is_flat(type) ? -sprite.get_height() : 0;
+    return depth_if_visible(ctx, pos, sprite.get_height(), y_offset);
 }
 
 void FurnitureView::draw(const RenderInfo& ctx) {

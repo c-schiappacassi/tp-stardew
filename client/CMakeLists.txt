@@ -37,6 +37,10 @@ target_sources(taller_client
     sdlGUI/world/background/furniture_view.cpp
     sdlGUI/world/background/chest_view.cpp
     sdlGUI/world/background/item_view.cpp
+    sdlGUI/world/background/background.cpp
+    sdlGUI/world/background/tile_view.cpp
+    sdlGUI/world/background/static_sprite_view.cpp
+    sdlGUI/world/background/background_zone_view.cpp
 
     sdlGUI/world/hud/ui_box.cpp
     sdlGUI/world/hud/slot_view.cpp
@@ -159,6 +163,8 @@ target_sources(taller_client
     sdlGUI/world/background/furniture_view.h
     sdlGUI/world/background/furniture_views.h
     sdlGUI/world/background/chest_view.h
+    sdlGUI/world/background/tile_view.h
+    sdlGUI/world/background/static_sprite_view.h
     sdlGUI/world/background/background.h
     sdlGUI/world/background/background_zone_view.h
 
