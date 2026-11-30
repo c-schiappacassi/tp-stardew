@@ -33,11 +33,10 @@ namespace {
         {{0.35, 0.35}, {0.65, 0.35}, {0.35, 0.65}, {0.65, 0.65}},
     };
 
-    // TODO: estos son del mapa del juego, hay que cambiarlos a lo que defina Lu en el editor
     inline static const std::vector<SDL2pp::Rect> REGIONS{{
-        SDL2pp::Rect(282, 226, 205, 145),
-        SDL2pp::Rect(569, 289, 340, 174),
-        SDL2pp::Rect(728, 30, 164, 80),
+        SDL2pp::Rect(0, 190, 450, 300),
+        SDL2pp::Rect(455, 190, 569, 300),
+        SDL2pp::Rect(115, 15, 200, 150),
     }};
 }
 

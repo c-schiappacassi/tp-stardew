@@ -97,7 +97,7 @@ inline constexpr TextureDef TEXTURES[] = {
         {SpriteId::Cursors, "menus/cursors.png"},
         {SpriteId::Emotes, "misc/emotes.png"},
         {SpriteId::ChatBox, "menus/chat_box.png"},
-        {SpriteId::Minimap, "minimaps/placeholder_minimap.jpg"},
+        {SpriteId::Minimap, "minimaps/minimap.png"},
         {SpriteId::InfoSing, "menus/clock.png"},
         {SpriteId::NightSky, "menus/night_sky.png"},
         {SpriteId::DaySky, "menus/day_sky.png"},
