@@ -82,7 +82,7 @@ std::optional<bool> ChestInteractions::interact(PlayerManager& players, uint16_t
         players.apply(playerId, player_action::FaceDirection{direction});
         return players.apply(playerId, player_action::UseTool{now}).applied;
     }
-    if (!selected || selected->item_id != ItemId::Chest)
+    if (!selected || selected->item_id != ItemId::Chest || player.getZone() == Zone::Dungeon)
         return std::nullopt;
     if (!player.canPerformAction(now) || ids.getNextId() == 0)
         return false;

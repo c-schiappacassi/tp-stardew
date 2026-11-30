@@ -1,10 +1,12 @@
 #include "player_status.h"
 
 #include <algorithm>
+#include <stdexcept>
 #include <utility>
 
 #include "player/sessions/player_roster.h"
 #include "player/time/day_cycle.h"
+#include "server_constants.h"
 
 PlayerStatus::PlayerStatus(const ZoneDataSource& zones): zones(zones) {}
 
@@ -15,11 +17,19 @@ ServerStatus PlayerStatus::registrationFailure(const std::string& message) {
     return status;
 }
 
-std::map<std::string, PlayerDataLocal> PlayerStatus::getPersistencePlayers(const PlayerRoster& players) const {
+std::map<std::string, PlayerDataLocal> PlayerStatus::getPersistencePlayers(const PlayerRoster& players, const PlayerSpawnSource& spawns) {
     std::map<std::string, PlayerDataLocal> result;
     for (const auto& [id, record]: players) {
         auto data = record.getPlayer().getLocalData();
-        zones.completeZoneData(record.getPlayer().snapshot(), data, true);
+        if (data.currentZone == Zone::Dungeon) {
+            const auto spawn = spawns.spawnFor(record.getPlayer().snapshot());
+            if (!spawn || spawn->zone == Zone::Dungeon)
+                throw std::runtime_error(server_constants::NO_POSITION_IS_AVAILABLE_TO_RESUME_THE_GAME);
+            data.currentZone = spawn->zone;
+            data.pos = spawn->position;
+            data.dungeonLevel = spawn->level;
+            data.interior = spawn->interior;
+        }
         result.emplace(record.getName(), std::move(data));
     }
     return result;

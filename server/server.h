@@ -14,10 +14,10 @@ private:
     Acceptor acceptor;
     bool started = false;
 
-    static GameManager loadGameManager(const std::string& worldPath);
+    static GameManager loadGameManager();
 
 public:
-    Server(std::string port, const std::string& worldPath);
+    explicit Server(std::string port);
     ~Server();
 
     void exe();

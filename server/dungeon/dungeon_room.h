@@ -26,8 +26,6 @@ private:
     ChestManager chests;
     GroundItems storageItems;
 
-    void clearChestOverlaps(const std::vector<FurnitureData>& furniture);
-
 public:
     explicit DungeonRoom(uint8_t number);
     bool initialize(const ZoneMap& map, const DungeonRoomPassages& data, const std::vector<Position>& reserved, const std::vector<ChestSpawn>& initial, EntityIdGenerator& ids);
@@ -53,7 +51,5 @@ public:
     ChestManager& getChests();
     const ChestManager& getChests() const;
     GroundItems& getStorageItems();
-    const GroundItems& getStorageItems() const;
     std::optional<bool> interactWithChest(PlayerManager& players, uint16_t playerId, Direction direction, EntityIdGenerator& ids, std::chrono::steady_clock::time_point now);
-    void restoreChests(const std::vector<FurnitureData>& furniture, const std::map<uint32_t, std::map<uint8_t, Stack>>& inventories, const std::vector<LootData>& loot);
 };

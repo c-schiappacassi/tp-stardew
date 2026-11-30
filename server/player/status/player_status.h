@@ -10,6 +10,7 @@
 class DayCycle;
 class PlayerRecord;
 class PlayerRoster;
+class PlayerSpawnSource;
 
 class PlayerStatus {
 private:
@@ -22,7 +23,7 @@ public:
     explicit PlayerStatus(const ZoneDataSource& zones);
 
     static ServerStatus registrationFailure(const std::string& message);
-    std::map<std::string, PlayerDataLocal> getPersistencePlayers(const PlayerRoster& players) const;
+    static std::map<std::string, PlayerDataLocal> getPersistencePlayers(const PlayerRoster& players, const PlayerSpawnSource& spawns);
     ServerStatus buildForPlayer(const PlayerRoster& players, const PlayerRecord& record,const DayCycle* day = nullptr) const;
     void publish(PlayerRoster& players, const ServerStatus& base,const DayCycle* day = nullptr) const;
 };

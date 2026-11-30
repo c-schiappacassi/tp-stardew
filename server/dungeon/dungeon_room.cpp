@@ -2,7 +2,6 @@
 
 #include "server_constants.h"
 
-#include <algorithm>
 #include <stdexcept>
 #include <utility>
 
@@ -95,7 +94,6 @@ const GroundItems& DungeonRoom::getGroundItems() const { return groundItems; }
 ChestManager& DungeonRoom::getChests() { return chests; }
 const ChestManager& DungeonRoom::getChests() const { return chests; }
 GroundItems& DungeonRoom::getStorageItems() { return storageItems; }
-const GroundItems& DungeonRoom::getStorageItems() const { return storageItems; }
 
 std::optional<bool> DungeonRoom::interactWithChest(
     PlayerManager& players, uint16_t playerId, Direction direction, EntityIdGenerator& ids, std::chrono::steady_clock::time_point now) {
@@ -117,46 +115,4 @@ std::optional<bool> DungeonRoom::interactWithChest(
     }
     space.setObstacles(obstacles);
     return chests.interact(players, playerId, space, getMap(), storageItems, direction, ids, now);
-}
-
-void DungeonRoom::clearChestOverlaps(const std::vector<FurnitureData>& furniture) {
-    const auto overlapsChest = [&](const CollisionBounds& bounds) {
-        return std::any_of(furniture.begin(), furniture.end(),
-            [&](const auto& item) { return item.type == FurnitureId::Chest && bounds.intersects(CollisionBox{entity_dimensions::DECORATION}.at(item.pos)); });
-    };
-    std::vector<EntityId> displacedMinerals;
-    for (const auto& [id, mineral]: minerals.all()) {
-        if (overlapsChest(mineral.getCollisionBounds()))
-            displacedMinerals.push_back(id);
-    }
-    for (const auto id: displacedMinerals) removeMineral(id);
-    std::erase_if(combat.enemies, [&](const auto& entry) { return overlapsChest(entry.second.bounds(entry.second.getPosition())); });
-    std::erase_if(combat.traps, [&](const auto& entry) {
-        const auto& trap = entry.second.data;
-        int height = 8;
-        if (trap.type == TrapType::Spikes) {
-            height = 16;
-        }
-        return overlapsChest(CollisionBox{16, height}.at(trap.pos));
-    });
-}
-
-void DungeonRoom::restoreChests(const std::vector<FurnitureData>& furniture, const std::map<uint32_t, std::map<uint8_t, Stack>>& inventories, const std::vector<LootData>& loot) {
-    auto preparedSpace = space;
-    preparedSpace.clearOccupants();
-    preparedSpace.setObstacles({});
-    ChestManager preparedChests;
-    for (const auto& item: furniture) {
-        if (item.type != FurnitureId::Chest)
-            continue;
-        const auto contents = inventories.find(item.id);
-        if (contents == inventories.end() || !preparedChests.place(item.id, item.pos, preparedSpace, contents->second))
-            throw std::runtime_error(server_constants::INVALID_SAVED_CHEST_FURNITURE_OR_CONTENTS);
-    }
-    GroundItems preparedItems;
-    preparedItems.restoreItems(loot);
-    clearChestOverlaps(furniture);
-    space = std::move(preparedSpace);
-    chests = std::move(preparedChests);
-    storageItems = std::move(preparedItems);
 }

@@ -47,7 +47,11 @@ PlayerRoster::Admission PlayerRoster::resumePlayer(const std::string& name,const
         return {nullptr, server_constants::YOU_ARE_ALREADY_CONNECTED_TO_THIS_GAME};
 
     auto& player = record->getPlayer();
-    if (!movement.canMove(player.snapshot(), player.getPosition())) {
+    const bool returningToEmptyMine = player.getZone() == Zone::Dungeon &&
+        std::none_of(players.begin(), players.end(), [](const auto& entry) {
+            return entry.second.isConnected() && entry.second.getPlayer().getZone() == Zone::Dungeon;
+        });
+    if (returningToEmptyMine || !movement.canMove(player.snapshot(), player.getPosition())) {
         const auto spawn = spawns.spawnFor(player.snapshot());
         if (!spawn ||!player.restoreLocation(spawn->zone, spawn->level, spawn->position, spawn->interior))
             return {nullptr, server_constants::NO_POSITION_IS_AVAILABLE_TO_RESUME_THE_GAME};

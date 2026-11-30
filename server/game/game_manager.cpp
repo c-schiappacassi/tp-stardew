@@ -9,7 +9,7 @@
 #include "loading/game_loader.h"
 #include "sessions/game_sessions.h"
 
-GameManager::GameManager(const GameConfig& config, const std::optional<FarmLayout>&):
+GameManager::GameManager(const GameConfig& config):
     config(config), persistence(server_constants::SAVES), games(persistence.getGames()) {}
 
 GameManager::~GameManager() { stopAll(); }

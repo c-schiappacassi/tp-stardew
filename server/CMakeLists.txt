@@ -14,7 +14,6 @@ target_sources(taller_server_core
         dungeon/combat/enemy_behavior.cpp
         dungeon/combat/projectile_combat.cpp
         dungeon/combat/trap_combat.cpp
-        config/combat_toml_reader.cpp
         config/interior_toml_reader.cpp
         network/acceptor.cpp
         network/client_handler.cpp
@@ -24,6 +23,7 @@ target_sources(taller_server_core
         player/chat/player_gifts.cpp
         chat/chat_command_parser.cpp
         chat/cheat_chat.cpp
+        community/community_manager.cpp
         community/domain/community_bundle.cpp
         community/domain/community_config.cpp
         community/domain/community_center.cpp
@@ -34,7 +34,6 @@ target_sources(taller_server_core
         community/chat/community_messages.cpp
         persistence/community_center/community_persistence.cpp
         player/chat/player_chat_commands.cpp
-        config/community_toml_reader.cpp
         commerce/commerce_manager.cpp
         commerce/chat/merchant_chat.cpp
         commerce/market_prices.cpp
@@ -132,13 +131,7 @@ target_sources(taller_server_core
         player/ports/movement_rules.cpp
         player/ports/player_interactions.cpp
         player/ports/zone_data_source.cpp
-        config/game_toml_reader.cpp
         config/toml_helpers.cpp
-        config/death_toml_reader.cpp
-        config/shop_toml_reader.cpp
-        config/dungeon_toml_reader.cpp
-        config/town_toml_reader.cpp
-        config/farm_toml_reader.cpp
         persistence/persistence_serializer.cpp
         persistence/utils/serialization_utils.cpp
         persistence/utils/deserialization_utils.cpp
@@ -186,6 +179,7 @@ target_sources(taller_server_core
         chat/services/community_chat_service.h
         chat/chat_command_parser.h
         chat/cheat_chat.h
+        community/community_manager.h
         community/domain/community_bundle.h
         community/domain/community_config.h
         community/domain/community_progress.h
@@ -199,7 +193,6 @@ target_sources(taller_server_core
         community/chat/community_messages.h
         persistence/community_center/community_persistence.h
         persistence/community_center/community_save_data.h
-        config/community_toml_reader.h
         commerce/commerce_manager.h
         commerce/chat/merchant_chat.h
         commerce/catalog/merchant_catalog.h
@@ -317,16 +310,9 @@ target_sources(taller_server_core
         game/time/game_clock.h
         player/ports/player_spawn_source.h
         farm/loading/farm_layout.h
-        config/game_toml_reader.h
-        config/combat_toml_reader.h
         config/config_types.h
         config/toml_helpers.h
-        config/death_toml_reader.h
-        config/shop_toml_reader.h
-        config/dungeon_toml_reader.h
         config/interior_toml_reader.h
-        config/town_toml_reader.h
-        config/farm_toml_reader.h
         persistence/persistence_serializer.h
         persistence/utils/serialization_utils.h
         persistence/utils/deserialization_utils.h

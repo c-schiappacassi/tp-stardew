@@ -29,62 +29,44 @@ bool DungeonCombat::hasSkull(const DungeonRoom& room) {
 
 DungeonCombat::DungeonCombat(const EnemyConfig& config, uint32_t seed): config(config), generator(config, seed), trapRandom(seed), routeRandom(seed) {}
 
-bool DungeonCombat::initialize(DungeonRooms& rooms, const std::map<uint8_t, DungeonRoomLayout>& data, EntityIdGenerator& ids) {
-    if (rooms.size() == 0 || rooms.size() != data.size()) {
-        return false;
-    }
-    for (const auto& [number, room]: rooms) {
-        if (!data.contains(number) || number != room.getNumber() || !room.getPassages()) {
-            return false;
-        }
-    }
-    auto prepared = *this;
-    prepared.layouts = data;
-    if (!prepared.regenerate(rooms, ids)) {
-        return false;
-    }
-    *this = std::move(prepared);
-    return true;
-}
-
-bool DungeonCombat::regenerate(DungeonRooms& rooms, EntityIdGenerator& ids) {
+bool DungeonCombat::startVisit(DungeonRooms& rooms, const std::map<uint8_t, DungeonRoomLayout>& layouts, EntityIdGenerator& ids) {
     if (visit == std::numeric_limits<uint32_t>::max()) {
         return false;
     }
-    auto preparedRooms = rooms;
-    auto preparedIds = ids;
     auto preparedGenerator = generator;
     auto preparedTrapRandom = trapRandom;
     auto preparedRouteRandom = routeRandom;
-    preparedRooms.shuffle(preparedRouteRandom);
-    for (auto& [number, room]: preparedRooms) {
+    std::map<uint8_t, std::vector<Position>> preparedReservations;
+    rooms.shuffle(preparedRouteRandom);
+    for (auto& [number, room]: rooms) {
         const auto& layout = layouts.at(number);
         if (layout.traps.size() > 256 || room.getMap().getCellSize() > std::numeric_limits<uint16_t>::max()) {
             return false;
         }
-        if (!preparedGenerator.populate(room, preparedIds, layout.reservedPositions) || !trap_combat::populate(room, layout, config, preparedIds, preparedTrapRandom)) {
+        if (!preparedGenerator.populate(room, ids, layout.reservedPositions) || !trap_combat::populate(room, layout, config, ids, preparedTrapRandom)) {
             return false;
         }
+        preparedReservations.emplace(number, layout.reservedPositions);
     }
-    rooms = std::move(preparedRooms);
-    ids = preparedIds;
     generator = std::move(preparedGenerator);
     trapRandom = preparedTrapRandom;
     routeRandom = preparedRouteRandom;
+    roomReservations = std::move(preparedReservations);
     ++visit;
+    occupied = false;
     visitEnded = false;
     progress.newVisit();
     presence.clear();
     return true;
 }
 
-bool DungeonCombat::prepareEntry(const PlayerManager& players, DungeonRooms& rooms, EntityIdGenerator& ids) {
+bool DungeonCombat::needsNewVisit(const PlayerManager& players) {
     const auto combatants = players.combatants();
     if (std::any_of(combatants.begin(), combatants.end(), [](const auto& actor) { return actor.player.getZone() == Zone::Dungeon; }))
-        return true;
+        return false;
     // A disconnect and the next entrance can arrive in the same command batch.
     endVisit();
-    return !visitEnded || regenerate(rooms, ids);
+    return visitEnded;
 }
 
 bool DungeonCombat::attack(PlayerManager& players, uint16_t playerId, DungeonRoom& room, Direction direction, EntityIdGenerator& ids, std::chrono::steady_clock::time_point now) {
@@ -150,7 +132,7 @@ void DungeonCombat::spawnPendingAmbush(DungeonRoom& room, const std::vector<Comb
     if (pending == 0) {
         return;
     }
-    auto reserved = layouts.at(room.getNumber()).reservedPositions;
+    auto reserved = roomReservations.at(room.getNumber());
     for (const auto& actor: combatants) {
         reserved.push_back(actor.player.getPosition());
     }
@@ -212,10 +194,10 @@ bool DungeonCombat::completed() const { return progress.complete(); }
 uint32_t DungeonCombat::getVisit() const { return visit; }
 
 bool DungeonCombat::spawnEnemies(DungeonRoom& room, EnemyType type, uint16_t quantity, bool pairs, EntityIdGenerator& ids, const std::vector<Position>& occupied) {
-    const auto layout = layouts.find(room.getNumber());
-    if (layout == layouts.end())
+    const auto reservations = roomReservations.find(room.getNumber());
+    if (reservations == roomReservations.end())
         return false;
-    auto reserved = layout->second.reservedPositions;
+    auto reserved = reservations->second;
     reserved.insert(reserved.end(), occupied.begin(), occupied.end());
     if (!generator.spawnEnemies(room, type, quantity, pairs, ids, reserved))
         return false;

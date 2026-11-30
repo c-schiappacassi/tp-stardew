@@ -11,8 +11,7 @@
 #include "chat/chat_services.h"
 #include "commands/game_command_queue.h"
 #include "commerce/commerce_manager.h"
-#include "community/application/community_rewards.h"
-#include "community/domain/community_center.h"
+#include "community/community_manager.h"
 #include "config/config_types.h"
 #include "game_types.h"
 #include "persistence/persistence_dto.h"
@@ -21,8 +20,6 @@
 #include "thread.h"
 #include "world/loading/world_loading_types.h"
 #include "world/world_manager.h"
-
-class CommunityChat;
 
 class Game: public Thread {
 private:
@@ -37,14 +34,10 @@ private:
     uint32_t worldSeed;
     WorldManager world;
     std::shared_ptr<CommerceManager> commerce;
-    CommunityCenter community;
-    CommunityRewards communityRewards;
-    std::shared_ptr<CommunityChat> communityChat;
+    CommunityManager community;
     PlayerManager playerManager;
     GameSessions sessions;
     std::function<void(const PersistenceDTO&)> saveCallback;
-    bool completionHandled = false;
-
     std::shared_ptr<const PersistenceDTO> pendingSave;
 
     static uint32_t selectWorldSeed(std::optional<uint32_t> savedSeed);

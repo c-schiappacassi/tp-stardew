@@ -10,7 +10,7 @@ El codigo esta dividido en tres capas:
 - Orquestación y persistencia (`game/`, `persistence/`, `config/`): administran multiples partidas simultáneas en hilos separados, lee la configuración y los mapas en `.toml`, y persiste el progreso en disco.
 - Dominio de la partida (`player/`, `world/`, `farm/`, `dungeon/`, `town/`, `commerce/`, `community/`, `chests/`, `chat/`):** concentra las reglas del juego repartidas en `managers`.
 
-Al arrancar (`main.cpp`), el servidor carga los archivos de configuración externos (`--world` e `--interiors`), instancia un único `GameManager` compartido y levanta el `Acceptor` para escuchar conexiones. El cierre se hace desde la consola escribiendo `q`, lo que detiene nuevas conexiones y apaga de forma ordenada todas las partidas activas.
+Al arrancar con `make run-server`, el servidor usa las reglas por defecto y carga las plantillas de `server/config/interiors.toml`. Instancia un único `GameManager` compartido y levanta el `Acceptor` para escuchar conexiones. Al crear cada partida, carga el mapa elegido en el cliente. Para cerrar el servidor, se escribe `q` en la consola. Esto detiene nuevas conexiones y apaga las partidas activas de forma ordenada.
 
 ---
 

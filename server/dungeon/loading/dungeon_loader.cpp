@@ -21,11 +21,6 @@ DungeonLoader::DungeonLoader(const DungeonConfig& config, uint32_t seed):
 
 bool DungeonLoader::initialize(
     const std::map<uint8_t, DungeonRoomLayout>& layout, DungeonRooms& rooms, MineralGenerator& generator, DungeonCombat& combat, EntityIdGenerator& ids) {
-    DungeonRooms preparedRooms;
-    auto preparedGenerator = generator;
-    auto preparedCombat = combat;
-    auto preparedIds = ids;
-    auto preparedRandom = random;
     auto preparedLayouts = layout;
     for (auto& [number, roomLayout]: preparedLayouts) {
         roomLayout.reservedPositions.insert(roomLayout.reservedPositions.end(), roomLayout.passages.extraExits.begin(), roomLayout.passages.extraExits.end());
@@ -47,12 +42,27 @@ bool DungeonLoader::initialize(
             }
         }
     }
-    if (!load(preparedLayouts, preparedRooms, preparedGenerator, preparedIds, preparedRandom) || !preparedCombat.initialize(preparedRooms, preparedLayouts, preparedIds))
+    if (!generateVisit(preparedLayouts, rooms, generator, combat, ids))
         return false;
-    
+    layouts = std::move(preparedLayouts);
+    return true;
+}
+
+bool DungeonLoader::regenerate(DungeonRooms& rooms, MineralGenerator& generator, DungeonCombat& combat, EntityIdGenerator& ids) {
+    return generateVisit(layouts, rooms, generator, combat, ids);
+}
+
+bool DungeonLoader::generateVisit(const std::map<uint8_t, DungeonRoomLayout>& layout, DungeonRooms& rooms,MineralGenerator& generator, DungeonCombat& combat, EntityIdGenerator& ids) {
+    DungeonRooms preparedRooms;
+    auto preparedGenerator = generator;
+    auto preparedIds = ids;
+    auto preparedRandom = random;
+    if (!load(layout, preparedRooms, preparedGenerator, preparedIds, preparedRandom) ||
+        !combat.startVisit(preparedRooms, layout, preparedIds))
+        return false;
+
     rooms = std::move(preparedRooms);
     generator = std::move(preparedGenerator);
-    combat = std::move(preparedCombat);
     ids = preparedIds;
     random = preparedRandom;
     return true;

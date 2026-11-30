@@ -5,20 +5,16 @@
 #include <stdexcept>
 #include <utility>
 
-#include "config/game_toml_reader.h"
 #include "config/interior_toml_reader.h"
 #include "server_constants.h"
 
-GameManager Server::loadGameManager(const std::string& worldPath) {
-    WorldData world;
-    if (!worldPath.empty()) {
-        world = GameTomlReader{}.read(worldPath);
-    }
+GameManager Server::loadGameManager() {
     for (auto directory = std::filesystem::current_path();; directory = directory.parent_path()) {
         const auto candidate = directory / server_constants::INTERIORS_TOML_PATH;
         if (std::filesystem::is_regular_file(candidate)) {
-            world.config.interiors = InteriorTomlReader{}.readFile(candidate.string());
-            return GameManager(world.config, world.farm);
+            GameConfig config;
+            config.interiors = InteriorTomlReader{}.readFile(candidate.string());
+            return GameManager(config);
         }
         if (directory == directory.root_path())
             break;
@@ -26,8 +22,8 @@ GameManager Server::loadGameManager(const std::string& worldPath) {
     throw std::runtime_error(std::string(server_constants::INTERIORS_TOML_NOT_FOUND_PREFIX) + server_constants::INTERIORS_TOML_PATH);
 }
 
-Server::Server(std::string port, const std::string& worldPath):
-    port(std::move(port)), manager(loadGameManager(worldPath)), listener(this->port.c_str()),
+Server::Server(std::string port):
+    port(std::move(port)), manager(loadGameManager()), listener(this->port.c_str()),
     acceptor(listener, manager) {}
 
 Server::~Server() {

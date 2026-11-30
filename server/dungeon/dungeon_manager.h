@@ -25,6 +25,8 @@ private:
     DungeonCombat combat;
     DungeonInteractions interactions;
 
+    bool prepareEntry(const PlayerManager& players, EntityIdGenerator& ids);
+
 public:
     explicit DungeonManager(const DungeonConfig& config = {}, uint32_t seed = std::random_device{}());
 

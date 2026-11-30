@@ -46,7 +46,7 @@ std::optional<PlayerData> PlayerManager::dataFor(const std::string& name) const 
 }
 
 std::map<std::string, PlayerDataLocal> PlayerManager::getPersistencePlayers() const {
-    return playerStatus.getPersistencePlayers(roster);
+    return PlayerStatus::getPersistencePlayers(roster, spawns);
 }
 
 std::vector<std::string> PlayerManager::playerNames() const {

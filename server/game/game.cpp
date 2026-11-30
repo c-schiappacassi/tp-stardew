@@ -10,10 +10,8 @@
 #include <utility>
 
 #include "chat/cheat_chat.h"
-#include "community/chat/community_chat.h"
 #include "constants.h"
 #include "loading/game_loader.h"
-#include "persistence/community_center/community_persistence.h"
 #include "time/game_clock.h"
 
 uint32_t Game::selectWorldSeed(std::optional<uint32_t> savedSeed) {
@@ -31,7 +29,7 @@ ChatServices Game::completeChatServices(ChatServices services) {
         services.cheats = std::make_shared<CheatChat>(world, [this] { endDayRequested = true; });
     }
     if (!services.community) {
-        services.community = communityChat;
+        services.community = community.chatService();
     }
     return services;
 }
@@ -42,8 +40,7 @@ Game::Game(const std::string& id, const std::string& name, uint8_t worldId, Prep
     worldSeed(selectWorldSeed(savedSeed)),
     world(config.dungeon, worldSeed, config.farm),
     commerce(std::make_shared<CommerceManager>(world, config.market)),
-    community(config.community), communityRewards(community, world, *commerce),
-    communityChat(std::make_shared<CommunityChat>(community, communityRewards)),
+    community(config.community, world, *commerce),
     playerManager(config.player, world, world, world, world, prepared.setup.farm.playerHouses,
         completeChatServices(std::move(chatServices))),
     sessions(this->id, this->worldId, playerManager, world, std::move(prepared.visuals)) {
@@ -119,7 +116,7 @@ PersistenceDTO Game::buildPersistenceData() const {
     snapshot.currentDay = currentDay;
     snapshot.worldSeed = worldSeed;
     snapshot.players = playerManager.getPersistencePlayers();
-    snapshot.communityCenterActionProgress = CommunityPersistence::save(community, communityRewards);
+    snapshot.communityCenterActionProgress = community.save();
     snapshot.users = playerManager.playerNames();
     world.saveFarmAndStorage(snapshot);
     return snapshot;
@@ -130,12 +127,11 @@ void Game::restorePersistenceData(const PersistenceDTO& saved) {
     if (configured || saved.id != id || saved.mapId != worldId || saved.currentDay == 0)
         throw std::runtime_error(server_constants::CANNOT_RESTORE_GAME_WITH_MISMATCHED_IDENTITY_OR_STATE);
     world.restoreFarm(saved);
-    CommunityPersistence::restore(community, communityRewards, saved.communityCenterActionProgress);
+    community.restore(saved.communityCenterActionProgress);
     playerManager.restorePlayers(saved.players, saved.users);
     name = saved.farmName;
     currentDay = saved.currentDay;
     configured = true;
-    completionHandled = community.finished();
     updateCommunity();
 }
 
@@ -225,14 +221,8 @@ void Game::processCommands() {
 }
 
 void Game::updateCommunity() {
-    community.observeCombat(world.getCombatProgress());
-    communityRewards.updateMarket();
-    playerManager.collectCommunityRewards();
-    if (community.finished() && !completionHandled) {
-        playerManager.finishGame();
-        completionHandled = true;
+    if (community.update(world.getCombatProgress(), playerManager))
         pendingSave = std::make_shared<PersistenceDTO>(buildPersistenceData());
-    }
 }
 
 bool Game::disconnectAndShouldStop(uint16_t playerId) {

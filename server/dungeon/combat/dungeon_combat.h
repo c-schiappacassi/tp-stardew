@@ -29,9 +29,8 @@ private:
     bool visitEnded = false;
     std::map<uint16_t, uint32_t> lastVisits;
     std::map<uint16_t, uint8_t> presence;
-    std::map<uint8_t, DungeonRoomLayout> layouts;
+    std::map<uint8_t, std::vector<Position>> roomReservations;
 
-    bool regenerate(DungeonRooms& rooms, EntityIdGenerator& ids);
     void endVisit();
     bool spawnEnemies(DungeonRoom& room, EnemyType type, uint16_t quantity, bool pairs, EntityIdGenerator& ids, const std::vector<Position>& occupied);
     uint16_t killEnemies(PlayerManager& players, uint16_t playerId, DungeonRoom& room, bool nearestOnly, EntityIdGenerator& ids);
@@ -41,8 +40,8 @@ private:
 
 public:
     DungeonCombat(const EnemyConfig& config, uint32_t seed);
-    bool initialize(DungeonRooms& rooms, const std::map<uint8_t, DungeonRoomLayout>& layouts, EntityIdGenerator& ids);
-    bool prepareEntry(const PlayerManager& players, DungeonRooms& rooms, EntityIdGenerator& ids);
+    bool startVisit(DungeonRooms& rooms, const std::map<uint8_t, DungeonRoomLayout>& layouts, EntityIdGenerator& ids);
+    bool needsNewVisit(const PlayerManager& players);
     bool attack(PlayerManager& players, uint16_t playerId, DungeonRoom& room, Direction direction, EntityIdGenerator& ids, std::chrono::steady_clock::time_point now);
     void silverMined(DungeonRoom& room);
     void update(CombatTime elapsed, DungeonRooms& rooms, const std::vector<Combatant>& combatants, PlayerManager& players, EntityIdGenerator& ids,

@@ -2,7 +2,6 @@
 
 #include <memory>
 #include <mutex>
-#include <optional>
 #include <string>
 #include <vector>
 
@@ -25,7 +24,7 @@ private:
     void startGame(const std::string& id, const std::shared_ptr<Game>& game);
 
 public:
-    explicit GameManager(const GameConfig& config = {}, const std::optional<FarmLayout>& farmLayout = std::nullopt);
+    explicit GameManager(const GameConfig& config = {});
     ~GameManager();
 
     GameManager(const GameManager&) = delete;
