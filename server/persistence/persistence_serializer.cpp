@@ -30,6 +30,9 @@ toml::table PersistenceSerializer::serialize(const PersistenceDTO& dto) {
     result.insert(server_constants::ID, dto.id);
     result.insert(server_constants::FARMNAME, dto.farmName);
     result.insert(server_constants::MAPID, static_cast<int64_t>(dto.mapId));
+    if (dto.worldSeed.has_value()) {
+        result.insert(server_constants::WORLD_SEED, static_cast<int64_t>(*dto.worldSeed));
+    }
     result.insert(server_constants::CURRENTDAY, static_cast<int64_t>(dto.currentDay));
     result.insert(server_constants::USERS, SerializationUtils::strings(dto.users));
 

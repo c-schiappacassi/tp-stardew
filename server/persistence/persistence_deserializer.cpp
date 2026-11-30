@@ -36,6 +36,10 @@ PersistenceDTO PersistenceDeserializer::deserializeGame(const toml::table& table
     result.id = DeserializationUtils::string(table, server_constants::ID);
     result.farmName = DeserializationUtils::string(table, server_constants::FARMNAME);
     result.mapId = static_cast<uint8_t>(DeserializationUtils::integer(table, server_constants::MAPID, 0, UINT8_MAX));
+    if (table.contains(server_constants::WORLD_SEED)) {
+        result.worldSeed = static_cast<uint32_t>(
+            DeserializationUtils::integer(table, server_constants::WORLD_SEED, 0, UINT32_MAX));
+    }
     result.currentDay = static_cast<uint32_t>(DeserializationUtils::integer(table, server_constants::CURRENTDAY, 0, UINT32_MAX));
     result.users = DeserializationUtils::strings(DeserializationUtils::requiredArray(table, server_constants::USERS));
     PlayerDeserializer::deserialize(table, result);
