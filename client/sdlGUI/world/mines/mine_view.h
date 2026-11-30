@@ -14,14 +14,10 @@ private:
     uint8_t current_level = 0;
 
 public:
-    MinesView(const std::vector<BackgroundData>& level_backgrounds, AssetManager& assets) {
-        for (std::size_t i = 0; i < level_backgrounds.size(); ++i) {
-            const auto number = static_cast<uint8_t>(i + 1);
-            levels.try_emplace(number, number, level_backgrounds[i], assets);
-        }
-    }
+    MinesView(const std::vector<BackgroundData>& level_backgrounds, AssetManager& assets);
     std::optional<SDL2pp::Point> world_size() const override;
-    void update(const MineData& data);  
+    void update(const MineData& data);
+    void update_zone(const ZoneData& data) override;
     void draw_background(const RenderInfo& ctx) override;
     void collect_drawables(const RenderInfo& ctx, std::vector<Drawable>& out) override;
     SDL_Color ambient_light(const RenderInfo& ctx) override;

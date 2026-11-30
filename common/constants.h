@@ -39,7 +39,6 @@ const uint16_t PLAYER_INITIAL_ENERGY = 100;
 const float TICK_MS = 1000.0f / 30.0f;
 const int SPAWN_X = 1000;
 const int SPAWN_Y = 1000;
-const int PLAYER_STEP = 4;
 
 const char* const EMPTY_USERNAME_MSG = "userName cannot be empty";
 const char* const MESSAGE_TOO_LONG_MSG = "message too long";

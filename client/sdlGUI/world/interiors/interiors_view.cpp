@@ -24,7 +24,9 @@ void InteriorsView::update(const InteriorData& d) {
     current = find_view(d);
     if (current) current->update(d);
 }
-std::optional<SDL2pp::Point> InteriorsView::world_size() const {
+void InteriorsView::update_zone(const ZoneData& data) { update_with<InteriorData>(*this, data); }
+
+std::optional<SDL2pp::Point> InteriorsView::world_size() const  {
     return current ? current->world_size() : std::nullopt;
 }
 void InteriorsView::draw_background(const RenderInfo& ctx) {

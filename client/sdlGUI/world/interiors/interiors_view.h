@@ -11,8 +11,8 @@ class InteriorsView : public ZoneView {
 
 public:
     InteriorsView(const ConstMapData& data, AssetManager& assets);
-
     void update(const InteriorData& d);
+    void update_zone(const ZoneData& data) override;
     std::optional<SDL2pp::Point> world_size() const override;
     void draw_background(const RenderInfo& ctx) override;
     void collect_drawables(const RenderInfo& ctx, std::vector<Drawable>& out) override;

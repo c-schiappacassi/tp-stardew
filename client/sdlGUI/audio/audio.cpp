@@ -47,6 +47,13 @@ int Audio::free_channel() const {
     return -1;
 }
 
+bool Audio::enabled() const { return ready; }
+
+int Audio::music_level() const { return music; }
+int Audio::sfx_level() const { return sfx; }
+
+float Audio::level_gain(int level) { return static_cast<float>(level) / audio_volumes::MAX_LEVEL; }
+
 void Audio::set_music_level(int level) {
     music = std::clamp(level, 0, audio_volumes::MAX_LEVEL);
     if (ready && ambience_channel >= 0) {

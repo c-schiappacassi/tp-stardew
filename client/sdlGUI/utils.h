@@ -9,9 +9,9 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "world/entity_view.h"
-
 #include "protocol_types.h"
+
+class EntityView;
 
 #define TILE_TO_PIXEL 16
 

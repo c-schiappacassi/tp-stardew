@@ -6,8 +6,8 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "../draw_helpers.h"
-#include "../render_info.h"
+#include "sdlGUI/draw_helpers.h"
+#include "sdlGUI/render_info.h"
 #include "game_time.h"
 
 namespace lighting {
@@ -66,44 +66,9 @@ private:
     std::optional<SDL2pp::Texture> target;
     SDL2pp::Point target_size{0, 0};
 
-    static SDL_BlendMode additive_blend() {
-        static const SDL_BlendMode mode = SDL_ComposeCustomBlendMode(
-            SDL_BLENDFACTOR_ONE, SDL_BLENDFACTOR_ONE, SDL_BLENDOPERATION_ADD,
-            SDL_BLENDFACTOR_ONE, SDL_BLENDFACTOR_ONE, SDL_BLENDOPERATION_ADD);
-        return mode;
-    }
-
-    void ensure_target(SDL2pp::Renderer& r, const SDL2pp::Point& size) {
-        if (target && target_size == size) return;
-        target.emplace(r, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, size.x, size.y);
-        target->SetBlendMode(SDL_BLENDMODE_MOD);
-        target_size = size;
-    }
-
-    static Uint8 scaled(Uint8 channel, double k) {
-        return static_cast<Uint8>(std::clamp(channel * k, 0.0, 255.0) + 0.5);
-    }
-
+    static SDL_BlendMode additive_blend();
+    void ensure_target(SDL2pp::Renderer& r, const SDL2pp::Point& size);
+    static Uint8 scaled(Uint8 channel, double k);
 public:
-    void draw(const RenderInfo& ctx, const SDL_Color& ambient, const std::vector<lighting::Light>& lights) {
-        if (lighting::is_white(ambient)) return;
-
-        const SDL2pp::Point screen = ctx.r.GetOutputSize();
-        ensure_target(ctx.r, screen);
-
-        ctx.r.SetTarget(*target);
-        ctx.r.SetDrawBlendMode(SDL_BLENDMODE_NONE);
-        ctx.r.SetDrawColor(ambient.r, ambient.g, ambient.b, 255);
-        ctx.r.Clear();
-
-        SDL2pp::Texture& glow = ctx.assets.get_texture(SpriteId::LightGlow);
-        glow.SetBlendMode(additive_blend());
-        for (const lighting::Light& l : lights) {
-            ScopedTint tint(glow, SDL_Color{scaled(l.color.r, l.intensity), scaled(l.color.g, l.intensity), scaled(l.color.b, l.intensity), 255});
-            ctx.r.Copy(glow, SDL2pp::NullOpt, rect_centered_on(l.center, 2 * l.radius, 2 * l.radius));
-        }
-
-        ctx.r.SetTarget();
-        ctx.r.Copy(*target);
-    }
+    void draw(const RenderInfo& ctx, const SDL_Color& ambient, const std::vector<lighting::Light>& lights);
 };

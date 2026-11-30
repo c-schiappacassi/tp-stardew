@@ -50,3 +50,5 @@ void FarmView::collect_entities(const RenderInfo& ctx, std::vector<Drawable>& ou
     collect_from(ctx, animals, out, tie);
     furniture.collect(ctx, out, tie);
 }
+
+void FarmView::update_zone(const ZoneData& data) { update_with<FarmData>(*this, data); }

@@ -84,6 +84,8 @@ AssetManager::AssetManager(SDL2pp::Renderer& renderer, const std::filesystem::pa
     }
 }
 
+bool AssetManager::has_clip(const ClipId& id) const { return SpriteDefs::CLIPS.count(id) > 0; }
+
 SDL2pp::Texture& AssetManager::get_texture(SpriteId id) {
     auto it = textures.find(id);
     if (it == textures.end()) {

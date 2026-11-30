@@ -38,4 +38,5 @@ protected:
 public:
     FarmView(const BackgroundData& data, AssetManager& assets);
     void update(const FarmData& data);
+    void update_zone(const ZoneData& data) override;
 };

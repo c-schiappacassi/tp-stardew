@@ -15,6 +15,8 @@ target_sources(taller_client
     sdlGUI/audio/audio.cpp
     sdlGUI/sprite.cpp
 
+    sdlGUI/audio/sound_emitter.cpp
+
     sdlGUI/ui/input_event.cpp
     sdlGUI/ui/sdl_input.cpp
     sdlGUI/ui/hitboxes.cpp
@@ -64,6 +66,13 @@ target_sources(taller_client
     sdlGUI/world/farm/crop_view.cpp
     sdlGUI/world/farm/animal_view.cpp
     sdlGUI/world/farm/farm_view.cpp
+
+    sdlGUI/world/town/town_view.cpp
+
+    sdlGUI/world/lighting.cpp
+    sdlGUI/world/map_view.cpp
+    sdlGUI/world/world_view.cpp
+    sdlGUI/world/zone_view.cpp
 
     ${CMAKE_SOURCE_DIR}/common/map/map_shapes.cpp
 
@@ -203,6 +212,8 @@ target_sources(taller_client
     sdlGUI/world/farm/farm_view.h
     sdlGUI/world/farm/crop_view.h
     sdlGUI/world/farm/animal_view.h
+
+    sdlGUI/world/town/town_view.h
     )
 
 add_subdirectory(qt)

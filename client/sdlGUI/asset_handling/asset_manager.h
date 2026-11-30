@@ -29,7 +29,7 @@ private:
 public:
     AssetManager(SDL2pp::Renderer& renderer, const std::filesystem::path& assets_root);
 
-    bool has_clip(const ClipId& id) const { return SpriteDefs::CLIPS.count(id) > 0; }
+    bool has_clip(const ClipId& id) const;
 
     SDL2pp::Texture& get_texture(SpriteId id);
 
