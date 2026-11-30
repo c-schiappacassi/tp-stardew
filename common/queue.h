@@ -7,6 +7,7 @@
 #include <deque>
 #include <climits>
 #include <stdexcept>
+#include "constants.h"
 
 struct ClosedQueue : public std::runtime_error {
     ClosedQueue() : std::runtime_error(QUEUE_CLOSED_MSG) {}

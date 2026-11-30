@@ -6,6 +6,7 @@
 
 #include "dtos/response_dtos.h"
 #include "protocol_types.h"
+#include "constants.h"
 #include "position.h"
 #include "game_time.h"
 #include "client_protocol.h"

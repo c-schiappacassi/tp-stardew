@@ -166,7 +166,7 @@ ServerStatus Game::buildStatus() const {
 
 void Game::advancePlayers() {
     if (!community.finished())
-        playerManager.advancePlayers(PLAYER_STEP);
+        playerManager.advancePlayers(server_constants::PLAYER_STEP);
 }
 
 void Game::sendStatus() {

@@ -4,6 +4,7 @@
 #include <map>
 #include <optional>
 
+#include "dtos/map_dtos.h"
 #include "chests/chest_manager.h"
 #include "chests/chest_types.h"
 #include "combat/combat_types.h"

@@ -3,6 +3,7 @@
 #include <cstdint>
 
 namespace server_constants {
+const int PLAYER_STEP = 4;
 inline constexpr char GIVE_ITEMS_HEADER[] = "Available items for /cheat give:";
 inline constexpr char ITEM_LIST_SEPARATOR[] = ", ";
 inline constexpr char ACCEPTED_YOUR_GIFT_SEPARATOR[] = " accepted your gift: ";

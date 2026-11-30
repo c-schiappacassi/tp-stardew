@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "dtos/game_dtos.h"
 #include "persistence_dto.h"
 #include "persistence_index.h"
 #include "persistence_reader.h"

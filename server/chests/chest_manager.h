@@ -5,6 +5,7 @@
 #include <optional>
 #include <vector>
 
+#include "dtos/command_dtos.h"
 #include "commands/chest_commands.h"
 #include "entities/placement/placement.h"
 

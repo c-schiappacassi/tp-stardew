@@ -6,6 +6,7 @@
 #include "queue.h"
 
 #include "dtos/command_dtos.h"
+#include "constants.h"
 #include "protocol_types.h"
 #include "position.h"
 #include "game_time.h"
