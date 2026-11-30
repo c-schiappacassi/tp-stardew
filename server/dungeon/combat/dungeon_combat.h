@@ -37,6 +37,8 @@ private:
     PlayersByRoom updatePresence(const std::vector<Combatant>& combatants, PlayerManager& players, std::map<uint16_t, uint8_t> current, DungeonRooms& rooms);
     void spawnPendingAmbush(DungeonRoom& room, const std::vector<Combatant>& combatants, EntityIdGenerator& ids);
     static bool hasSkull(const DungeonRoom& room);
+    static bool canAttackWithSword(const PlayerSnapshot& player, const DungeonRoom& room, Direction direction, std::chrono::steady_clock::time_point now);
+    static Enemy* findSwordTarget(const PlayerSnapshot& player, DungeonRoom& room, Direction direction);
 
 public:
     DungeonCombat(const EnemyConfig& config, uint32_t seed);

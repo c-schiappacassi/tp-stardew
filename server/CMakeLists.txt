@@ -10,7 +10,6 @@ target_sources(taller_server_core
         dungeon/combat/dungeon_combat.cpp
         dungeon/combat/combat_damage.cpp
         dungeon/combat/enemy_defeat.cpp
-        dungeon/combat/sword_combat.cpp
         dungeon/combat/enemy_behavior.cpp
         dungeon/combat/projectile_combat.cpp
         dungeon/combat/trap_combat.cpp
@@ -157,7 +156,6 @@ target_sources(taller_server_core
         dungeon/combat/combat_types.h
         dungeon/combat/combat_damage.h
         dungeon/combat/enemy_defeat.h
-        dungeon/combat/sword_combat.h
         dungeon/combat/enemy_behavior.h
         dungeon/combat/projectile_combat.h
         dungeon/combat/trap_combat.h

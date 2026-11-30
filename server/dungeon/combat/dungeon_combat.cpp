@@ -15,7 +15,6 @@
 #include "enemy_behavior.h"
 #include "enemy_defeat.h"
 #include "projectile_combat.h"
-#include "sword_combat.h"
 #include "trap_combat.h"
 
 bool DungeonCombat::hasSkull(const DungeonRoom& room) {
@@ -64,14 +63,55 @@ bool DungeonCombat::needsNewVisit(const PlayerManager& players) {
     const auto combatants = players.combatants();
     if (std::any_of(combatants.begin(), combatants.end(), [](const auto& actor) { return actor.player.getZone() == Zone::Dungeon; }))
         return false;
-    // A disconnect and the next entrance can arrive in the same command batch.
     endVisit();
     return visitEnded;
 }
 
+bool DungeonCombat::canAttackWithSword(const PlayerSnapshot& player, const DungeonRoom& room, Direction direction, std::chrono::steady_clock::time_point now) {
+    const auto* selected = player.getSelectedItem();
+    return player.getZone() == Zone::Dungeon && player.getDungeonLevel() == room.getNumber() && selected && selected->item_id == ItemId::Sword && player.canUseTool(now) &&
+        direction != Direction::None && static_cast<uint8_t>(direction) <= static_cast<uint8_t>(Direction::Right);
+}
+
+Enemy* DungeonCombat::findSwordTarget(const PlayerSnapshot& player, DungeonRoom& room, Direction direction) {
+    Enemy* nearestEnemy = nullptr;
+    double nearestDistance = std::numeric_limits<double>::max();
+    const auto origin = player.getCollisionCenter();
+    const auto range = player.getSwordRange();
+    const double squaredRange = static_cast<double>(range) * range;
+
+    for (auto& [id, enemy]: room.getCombat().enemies) {
+        if (!enemy.alive()) {
+            continue;
+        }
+        const auto target = enemy.bounds(enemy.getPosition()).center();
+        const auto distance = enemy_navigation::squaredDistance(origin, target);
+        if (distance <= squaredRange && distance < nearestDistance && enemy_navigation::isInFront(direction, origin, target) && room.hasClearLine(origin, target)) {
+            nearestEnemy = &enemy;
+            nearestDistance = distance;
+        }
+    }
+    return nearestEnemy;
+}
+
 bool DungeonCombat::attack(PlayerManager& players, uint16_t playerId, DungeonRoom& room, Direction direction, EntityIdGenerator& ids, std::chrono::steady_clock::time_point now) {
     CombatContext context{players, config, generator, progress, ids, clock, now};
-    return sword_combat::attack(context, playerId, room, direction);
+    const auto player = players.snapshot(playerId);
+    if (!canAttackWithSword(player, room, direction, now)) {
+        return false;
+    }
+    Enemy* target = findSwordTarget(player, room, direction);
+    const auto damage = player.getSwordDamage();
+    players.apply(playerId, player_action::FaceDirection{direction});
+    if (!players.apply(playerId, player_action::UseTool{now}).applied) {
+        return false;
+    }
+    if (!target || !target->hit(damage, clock, config)) {
+        return true;
+    }
+    enemy_defeat::reward(context, playerId, *target, room);
+    enemy_behavior::refreshVampirePairs(room);
+    return true;
 }
 
 void DungeonCombat::silverMined(DungeonRoom& room) {

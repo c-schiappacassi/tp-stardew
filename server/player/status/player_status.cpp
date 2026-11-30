@@ -46,12 +46,13 @@ ServerStatus PlayerStatus::buildForPlayer(const PlayerRoster& players, const Pla
 }
 
 void PlayerStatus::publish(PlayerRoster& players, const ServerStatus& base,const DayCycle* day) const {
+    ServerStatus shared = base;
+    fillPublicData(shared, players);
     for (auto& [id, record]: players) {
         if (!record.isConnected()) {
             continue;
         }
-        ServerStatus status = base;
-        fillPublicData(status, players);
+        ServerStatus status = shared;
         completeLocalData(status, record, true, day, players.size() > 1);
 
         record.publishStatus(status);
