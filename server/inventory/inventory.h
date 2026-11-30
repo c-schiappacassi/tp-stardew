@@ -13,6 +13,7 @@ private:
     std::map<uint8_t, Stack> slots;
     bool canAdd(const Stack& stack) const;
     uint32_t availableSpace(const Stack& stack) const;
+    void insert(Stack incoming);
     uint16_t getStackLimit(ItemId item) const;
     static bool isTool(ItemId item);
     static bool validStack(const Stack& stack);

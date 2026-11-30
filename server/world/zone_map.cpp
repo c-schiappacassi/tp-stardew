@@ -95,12 +95,17 @@ std::optional<ZoneMap::Cell> ZoneMap::cellAt(const Position& pos) const {
 }
 
 bool ZoneMap::hasPath(const Position& from, const Position& to) const {
-    if (!isWalkable(from) || !isWalkable(to)) {
+    const auto start = cellAt(from);
+    const auto goal = cellAt(to);
+    if (!start || !goal || !walkableTiles[start->first][start->second] ||
+        !walkableTiles[goal->first][goal->second]) {
         return false;
     }
+    const auto reachable = reachableCells(*start, goal);
+    return reachable[goal->first][goal->second];
+}
 
-    const Cell start = *cellAt(from);
-    const Cell goal = *cellAt(to);
+std::vector<std::vector<bool>> ZoneMap::reachableCells(Cell start, std::optional<Cell> goal) const {
     std::vector<std::vector<bool>> visited(walkableTiles.size(), std::vector<bool>(walkableTiles.front().size(), false));
     std::queue<Cell> pending;
     pending.push(start);
@@ -112,8 +117,8 @@ bool ZoneMap::hasPath(const Position& from, const Position& to) const {
         const Cell current = pending.front();
         pending.pop();
 
-        if (current == goal) {
-            return true;
+        if (goal && current == *goal) {
+            break;
         }
 
         for (const auto& [dr, dc]: directions) {
@@ -133,7 +138,7 @@ bool ZoneMap::hasPath(const Position& from, const Position& to) const {
         }
     }
 
-    return false;
+    return visited;
 }
 
 std::optional<ZoneMap::Cell> ZoneMap::baseCellAt(const Position& base) const {
@@ -168,6 +173,17 @@ bool ZoneMap::sameBaseCell(const Position& first, const Position& second) const 
 
 bool ZoneMap::hasBasePath(const Position& from, const Position& to) const {
     return from.getY() > 0 && to.getY() > 0 && hasPath(Position{from.getX(), from.getY() - 1}, Position{to.getX(), to.getY() - 1});
+}
+
+ZoneMap ZoneMap::reachableFromBase(const Position& from) const {
+    const auto start = baseCellAt(from);
+    if (!start || !walkableTiles[start->first][start->second]) {
+        return {};
+    }
+    ZoneMap reachable;
+    reachable.cellSize = cellSize;
+    reachable.walkableTiles = reachableCells(*start);
+    return reachable;
 }
 
 std::vector<Position> ZoneMap::walkableBasePositions() const {

@@ -58,18 +58,20 @@ uint16_t Inventory::addUpTo(const Stack& stack) {
     const auto amount = static_cast<uint16_t>(std::min<uint32_t>(
         stack.quantity, availableSpace(stack)));
     if (amount != 0) {
-        add(Stack{stack.item_id, amount, stack.qual});
+        insert(Stack{stack.item_id, amount, stack.qual});
     }
     return amount;
 }
 
 bool Inventory::add(const Stack& stack) {
-    const Stack incoming = stack;
-
-    if (!canAdd(incoming)) {
+    if (!canAdd(stack)) {
         return false;
     }
+    insert(stack);
+    return true;
+}
 
+void Inventory::insert(Stack incoming) {
     const uint16_t limit = getStackLimit(incoming.item_id);
     uint16_t remaining = incoming.quantity;
 
@@ -84,7 +86,7 @@ bool Inventory::add(const Stack& stack) {
         remaining -= amount;
 
         if (remaining == 0) {
-            return true;
+            return;
         }
     }
 
@@ -100,8 +102,6 @@ bool Inventory::add(const Stack& stack) {
         slots.emplace(slot,Stack{incoming.item_id, amount, incoming.qual});
         remaining -= amount;
     }
-
-    return true;
 }
 
 bool Inventory::remove(uint8_t slot, uint16_t quantity) {

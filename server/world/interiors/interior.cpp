@@ -98,13 +98,13 @@ ZoneMap Interior::walkingMap() const {
 }
 
 bool Interior::hasAccessibleLayout(const std::vector<Position>& beds) const {
-    const auto walking = walkingMap();
-    if (!walking.hasBasePath(entry, exit))
+    const auto reachable = walkingMap().reachableFromBase(entry);
+    if (!reachable.isWalkableBase(exit))
         return false;
-    const auto positions = walking.walkableBasePositions();
+    const auto positions = reachable.walkableBasePositions();
     return std::all_of(beds.begin(), beds.end(), [&](const auto& bed) {
         return std::any_of(positions.begin(), positions.end(), [&](const auto& position) {
-            return walking.hasBasePath(entry, position) && canApproachBed(position, bed);
+            return canApproachBed(position, bed);
         });
     });
 }

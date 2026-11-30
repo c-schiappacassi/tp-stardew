@@ -48,15 +48,16 @@ bool InteriorPlayer::useBed(PlayerManager& players, uint16_t playerId) const {
 }
 
 std::optional<WorldLocation> InteriorPlayer::recoveryFor(const PlayerSnapshot& player) const {
-    const auto walking = walkingMap();
+    const auto reachable = walkingMap().reachableFromBase(entry);
+    const auto positions = reachable.walkableBasePositions();
     for (const auto& bed: beds) {
         const Position foot{bed.getX(), bed.getY() + space.getMap().getCellSize()};
         const auto canRecover = [&](const Position& position) {
-            return canWalk(player.getCollisionBounds(position)) && walking.hasBasePath(entry, position) && canApproachBed(position, bed);
+            return canWalk(player.getCollisionBounds(position)) && canApproachBed(position, bed);
         };
-        if (canRecover(foot))
+        if (reachable.isWalkableBase(foot) && canRecover(foot))
             return WorldLocation{Zone::InsideHouse, 0, getLocation(), foot};
-        for (const auto& position: walking.walkableBasePositions()) {
+        for (const auto& position: positions) {
             if (canRecover(position))
                 return WorldLocation{Zone::InsideHouse, 0, getLocation(), position};
         }
