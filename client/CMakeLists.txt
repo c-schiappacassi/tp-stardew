@@ -51,6 +51,9 @@ target_sources(taller_client
 
     sdlGUI/world/player/player_view.cpp
 
+    sdlGUI/world/interiors/interior_view.cpp
+    sdlGUI/world/interiors/interiors_view.cpp
+
     sdlGUI/world/mines/ore_view.cpp
     sdlGUI/world/mines/level_view.cpp
     sdlGUI/world/mines/mine_view.cpp
@@ -60,6 +63,7 @@ target_sources(taller_client
 
     sdlGUI/world/farm/crop_view.cpp
     sdlGUI/world/farm/animal_view.cpp
+    sdlGUI/world/farm/farm_view.cpp
 
     ${CMAKE_SOURCE_DIR}/common/map/map_shapes.cpp
 

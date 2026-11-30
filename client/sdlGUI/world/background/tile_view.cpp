@@ -5,7 +5,7 @@ const Sprite* TileView::under_for(TileTextureId id, AssetManager& assets) {
     return &assets.get_tile_sprite(TileTextureId::DungeonFloor, 0, 0);
 }
 
-TileView::TileView(Position pos, const Sprite& sprite, const Sprite* under = nullptr)
+TileView::TileView(Position pos, const Sprite& sprite, const Sprite* under)
     : pos(pos), sprite(sprite), under(under), center_x(static_cast<int>(pos.getX()) + TILE_TO_PIXEL / 2), center_y(static_cast<int>(pos.getY()) + TILE_TO_PIXEL / 2) {}
 
 TileView::TileView(const TileData& data, AssetManager& assets)

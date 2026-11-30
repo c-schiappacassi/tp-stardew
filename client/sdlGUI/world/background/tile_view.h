@@ -16,7 +16,7 @@ private:
 
     static const Sprite* under_for(TileTextureId id, AssetManager& assets);
 public:
-    TileView(Position pos, const Sprite& sprite, const Sprite* under);
+    TileView(Position pos, const Sprite& sprite, const Sprite* under = nullptr);
     TileView(const TileData& data, AssetManager& assets);
     void draw(const RenderInfo& ctx) const;
 };

@@ -39,7 +39,7 @@ private:
 public:
     Background(const BackgroundData& data, AssetManager& assets);
 
-    SDL2pp::Point size() const { return world_size; }
+    SDL2pp::Point size() const;
     void draw(const RenderInfo& ctx);
     void collect_drawables(const RenderInfo& ctx, std::vector<Drawable>& out, uint64_t& tie);
 };

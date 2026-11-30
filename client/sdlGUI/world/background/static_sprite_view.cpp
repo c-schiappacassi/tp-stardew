@@ -1,9 +1,7 @@
 #include "static_sprite_view.h"
 
-StaticSpriteView::StaticSpriteView(Position pos, const Sprite& s, bool flip = false, std::optional<int> sort_y = std::nullopt)
-    : pos(pos),
-        sprite(&s),
-        flip(flip),
+StaticSpriteView::StaticSpriteView(Position pos, const Sprite& s, bool flip, std::optional<int> sort_y)
+    : pos(pos), sprite(&s), flip(flip),
         center_x(static_cast<int>(pos.getX()) + s.get_dx(flip) + s.get_width() / 2),
         center_y(static_cast<int>(pos.getY()) + s.get_dy() + s.get_height() / 2),
         radius(std::max(s.get_width(), s.get_height())),
