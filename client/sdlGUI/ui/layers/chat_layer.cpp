@@ -8,7 +8,12 @@
 
 #include "../../render_info.h"
 #include "../../state.h"
-#include "dtos.h"
+
+#include <string>
+#include "dtos/command_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 
 namespace {
     using PromptEdit = void (ChatPrompt::*)();

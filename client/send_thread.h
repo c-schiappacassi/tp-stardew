@@ -4,7 +4,11 @@
 #include <memory>
 #include "thread.h"
 #include "queue.h"
-#include "dtos.h"
+
+#include "dtos/command_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 #include "client_protocol.h"
 
 class SendThread : public Thread {

@@ -4,7 +4,13 @@
 #include <string>
 #include <vector>
 
-#include "dtos.h"
+#include <utility>
+#include <optional>
+#include <map>
+#include "dtos/command_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 #include "input_event.h"
 
 class WorldInput {

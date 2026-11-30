@@ -12,7 +12,9 @@
 #include "position.h"
 #include "protocol_types.h"
 #include "constants.h"
-#include "dtos.h"
+
+#include "dtos/farm_dtos.h"
+#include "game_time.h"
 
 namespace dimentions {
     constexpr int COW_H = 32;

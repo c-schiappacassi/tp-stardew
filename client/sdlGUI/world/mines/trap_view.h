@@ -9,7 +9,9 @@
 
 #include "position.h"
 #include "protocol_types.h"
-#include "dtos.h"
+
+#include "dtos/combat_dtos.h"
+#include "game_time.h"
 
 class TrapView: public EntityView {
 private:

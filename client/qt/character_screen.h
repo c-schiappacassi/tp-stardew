@@ -5,7 +5,10 @@
 #include <QWidget>
 #include <vector>
 
-#include "dtos.h"
+#include "dtos/player_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 #include "farmer_sprites.h"
 #include "menu_helpers.h"
 

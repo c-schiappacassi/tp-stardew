@@ -6,7 +6,10 @@
 
 #include "chat/commands/gift_command.h"
 
-#include "dtos.h"
+#include "dtos/inventory_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 
 class Player;
 class PlayerRecord;

@@ -13,8 +13,21 @@ target_sources(taller_common
     # .h files
         message_buffer.h
         constants.h
-        dtos.h
-        furniture_data.h
+        dtos/loot_dtos.h
+        dtos/furniture_dtos.h
+        dtos/farm_dtos.h
+        dtos/interior_dtos.h
+        dtos/combat_dtos.h
+        dtos/mine_dtos.h
+        dtos/zone_dtos.h
+        dtos/map_dtos.h
+        dtos/inventory_dtos.h
+        dtos/community_dtos.h
+        dtos/player_dtos.h
+        dtos/game_dtos.h
+        dtos/command_dtos.h
+        dtos/response_dtos.h
+        furniture_utils.h
         game_time.h
         foo.h
         position.h

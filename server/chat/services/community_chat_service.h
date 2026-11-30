@@ -3,7 +3,13 @@
 #include <vector>
 
 #include "chat/chat_types.h"
-#include "dtos.h"
+
+#include "dtos/command_dtos.h"
+#include "dtos/community_dtos.h"
+#include "dtos/player_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 
 class CommunityChatService {
 public:

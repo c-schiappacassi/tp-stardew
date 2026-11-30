@@ -5,21 +5,20 @@ enum class MessageType : uint8_t {
 
     CreateGame = 0x01,
     JoinGame = 0x02,
-    ListGames = 0x03,  // lo usamos para cuando hay que retomar una partida
-    ResumeGame = 0x04, // llamamos a todas las partidas y vemos si entre ellas
-                        // esta la aprtida a la que nos queremos reunir
+    ListGames = 0x03,
+    ResumeGame = 0x04,
     CheckCode = 0x05,
     ExitGame = 0x06,
 
     Move = 0x10,
-    SelectItem = 0x11,   // cofre a inventario
+    SelectItem = 0x11,
     UseItem = 0x12,
     Interact = 0x13,
     Chat = 0x14,
     GiftResponse = 0x15,
     DayOk = 0x16,
-    Donate = 0x17,       // para completar las misiones
-    ItemTransfer = 0x18, // inventario a cofre
+    Donate = 0x17,
+    ItemTransfer = 0x18,
     SelectSlot = 0x19,
     DayCancel = 0x1A,
     CloseChest = 0x1B,
@@ -32,7 +31,7 @@ enum class MessageType : uint8_t {
     GiftOffer = 0x85,
     DayEnd = 0x86,
     GameCompleted = 0x87,
-    CommunityState = 0x88, // avance de las misiones
+    CommunityState = 0x88,
 };
 
 enum class StatusCode : uint8_t { 
@@ -70,7 +69,6 @@ enum class Zone : uint8_t {
     Town = 1,
     Dungeon = 2,
     InsideHouse,
-    // InsideShop,
 };
 
 enum class TargetType : uint8_t {
@@ -103,7 +101,7 @@ enum class EnemyType : uint8_t {
 };
 
 enum class EnemyState : uint8_t {
-    Idle = 0, // hablar como va a ser la visual, los ves y ya estan moviendose, nunca paran salvo cuando los matas un segundo (efecto dramatico) y despues a dead
+    Idle = 0,
     Moving = 1,
     Attacking = 2,
     Dead = 3,
@@ -241,7 +239,6 @@ enum class CheatType : uint8_t {
     NextLevel = 5,
 };
 
-// TODO: completar
 enum class TileTextureId : uint8_t{
     Grass,
     Dirt,
@@ -357,13 +354,11 @@ enum class DecorId : uint8_t{
     SignPost,
 };
 
-
 enum class PortalId : uint8_t{
     FarmToMine,
-    ToNextLevel, // en todos los niveles excepto el que quedo ultimo
-    MineToFarm, // en todos los niveles
+    ToNextLevel,
+    MineToFarm,
 };
-
 
 enum class FurnitureId : uint8_t{
     Chair,
@@ -392,7 +387,7 @@ enum class FurnitureId : uint8_t{
     BrownArmCouch,
     Chest,
 
-    // Exclusivo de los shops
+    // shops
     PierreShopShelf,
     PierreCashRegister,
     PierreProductBin,
@@ -414,7 +409,6 @@ enum class BuildingId : uint8_t{
     ClintsShop,
     ComunityCenter,
 };
-
 
 enum class InteriorId : uint8_t{
     PlayerHouse,

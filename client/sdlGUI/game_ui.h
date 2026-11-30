@@ -7,7 +7,12 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "dtos.h"
+#include "dtos/command_dtos.h"
+#include "dtos/map_dtos.h"
+#include "dtos/player_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 #include "sdlGUI/asset_handling/asset_manager.h"
 #include "sdlGUI/audio/audio.h"
 #include "sdlGUI/camera.h"

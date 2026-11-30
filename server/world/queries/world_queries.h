@@ -1,6 +1,11 @@
 #pragma once
 
-#include "dtos.h"
+#include <variant>
+#include "dtos/map_dtos.h"
+#include "dtos/player_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 
 class DungeonManager;
 class FarmManager;

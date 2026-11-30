@@ -5,7 +5,14 @@
 
 #include "player/ports/zone_data_source.h"
 
-#include "dtos.h"
+#include <utility>
+#include <stdexcept>
+#include "dtos/community_dtos.h"
+#include "dtos/player_dtos.h"
+#include "dtos/response_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 
 class DayCycle;
 class PlayerRecord;

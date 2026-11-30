@@ -5,7 +5,10 @@
 #include <set>
 
 #include "community/domain/community_bundle.h"
-#include "dtos.h"
+
+#include "dtos/combat_dtos.h"
+#include "position.h"
+#include "game_time.h"
 #include "protocol_types.h"
 
 struct CommunityPlayerRewards {

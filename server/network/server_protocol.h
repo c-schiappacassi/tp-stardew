@@ -4,7 +4,26 @@
 #include <cstddef>
 #include <limits>
 
-#include "dtos.h"
+#include <utility>
+#include <vector>
+#include <variant>
+#include <string>
+#include <optional>
+#include "dtos/combat_dtos.h"
+#include "dtos/command_dtos.h"
+#include "dtos/farm_dtos.h"
+#include "dtos/furniture_dtos.h"
+#include "dtos/game_dtos.h"
+#include "dtos/interior_dtos.h"
+#include "dtos/inventory_dtos.h"
+#include "dtos/loot_dtos.h"
+#include "dtos/map_dtos.h"
+#include "dtos/mine_dtos.h"
+#include "dtos/player_dtos.h"
+#include "dtos/response_dtos.h"
+#include "dtos/zone_dtos.h"
+#include "position.h"
+#include "game_time.h"
 #include "protocol_base.h"
 #include "protocol_types.h"
 #include "socket.h"

@@ -3,7 +3,11 @@
 #include <atomic>
 #include "thread.h"
 #include "queue.h"
-#include "dtos.h"
+
+#include "dtos/response_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 #include "client_protocol.h"
 
 class RecvThread : public Thread {

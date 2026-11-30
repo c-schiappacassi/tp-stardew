@@ -2,7 +2,16 @@
 
 #include <algorithm>
 
-#include "dtos.h"
+#include <vector>
+#include <variant>
+#include "dtos/farm_dtos.h"
+#include "dtos/furniture_dtos.h"
+#include "dtos/interior_dtos.h"
+#include "dtos/mine_dtos.h"
+#include "dtos/zone_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 
 inline const std::vector<FurnitureData>* zoneFurniture(const ZoneData& zone) {
     if (const auto* farm = std::get_if<FarmData>(&zone))

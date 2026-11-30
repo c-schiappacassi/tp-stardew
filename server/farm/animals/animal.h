@@ -4,7 +4,12 @@
 #include <chrono>
 #include <optional>
 #include <random>
-#include "dtos.h"
+
+#include <stdexcept>
+#include "dtos/farm_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 #include "animal_movement.h"
 #include "animal_species.h"
 #include "entities/entity_id.h"

@@ -102,7 +102,6 @@ void CommunityPersistence::restore(CommunityCenter& center, CommunityRewards& re
     }
     const auto marketDiscount = static_cast<MarketDiscount>(discount);
 
-    // Validate the complete snapshot before changing either component.
     center.validate(progress);
     rewards.validate(players, progress, marketDiscount);
     center.restore(progress);

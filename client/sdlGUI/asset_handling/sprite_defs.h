@@ -10,7 +10,8 @@
 #include "../sprite.h"
 #include "../utils.h"
 
-#include "dtos.h"
+#include "position.h"
+#include "game_time.h"
 #include "protocol_types.h"
 
 namespace Dimentions {

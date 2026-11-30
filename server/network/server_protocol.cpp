@@ -9,7 +9,7 @@
 #include <utility>
 
 #include "constants.h"
-#include "furniture_data.h"
+#include "furniture_utils.h"
 #include "protocol_errors.h"
 
 void ServerProtocol::requireCommunity(bool condition, const char* message) {
@@ -20,8 +20,6 @@ void ServerProtocol::validateDonationKind(DonationKind kind) {
     requireCommunity(kind <= DonationKind::Coins, server_constants::INVALID_DONATION_KIND);
 }
 
-// Los contadores viajan en 1 o 2 bytes: si no entran, se rechaza el mensaje
-// ANTES de armarlo (si no, el contador se truncaba y el cliente se desincronizaba).
 void ServerProtocol::validateCount(size_t count, size_t limit, const char* what) {
     if (count > limit) {
         throw ProtocolError(std::string(server_constants::TOO_MANY_PROTOCOL_ENTRIES_PREFIX) + what);
@@ -182,7 +180,7 @@ void ServerProtocol::writeColor(MessageBuffer& out, const Color& color) {
 Direction ServerProtocol::receiveDirection() {
     const uint8_t raw = base.receiveUint8();
     if (raw > static_cast<uint8_t>(Direction::Right)) {
-        throw ProtocolError(server_constants::INVALID_DIRECTION); // dir fuera de rango corta conexion?
+        throw ProtocolError(server_constants::INVALID_DIRECTION);
     }
     return static_cast<Direction>(raw);
 }

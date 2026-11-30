@@ -9,7 +9,9 @@
 
 #include "position.h"
 #include "protocol_types.h"
-#include "dtos.h"
+
+#include "dtos/furniture_dtos.h"
+#include "game_time.h"
 
 class FurnitureView: public EntityView {
 private:

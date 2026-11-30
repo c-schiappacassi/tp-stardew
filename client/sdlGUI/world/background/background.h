@@ -7,7 +7,12 @@
 #include "flat_rules.h"
 #include "tile_view.h"
 #include "static_sprite_view.h"
-#include "dtos.h"
+
+#include <vector>
+#include "dtos/map_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 #include "common/map/map_shapes.h"
 
 class Background {

@@ -9,7 +9,9 @@
 #include <variant>
 #include <vector>
 
-#include "dtos.h"
+#include "dtos/interior_dtos.h"
+#include "dtos/inventory_dtos.h"
+#include "position.h"
 #include "entities/collision_box.h"
 #include "entities/entity_dimensions.h"
 

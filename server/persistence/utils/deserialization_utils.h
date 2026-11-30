@@ -7,7 +7,12 @@
 #include <string>
 #include <vector>
 
-#include "dtos.h"
+#include <stdexcept>
+#include "dtos/inventory_dtos.h"
+#include "dtos/player_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 
 class DeserializationUtils {
 public:

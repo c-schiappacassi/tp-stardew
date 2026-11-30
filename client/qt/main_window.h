@@ -5,7 +5,13 @@
 #include <string>
 #include <vector>
 #include <optional>
-#include "dtos.h"
+
+#include "dtos/command_dtos.h"
+#include "dtos/game_dtos.h"
+#include "dtos/response_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 
 class NetworkManager;
 class QStackedWidget;

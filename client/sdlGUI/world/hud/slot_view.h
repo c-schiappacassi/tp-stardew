@@ -7,7 +7,10 @@
 
 #include "ui_box.h"
 
-#include "dtos.h"
+#include <utility>
+#include "dtos/inventory_dtos.h"
+#include "position.h"
+#include "game_time.h"
 #include "protocol_types.h"
 
 namespace slot_layout {

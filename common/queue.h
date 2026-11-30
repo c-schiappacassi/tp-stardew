@@ -9,7 +9,7 @@
 #include <stdexcept>
 
 struct ClosedQueue : public std::runtime_error {
-    ClosedQueue() : std::runtime_error("The queue is closed") {}
+    ClosedQueue() : std::runtime_error(QUEUE_CLOSED_MSG) {}
 };
 
 /*
@@ -122,7 +122,7 @@ class Queue {
             std::unique_lock<std::mutex> lck(mtx);
 
             if (closed) {
-                throw std::runtime_error("The queue is already closed.");
+                throw std::runtime_error(QUEUE_ALREADY_CLOSED_MSG);
             }
 
             closed = true;
@@ -232,7 +232,7 @@ class Queue<void*> {
             std::unique_lock<std::mutex> lck(mtx);
 
             if (closed) {
-                throw std::runtime_error("The queue is already closed.");
+                throw std::runtime_error(QUEUE_ALREADY_CLOSED_MSG);
             }
 
             closed = true;

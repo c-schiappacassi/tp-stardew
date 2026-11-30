@@ -9,7 +9,10 @@
 #include <vector>
 
 #include "chests/chest_types.h"
-#include "dtos.h"
+
+#include "dtos/farm_dtos.h"
+#include "dtos/inventory_dtos.h"
+#include "game_time.h"
 #include "entities/collision_box.h"
 #include "entities/entity_id.h"
 #include "farm/animals/animal_movement_config.h"

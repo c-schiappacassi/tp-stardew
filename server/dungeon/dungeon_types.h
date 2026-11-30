@@ -6,7 +6,10 @@
 #include <vector>
 
 #include "chests/chest_types.h"
-#include "dtos.h"
+
+#include "dtos/combat_dtos.h"
+#include "dtos/inventory_dtos.h"
+#include "game_time.h"
 #include "position.h"
 #include "protocol_types.h"
 #include "world/zone_map.h"

@@ -6,7 +6,9 @@
 #include <variant>
 #include <vector>
 
-#include "dtos.h"
+#include "dtos/community_dtos.h"
+#include "dtos/player_dtos.h"
+#include "game_time.h"
 #include "position.h"
 #include "protocol_types.h"
 
