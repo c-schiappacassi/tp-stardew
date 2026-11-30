@@ -13,7 +13,10 @@
 #include <SDL_image.h>
 #include <SDL_mixer.h>
 
-#include "dtos.h"
+#include <map>
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 #include "sound_defs.h"
 
 using namespace SpriteDefs;

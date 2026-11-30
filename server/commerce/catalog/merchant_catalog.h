@@ -5,7 +5,13 @@
 #include <vector>
 
 #include "commerce/shop_config.h"
-#include "dtos.h"
+
+#include <string>
+#include <stdexcept>
+#include "dtos/player_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 
 class MarketPrices;
 struct FarmPrices;

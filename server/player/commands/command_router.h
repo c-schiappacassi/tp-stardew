@@ -2,7 +2,11 @@
 
 #include <optional>
 
-#include "dtos.h"
+#include <variant>
+#include "dtos/command_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 #include "player/player_types.h"
 
 class DayCycle;

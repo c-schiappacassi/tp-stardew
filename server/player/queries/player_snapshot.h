@@ -5,7 +5,13 @@
 
 #include "entities/collision_box.h"
 
-#include "dtos.h"
+#include <string>
+#include "dtos/interior_dtos.h"
+#include "dtos/inventory_dtos.h"
+#include "dtos/player_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 #include "player/player_types.h"
 
 class Player;

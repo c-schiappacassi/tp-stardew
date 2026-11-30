@@ -6,7 +6,12 @@
 
 #include "entities/entity_id_generator.h"
 
-#include "dtos.h"
+#include <utility>
+#include <stdexcept>
+#include "dtos/loot_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 
 class PlayerManager;
 class PlayerSnapshot;

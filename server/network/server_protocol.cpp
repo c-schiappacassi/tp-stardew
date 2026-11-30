@@ -9,7 +9,7 @@
 #include <utility>
 
 #include "constants.h"
-#include "furniture_data.h"
+#include "furniture_utils.h"
 #include "protocol_errors.h"
 
 void ServerProtocol::requireCommunity(bool condition, const char* message) {

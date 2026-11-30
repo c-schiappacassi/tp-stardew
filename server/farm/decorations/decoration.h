@@ -1,6 +1,8 @@
 #pragma once
 
-#include "dtos.h"
+#include <stdexcept>
+#include "dtos/furniture_dtos.h"
+#include "game_time.h"
 #include "entities/collision_box.h"
 #include "entities/entity_id.h"
 #include "position.h"

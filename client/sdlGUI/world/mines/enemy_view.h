@@ -15,7 +15,9 @@
 
 #include "position.h"
 #include "protocol_types.h"
-#include "dtos.h"
+
+#include "dtos/combat_dtos.h"
+#include "game_time.h"
 
 class EnemyView: public EntityView {
 private:

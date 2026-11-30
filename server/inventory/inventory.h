@@ -4,7 +4,13 @@
 #include <map>
 
 #include "constants.h"
-#include "dtos.h"
+
+#include <utility>
+#include <stdexcept>
+#include "dtos/inventory_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 
 class Inventory {
 private:

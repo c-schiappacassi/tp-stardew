@@ -1,7 +1,9 @@
 #pragma once
 
 #include "protocol_types.h"
-#include "dtos.h"
+
+#include "position.h"
+#include "game_time.h"
 
 namespace flat_rules {
     inline constexpr bool is_flat(FurnitureId id) {

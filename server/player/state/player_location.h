@@ -3,7 +3,11 @@
 #include <cstdint>
 #include <optional>
 
-#include "dtos.h"
+#include "dtos/interior_dtos.h"
+#include "dtos/player_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 
 class PlayerLocation {
 private:

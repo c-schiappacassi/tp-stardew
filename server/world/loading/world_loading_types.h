@@ -4,7 +4,10 @@
 #include <map>
 #include <optional>
 
-#include "dtos.h"
+#include "dtos/map_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 #include "dungeon/dungeon_types.h"
 #include "farm/farm_types.h"
 #include "town/town_types.h"

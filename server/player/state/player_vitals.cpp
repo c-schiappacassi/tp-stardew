@@ -6,7 +6,10 @@
 #include <limits>
 #include <stdexcept>
 
-#include "dtos.h"
+#include "dtos/player_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 
 uint16_t PlayerVitals::improvedMaximum(uint16_t value) {
     const uint32_t improved = static_cast<uint32_t>(value) * 5 / 4;

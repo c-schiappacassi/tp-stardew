@@ -1,6 +1,9 @@
 #pragma once
 
-#include "dtos.h"
+#include "dtos/farm_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 
 class FarmTerrain;
 class CropManager;

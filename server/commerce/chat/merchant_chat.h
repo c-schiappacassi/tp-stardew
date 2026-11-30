@@ -7,7 +7,13 @@
 
 #include "chat/chat_command_context.h"
 #include "chat/commands/trade_command.h"
-#include "dtos.h"
+
+#include "dtos/interior_dtos.h"
+#include "dtos/map_dtos.h"
+#include "dtos/player_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 
 #include "commerce/commerce_types.h"
 

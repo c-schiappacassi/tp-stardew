@@ -8,7 +8,9 @@
 
 #include "position.h"
 #include "protocol_types.h"
-#include "dtos.h"
+
+#include "dtos/loot_dtos.h"
+#include "game_time.h"
 
 class ItemView : public EntityView {
 private:

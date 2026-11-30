@@ -1,3 +1,4 @@
+#include "constants.h"
 #include "common/map/map_loader.h"
 
 #include <cstdint>
@@ -9,7 +10,7 @@
 #include <toml++/toml.hpp>
 
 std::runtime_error MapLoader::invalidField(const std::string& field) {
-    return std::runtime_error("Invalid map field: " + field);
+    return std::runtime_error(MAP_INVALID_FIELD_MSG + field);
 }
 
 const toml::table& MapLoader::requireTable(const toml::node* node, const std::string& field) {

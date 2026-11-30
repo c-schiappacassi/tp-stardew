@@ -8,7 +8,15 @@
 #include "../../render_info.h"
 #include "../../state.h"
 #include "../../world/hud/hotbar_view.h"
-#include "dtos.h"
+
+#include <string>
+#include <map>
+#include "dtos/command_dtos.h"
+#include "dtos/inventory_dtos.h"
+#include "dtos/player_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 
 ChestLayer::ChestLayer(std::string name): player_name(std::move(name)) {}
 

@@ -4,7 +4,10 @@
 #include "../../asset_handling/sprite_defs.h"
 #include "../../draw_helpers.h"
 #include "protocol_types.h"
-#include "dtos.h"
+
+#include "dtos/map_dtos.h"
+#include "position.h"
+#include "game_time.h"
 
 class TileView {
 private:

@@ -14,7 +14,13 @@
 #include "state/player_location.h"
 #include "state/player_vitals.h"
 
-#include "dtos.h"
+#include <stdexcept>
+#include "dtos/interior_dtos.h"
+#include "dtos/inventory_dtos.h"
+#include "dtos/player_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 #include "player_config.h"
 
 class Player {
