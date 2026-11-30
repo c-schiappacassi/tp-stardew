@@ -2,7 +2,11 @@ target_sources(taller_client
     PRIVATE
     # .cpp files
     main.cpp
+    client.cpp
     client_protocol.cpp
+    network.cpp
+    recv_thread.cpp
+    send_thread.cpp
 
     sdlGUI/game.cpp
     sdlGUI/game_ui.cpp
