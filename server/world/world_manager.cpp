@@ -6,7 +6,7 @@
 WorldManager::WorldManager(const DungeonConfig& config, uint32_t seed, const FarmConfig& farmConfig):
     dungeon(config, seed), farm(farmConfig, seed), animalRandom(seed),
     travel(dungeon, farm, town, interiors, entityIds), loading(dungeon, farm, town, interiors, entityIds, travel, seed),
-    queries(dungeon, farm, town, interiors, travel), interactions(dungeon, farm, interiors, entityIds), persistence(dungeon, farm, interiors, entityIds) {}
+    queries(dungeon, farm, town, interiors, travel), interactions(dungeon, farm, interiors, entityIds), persistence(farm, interiors, entityIds) {}
 
 PreparedWorld WorldManager::prepareMap(const MapData& data, uint8_t worldId,
                                       const InteriorTemplates& interiors) {

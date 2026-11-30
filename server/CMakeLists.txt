@@ -64,7 +64,6 @@ target_sources(taller_server_core
         dungeon/contracts/enemy_definition.cpp
         dungeon/rooms/dungeon_rooms.cpp
         dungeon/interactions/dungeon_interactions.cpp
-        dungeon/persistence/dungeon_persistence.cpp
         dungeon/dungeon_manager.cpp
         entities/entity_id_generator.cpp
         entities/collision_box.cpp
@@ -243,7 +242,6 @@ target_sources(taller_server_core
         dungeon/mining/mineral.h
         dungeon/rooms/dungeon_rooms.h
         dungeon/interactions/dungeon_interactions.h
-        dungeon/persistence/dungeon_persistence.h
         dungeon/contracts/dungeon_entrance.h
         dungeon/dungeon_manager.h
         entities/entity_id_generator.h

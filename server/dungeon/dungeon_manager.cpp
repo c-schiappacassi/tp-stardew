@@ -70,13 +70,3 @@ bool DungeonManager::depositInChest(PlayerManager& players, uint16_t playerId, c
 bool DungeonManager::withdrawFromChest(PlayerManager& players, uint16_t playerId, const SelectItemDTO& command) {
     return interactions.withdrawFromChest(players, playerId, command);
 }
-
-std::map<uint8_t, std::vector<FurnitureData>> DungeonManager::storageFurniture() const { return persistence.storageFurniture(rooms); }
-std::map<uint8_t, std::vector<LootData>> DungeonManager::storageLoot() const { return persistence.storageLoot(rooms); }
-
-void DungeonManager::saveInventories(std::map<uint32_t, std::map<uint8_t, Stack>>& inventories) const { persistence.saveInventories(rooms, inventories); }
-
-void DungeonManager::restoreStorage(const std::map<uint8_t, std::vector<FurnitureData>>& saved, const std::map<uint32_t, std::map<uint8_t, Stack>>& inventories,
-    const std::map<uint8_t, std::vector<LootData>>& loot) {
-    persistence.restoreStorage(rooms, saved, inventories, loot);
-}
