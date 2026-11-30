@@ -5,6 +5,7 @@
 #include "../entity_view.h"
 #include "../../render_info.h"
 #include "../../draw_helpers.h"
+#include "flat_rules.h"
 
 #include "position.h"
 #include "protocol_types.h"
@@ -15,10 +16,6 @@ private:
     Position pos{0, 0};
     FurnitureId type = FurnitureId::Chair;
     Direction dir = Direction::Down;
-
-    static bool is_flat(FurnitureId id) {
-        return id == FurnitureId::BeigeRug || id == FurnitureId::BlueRug || id == FurnitureId::Bed;
-    }
 
 public:
     explicit FurnitureView(const FurnitureData& data);
