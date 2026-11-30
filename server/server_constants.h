@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 namespace server_constants {
 inline constexpr char GIVE_ITEMS_HEADER[] = "Available items for /cheat give:";
 inline constexpr char ITEM_LIST_SEPARATOR[] = ", ";
@@ -752,6 +754,9 @@ inline constexpr int SAVED_POTTED_PLANT_WIDTH = 28;
 inline constexpr int SAVED_JUNIMO_PLUSH_WIDTH = 14;
 inline constexpr int SAVED_BROWN_SOFA_SIDE_WIDTH = 30;
 inline constexpr int SAVED_BROWN_SOFA_FRONT_WIDTH = 48;
+
+inline constexpr uint8_t INITIAL_SLOT = 0;
+inline constexpr uint8_t MAX_HOUSES = 4;
 }  // namespace server_constants
 
 #define SERVER_MAP_LEVEL_COUNT_ASSERTION " editor and server needs to share te quantity of levels on the mine "

@@ -2,7 +2,6 @@
 
 #include "server_constants.h"
 #include "persistence/utils/serialization_utils.h"
-#include "persistence/persistence_constants.h"
 #include <stdexcept>
 #include <utility>
 

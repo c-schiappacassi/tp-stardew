@@ -5,7 +5,7 @@
 #include <optional>
 #include <vector>
 
-#include "world/world_location.h"
+#include "world/world_types.h"
 
 class DungeonManager;
 class FarmManager;

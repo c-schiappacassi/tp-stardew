@@ -11,6 +11,12 @@
 #include "protocol_types.h"
 
 class ZoneMap {
+private:
+    std::vector<std::vector<bool>> walkableTiles;
+    int cellSize = 0;
+
+    std::vector<std::vector<bool>> reachableCells(std::pair<int, int> start,std::optional<std::pair<int, int>> goal = std::nullopt) const;
+
 public:
     using Cell = std::pair<int, int>;
     struct CellRange {
@@ -18,13 +24,6 @@ public:
         Cell last;
     };
 
-private:
-    std::vector<std::vector<bool>> walkableTiles;
-    int cellSize = 0;
-
-    std::vector<std::vector<bool>> reachableCells(Cell start, std::optional<Cell> goal = std::nullopt) const;
-
-public:
     ZoneMap();
 
     ZoneMap(const std::vector<std::vector<bool>>& walkableTiles, int cellSize);

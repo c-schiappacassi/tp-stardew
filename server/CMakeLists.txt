@@ -251,7 +251,6 @@ target_sources(taller_server_core
         world/persistence/world_persistence.h
         world/queries/world_queries.h
         world/travel/world_travel.h
-        world/world_location.h
         world/world_manager.h
         world/zone_map.h
         player/sessions/player_factory.h
@@ -320,7 +319,6 @@ target_sources(taller_server_core
         persistence/player/player_deserializer.h
         persistence/community_center/community_center_serializer.h
         persistence/community_center/community_center_deserializer.h
-        persistence/persistence_constants.h
         persistence/persistence_deserializer.h
         persistence/persistence_reader.h
         persistence/persistence_writer.h

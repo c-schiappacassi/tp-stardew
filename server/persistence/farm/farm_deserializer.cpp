@@ -2,7 +2,6 @@
 
 #include "server_constants.h"
 #include "persistence/utils/deserialization_utils.h"
-#include "persistence/persistence_constants.h"
 #include "entities/entity_dimensions.h"
 #include "world/interiors/interior_furniture_position.h"
 #include <cmath>
@@ -127,7 +126,7 @@ void FarmDeserializer::deserialize(const toml::table& table, PersistenceDTO& res
             if (!node.is_table())
                 throw std::runtime_error(server_constants::INVALID_SAVED_INTERIOR);
             auto room = interior(*node.as_table());
-            if (room.interior_id != InteriorId::PlayerHouse || room.house_index >= MAX_HOUSES || !rooms.emplace(room.interior_id, room.house_index).second)
+            if (room.interior_id != InteriorId::PlayerHouse || room.house_index >= server_constants::MAX_HOUSES || !rooms.emplace(room.interior_id, room.house_index).second)
                 throw std::runtime_error(server_constants::INVALID_OR_DUPLICATE_SAVED_HOUSE);
             result.interiors.push_back(std::move(room));
         }

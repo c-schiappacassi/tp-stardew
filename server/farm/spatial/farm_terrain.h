@@ -4,7 +4,7 @@
 
 #include "entities/placement/placement_space.h"
 #include "farm/loading/farm_layout.h"
-#include "world/world_location.h"
+#include "world/world_types.h"
 
 class PlayerSnapshot;
 
