@@ -538,10 +538,6 @@ void ClientProtocol::send(const CheckCodeDTO& dto) {
 
 // RECEIVERS
 
-// ServerStatus { status, errorMsg, successMsg, gameId, playerId, worldId,
-//                players, localPlayer, dayEnded, dayConfirmationRequired, timeOfDayMinutes,
-//                gameCompleted, community }
-
 void ClientProtocol::recv(ServerStatus& status) {
     status.status = static_cast<StatusCode>(base.receiveUint8());
     status.errorMsg = base.receiveString();
@@ -564,7 +560,6 @@ void ClientProtocol::recv(ServerStatus& status) {
     status.gameCompleted = base.receiveUint8() != 0;
     status.completedBundles = base.receiveUint8();
 }
-// qtStatus { status, errorMsg, successMsg, games }
 
 void ClientProtocol::recv(qtStatus& status) {
     status.status = static_cast<StatusCode>(base.receiveUint8());
