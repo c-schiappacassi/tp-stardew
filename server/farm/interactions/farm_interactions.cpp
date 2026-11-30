@@ -81,7 +81,10 @@ bool FarmInteractions::collectProduct(const PlayerManager& players, uint16_t pla
 bool FarmInteractions::placeSelectedItem(PlayerManager& players, uint16_t playerId, EntityIdGenerator& entityIds, Direction direction, ItemId item) const {
     const auto player = players.snapshot(playerId);
     const auto cropType = cropTypeForSeed(item);
-    const CollisionBox box = cropType ? CollisionBox{entity_dimensions::CROP} : Decoration::collisionBoxFor(item, direction);
+    CollisionBox box{entity_dimensions::CROP};
+    if (!cropType) {
+        box = Decoration::collisionBoxFor(item, direction);
+    }
     const auto position = targeting.findAdjacentPosition(player, direction, terrain.getMap(), box);
     if (!position || entityIds.getNextId() == 0) {
         return false;

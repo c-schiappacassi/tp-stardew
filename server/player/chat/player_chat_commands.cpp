@@ -26,8 +26,13 @@ void PlayerChat::listCheats(PlayerRecord& sender) const {
     reply(sender,server_constants::COMMAND_CHEAT_SPAWN_ENEMY_SKELETON_ORC_VAMPIRE_MALE_VAMPIRE_FEMALE_VAMPIRE_PAIR_SKULL);
     reply(sender, server_constants::COMMAND_CHEAT_KILL_ENEMY_NEAREST_CHEAT_KILL_ENEMIES_CURRENT_MINE_FLOOR);
     reply(sender,server_constants::BUNDLE_NAMES_CROPS_METALS_ANIMALS_COMBAT_MONEY_COMPLETING_ALL_ENDS_THE_GAME);
-    if (!services.cheats)
-        reply(sender, services.community ? server_constants::ONLY_COMMUNITY_CENTER_CHEATS_ARE_CURRENTLY_AVAILABLE :server_constants::CHEATS_ARE_NOT_AVAILABLE_YET);
+    if (!services.cheats) {
+        if (services.community) {
+            reply(sender, server_constants::ONLY_COMMUNITY_CENTER_CHEATS_ARE_CURRENTLY_AVAILABLE);
+        } else {
+            reply(sender, server_constants::CHEATS_ARE_NOT_AVAILABLE_YET);
+        }
+    }
 }
 
 void PlayerChat::command(PlayerRoster& players, PlayerRecord& sender, const std::string& text,bool actionsBlocked) {

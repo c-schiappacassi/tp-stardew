@@ -27,12 +27,18 @@ bool WorldManager::acceptsWorld(uint8_t worldId) const { return loading.acceptsW
 ConstMapData WorldManager::buildConstMap() const { return queries.buildConstMap(); }
 
 std::optional<WorldLocation> WorldManager::spawnFor(const PlayerSnapshot& player) const {
-    return farm.isInitialized() ? farm.spawnFor(player) : dungeon.spawnFor(player);
+    if (farm.isInitialized()) {
+        return farm.spawnFor(player);
+    }
+    return dungeon.spawnFor(player);
 }
 
 std::optional<WorldLocation> WorldManager::recoveryFor(const PlayerSnapshot& player, uint16_t playerId) const {
     const auto house = interiors.recoveryFor(player, playerId);
-    return house ? house : spawnFor(player);
+    if (house) {
+        return house;
+    }
+    return spawnFor(player);
 }
 
 bool WorldManager::canMove(const PlayerSnapshot& player, const Position& next) const { return queries.canMove(player, next); }

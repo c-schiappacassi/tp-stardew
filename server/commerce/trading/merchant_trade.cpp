@@ -15,7 +15,10 @@ TradeResult MerchantTrade::buy(PlayerManager& players, uint16_t playerId, NpcId 
     const auto player = players.snapshot(playerId);
     if (merchant == NpcId::Marnie) {
         const auto species = shop_products::animal(command.product);
-        const auto basePrice = species ? world.animalBasePrice(*species) : std::nullopt;
+        if (!species) {
+            return {TradeStatus::UnknownAnimal};
+        }
+        const auto basePrice = world.animalBasePrice(*species);
         if (!basePrice)
             return {TradeStatus::UnknownAnimal};
         const uint64_t total = prices.buyingPrice(*basePrice) * command.quantity;
@@ -27,7 +30,10 @@ TradeResult MerchantTrade::buy(PlayerManager& players, uint16_t playerId, NpcId 
         return {TradeStatus::Completed, static_cast<uint32_t>(total)};
     }
     const auto item = shop_products::item(command.product);
-    const auto unitPrice = item ? catalog.buyingBasePrice(merchant, *item) : std::nullopt;
+    if (!item) {
+        return {TradeStatus::UnavailableProduct};
+    }
+    const auto unitPrice = catalog.buyingBasePrice(merchant, *item);
     if (!unitPrice)
         return {TradeStatus::UnavailableProduct};
     const uint64_t total = prices.buyingPrice(*unitPrice) * command.quantity;
@@ -44,7 +50,10 @@ TradeResult MerchantTrade::sell(PlayerManager& players, uint16_t playerId, NpcId
     const uint64_t goldSpace = std::numeric_limits<uint32_t>::max() - player.getGold();
     if (merchant == NpcId::Marnie) {
         const auto species = shop_products::animal(command.product);
-        const auto basePrice = species ? world.animalBasePrice(*species) : std::nullopt;
+        if (!species) {
+            return {TradeStatus::UnknownAnimal};
+        }
+        const auto basePrice = world.animalBasePrice(*species);
         if (!basePrice)
             return {TradeStatus::UnknownAnimal};
         const uint64_t total = prices.sellingPrice(*basePrice) * command.quantity;

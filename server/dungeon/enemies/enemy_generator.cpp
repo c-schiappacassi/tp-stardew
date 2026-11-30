@@ -82,7 +82,10 @@ bool EnemyGenerator::spawnOrcs(DungeonRoom& room, EntityIdGenerator& ids, const 
 }
 
 bool EnemyGenerator::spawnEnemies(DungeonRoom& room, EnemyType type, uint16_t quantity, bool pairs, EntityIdGenerator& ids, const std::vector<Position>& reserved) {
-    const uint32_t count = static_cast<uint32_t>(quantity) * (pairs ? 2 : 1);
+    uint32_t count = quantity;
+    if (pairs) {
+        count *= 2;
+    }
     if (quantity == 0 || type > EnemyType::Skull || (pairs && type != EnemyType::VampireMale) || room.getCombat().enemies.size() + count > config.maxEnemiesPerRoom)
         return false;
 

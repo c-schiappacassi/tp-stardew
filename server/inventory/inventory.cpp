@@ -20,7 +20,10 @@ bool Inventory::isTool(ItemId item) {
 }
 
 uint16_t Inventory::getStackLimit(ItemId item) const {
-    return isTool(item) ? 1 : stackLimit;
+    if (isTool(item)) {
+        return 1;
+    }
+    return stackLimit;
 }
 
 Inventory::Inventory(uint8_t capacity, uint16_t stackLimit):capacity(capacity), stackLimit(stackLimit) {
@@ -142,7 +145,10 @@ bool Inventory::transferTo(Inventory& destination, uint8_t slot, uint16_t quanti
 
 const Stack* Inventory::getSlot(uint8_t slot) const {
     const auto it = slots.find(slot);
-    return it == slots.end() ? nullptr : &it->second;
+    if (it == slots.end()) {
+        return nullptr;
+    }
+    return &it->second;
 }
 
 uint8_t Inventory::getCapacity() const {

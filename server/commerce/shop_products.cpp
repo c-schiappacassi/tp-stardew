@@ -118,7 +118,10 @@ std::optional<NpcId> shop_products::merchantForInterior(InteriorId interior) {
 
 std::optional<uint64_t> shop_products::salePrice(uint32_t basePrice, Quality quality) {
     const auto quarters = salePriceQuarters(basePrice, quality);
-    return quarters ? std::optional<uint64_t>{*quarters / 4} : std::nullopt;
+    if (quarters) {
+        return std::optional<uint64_t>{*quarters / 4};
+    }
+    return std::nullopt;
 }
 
 std::optional<uint64_t> shop_products::salePriceQuarters(uint32_t basePrice, Quality quality) {

@@ -21,17 +21,26 @@ uint8_t DungeonRooms::firstNumber() const { return visitOrder.front(); }
 
 std::optional<uint8_t> DungeonRooms::nextNumber(uint8_t number) const {
     const auto current = std::find(visitOrder.begin(), visitOrder.end(), number);
-    return current == visitOrder.end() || std::next(current) == visitOrder.end() ? std::nullopt : std::optional<uint8_t>{*std::next(current)};
+    if (current == visitOrder.end() || std::next(current) == visitOrder.end()) {
+        return std::nullopt;
+    }
+    return std::optional<uint8_t>{*std::next(current)};
 }
 
 DungeonRoom* DungeonRooms::find(uint8_t number) {
     const auto it = rooms.find(number);
-    return it == rooms.end() ? nullptr : &it->second;
+    if (it == rooms.end()) {
+        return nullptr;
+    }
+    return &it->second;
 }
 
 const DungeonRoom* DungeonRooms::find(uint8_t number) const {
     const auto it = rooms.find(number);
-    return it == rooms.end() ? nullptr : &it->second;
+    if (it == rooms.end()) {
+        return nullptr;
+    }
+    return &it->second;
 }
 
 DungeonRoom& DungeonRooms::at(uint8_t number) { return rooms.at(number); }
@@ -49,7 +58,10 @@ bool DungeonRooms::canWalk(uint8_t number, const CollisionBounds& bounds) const 
 
 std::optional<MineData> DungeonRooms::getMineData(uint8_t number, uint32_t visit, bool includeBroken) const {
     const auto* room = find(number);
-    auto data = room ? room->getMineData(includeBroken) : std::nullopt;
+    if (!room) {
+        return std::nullopt;
+    }
+    auto data = room->getMineData(includeBroken);
     if (data)
         data->current_level_data.combat.visitId = visit;
     return data;
@@ -77,12 +89,21 @@ std::vector<PortalData> DungeonRooms::getPortals(uint8_t number, bool activeOnly
 
 std::vector<LootData> DungeonRooms::getGroundItems(uint8_t number) const {
     const auto* room = find(number);
-    return room ? room->getGroundItems().getPublicData() : std::vector<LootData>{};
+    if (room) {
+        return room->getGroundItems().getPublicData();
+    }
+    return std::vector<LootData>{};
 }
 
 std::optional<OpenChestData> DungeonRooms::openChestFor(const PlayerSnapshot& player) const {
-    const auto* room = player.getZone() == Zone::Dungeon ? find(player.getDungeonLevel()) : nullptr;
-    return room ? room->getChests().contentsFor(player, room->getMap()) : std::nullopt;
+    if (player.getZone() != Zone::Dungeon) {
+        return std::nullopt;
+    }
+    const auto* room = find(player.getDungeonLevel());
+    if (room) {
+        return room->getChests().contentsFor(player, room->getMap());
+    }
+    return std::nullopt;
 }
 
 void DungeonRooms::removeBrokenMinerals() {

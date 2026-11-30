@@ -70,8 +70,16 @@ std::vector<ChatMessageData> MerchantCatalog::messages(NpcId merchant, const Far
     if (prices.hasDiscount())
         messages.push_back({name, server_constants::COMMUNITY_REWARD_ACTIVE_TODAY_BUY_AT_HALF_PRICE_AND_SELL_FOR_DOUBLE});
     const auto add = [&](std::string_view product, uint32_t price, bool buys) {
-        messages.push_back({name, std::string(buys ? server_constants::BUYING_PREFIX : server_constants::SELLING_PREFIX) + std::string(product) +
-            server_constants::COLON_SPACE + std::to_string(buys ? prices.sellingPrice(price) : prices.buyingPrice(price))});
+        auto prefix = server_constants::SELLING_PREFIX;
+        uint64_t unitPrice;
+        if (buys) {
+            prefix = server_constants::BUYING_PREFIX;
+            unitPrice = prices.sellingPrice(price);
+        } else {
+            unitPrice = prices.buyingPrice(price);
+        }
+        messages.push_back({name, std::string(prefix) + std::string(product) +
+            server_constants::COLON_SPACE + std::to_string(unitPrice)});
     };
     if (merchant == NpcId::Robin) {
         for (const auto& entry: robinCatalog) add(shop_products::name(entry.item), entry.price, false);
@@ -83,7 +91,10 @@ std::vector<ChatMessageData> MerchantCatalog::messages(NpcId merchant, const Far
             add(shop_products::name(product.item), product.basePrice, true);
     } else if (merchant == NpcId::Marnie) {
         for (const auto& animal: farmPrices.animals) {
-            const auto product = animal.species == AnimalSpecies::Cow ? server_constants::COW : server_constants::CHICKEN;
+            auto product = server_constants::CHICKEN;
+            if (animal.species == AnimalSpecies::Cow) {
+                product = server_constants::COW;
+            }
             add(product, animal.basePrice, false);
             add(product, animal.basePrice, true);
         }

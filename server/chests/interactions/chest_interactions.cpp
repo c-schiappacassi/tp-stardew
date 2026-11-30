@@ -42,7 +42,10 @@ std::optional<ChestSnapshot> ChestInteractions::findTarget(const PlayerSnapshot&
             closestDistance = dx * dx + dy * dy;
         }
     }
-    return closest ? std::optional<ChestSnapshot>{closest->snapshot()} : std::nullopt;
+    if (closest) {
+        return std::optional<ChestSnapshot>{closest->snapshot()};
+    }
+    return std::nullopt;
 }
 
 std::optional<bool> ChestInteractions::interact(PlayerManager& players, uint16_t playerId, ChestManager& chests, Placement& placement, const ZoneMap& terrain,
@@ -116,6 +119,12 @@ bool ChestInteractions::withdraw(PlayerManager& players, uint16_t playerId, Ches
 
 std::optional<OpenChestData> ChestInteractions::contentsFor(const PlayerSnapshot& player, const ChestManager& chests, const ZoneMap& terrain) const {
     const auto id = player.getOpenChestId();
-    const auto chest = id ? chests.snapshot(*id) : std::nullopt;
-    return chest && canAccess(player, *chest, terrain) ? std::optional<OpenChestData>{chest->getContents()} : std::nullopt;
+    if (!id) {
+        return std::nullopt;
+    }
+    const auto chest = chests.snapshot(*id);
+    if (chest && canAccess(player, *chest, terrain)) {
+        return std::optional<OpenChestData>{chest->getContents()};
+    }
+    return std::nullopt;
 }

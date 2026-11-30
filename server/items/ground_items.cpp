@@ -57,12 +57,13 @@ bool GroundItems::collect(PlayerManager& players, uint16_t playerId, const std::
     bool collected = false;
     for (const auto& [distance, id]: candidates) {
         auto& item = items.at(id);
-        const uint32_t received = item.kind == LootKind::Gold ?
-            players.apply(playerId, player_action::AddGold{item.quantity}).amount :
-            players
-                .apply(playerId,
-                    player_action::AddItemUpTo{Stack{item.item, static_cast<uint16_t>(std::min<uint32_t>(item.quantity, std::numeric_limits<uint16_t>::max())), item.quality}})
-                .amount;
+        uint32_t received;
+        if (item.kind == LootKind::Gold) {
+            received = players.apply(playerId, player_action::AddGold{item.quantity}).amount;
+        } else {
+            const auto quantity = static_cast<uint16_t>(std::min<uint32_t>(item.quantity, std::numeric_limits<uint16_t>::max()));
+            received = players.apply(playerId, player_action::AddItemUpTo{{item.item, quantity, item.quality}}).amount;
+        }
         if (received == 0) {
             continue;
         }

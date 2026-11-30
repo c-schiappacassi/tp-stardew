@@ -96,9 +96,19 @@ void Enemy::revive(const Position& position, CombatTime now) {
     nextAttack = now + CombatTime{definition.attackMs};
 }
 
-uint16_t Enemy::damage() const { return static_cast<uint16_t>(definition.damage * (data.frenzied && data.type == EnemyType::VampireMale ? 2 : 1)); }
+uint16_t Enemy::damage() const {
+    if (data.frenzied && data.type == EnemyType::VampireMale) {
+        return static_cast<uint16_t>(definition.damage * 2);
+    }
+    return definition.damage;
+}
 
-uint32_t Enemy::speed() const { return static_cast<uint32_t>(definition.speed) * (data.frenzied && data.type == EnemyType::VampireFemale ? 2 : 1); }
+uint32_t Enemy::speed() const {
+    if (data.frenzied && data.type == EnemyType::VampireFemale) {
+        return static_cast<uint32_t>(definition.speed) * 2;
+    }
+    return definition.speed;
+}
 
 CollisionBounds Enemy::bounds(const Position& pos) const { return CollisionBox{12, 8}.at(pos); }
 

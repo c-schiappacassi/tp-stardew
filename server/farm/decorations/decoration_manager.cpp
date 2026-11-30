@@ -45,5 +45,8 @@ const Decoration* DecorationManager::find(EntityId id) const {
 
 std::optional<FurnitureData> DecorationManager::dataFor(EntityId id) const {
     const auto* entity = find(id);
-    return entity ? std::optional<FurnitureData>{entity->getPublicData()} : std::nullopt;
+    if (entity) {
+        return std::optional<FurnitureData>{entity->getPublicData()};
+    }
+    return std::nullopt;
 }

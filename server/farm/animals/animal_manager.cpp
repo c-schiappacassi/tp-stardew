@@ -138,7 +138,10 @@ const std::map<EntityId, std::unique_ptr<Animal>>& AnimalManager::getAnimals() c
 
 Animal* AnimalManager::findMutable(EntityId id) {
     const auto it = animals.find(id);
-    return it == animals.end() ? nullptr : it->second.get();
+    if (it == animals.end()) {
+        return nullptr;
+    }
+    return it->second.get();
 }
 
 std::size_t AnimalManager::care(Placement& placement, GroundItems& groundItems, EntityIdGenerator& entityIds) {
@@ -166,7 +169,12 @@ bool AnimalManager::buy(AnimalSpecies species, uint16_t quantity, std::optional<
     auto preparedIds = ids;
     auto preparedRandom = variants;
     std::uniform_int_distribution<std::size_t> chooseType(0, types.size() - 1);
-    const auto nextType = [&] { return variant ? *variant : types[chooseType(preparedRandom)]; };
+    const auto nextType = [&] {
+        if (variant) {
+            return *variant;
+        }
+        return types[chooseType(preparedRandom)];
+    };
     const auto rollback = [&] {
         for (const auto id: added) remove(id, placement);
     };
@@ -211,5 +219,8 @@ bool AnimalManager::sell(AnimalSpecies species, uint16_t quantity, Placement& pl
 
 std::optional<AnimalData> AnimalManager::dataFor(EntityId id) const {
     const auto* entity = find(id);
-    return entity ? std::optional<AnimalData>{entity->getPublicData()} : std::nullopt;
+    if (entity) {
+        return std::optional<AnimalData>{entity->getPublicData()};
+    }
+    return std::nullopt;
 }

@@ -22,20 +22,24 @@ GameRegistry::GameRegistry(const std::vector<GameIndexDTO>& saved) {
     }
 }
 
-std::string GameRegistry::nextGameId() const {
+std::string GameRegistry::reserveGameId() {
     std::lock_guard<std::mutex> lock(mtx);
-    return server_constants::GAME + std::to_string(nextId);
+    auto id = server_constants::GAME + std::to_string(nextId);
+    ++nextId;
+    return id;
 }
 
 std::shared_ptr<Game> GameRegistry::find(const std::string& id) const {
     std::lock_guard<std::mutex> lock(mtx);
     const auto it = games.find(id);
-    return it == games.end() ? nullptr : it->second;
+    if (it == games.end()) {
+        return nullptr;
+    }
+    return it->second;
 }
 
 void GameRegistry::start(const std::string& id, const std::shared_ptr<Game>& game) {
     std::lock_guard<std::mutex> lock(mtx);
-    const bool created = id == server_constants::GAME + std::to_string(nextId);
     const auto [it, inserted] = games.emplace(id, game);
     if (!inserted)
         throw std::logic_error(server_constants::THE_GAME_IS_ALREADY_ACTIVE);
@@ -46,8 +50,6 @@ void GameRegistry::start(const std::string& id, const std::shared_ptr<Game>& gam
         games.erase(it);
         throw;
     }
-    if (created)
-        ++nextId;
 }
 
 void GameRegistry::stop(const std::string& id) {

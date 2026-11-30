@@ -25,7 +25,7 @@ void GameManager::startGame(const std::string& id, const std::shared_ptr<Game>& 
 GameSession GameManager::createGame(const CreateGameDTO& dto, const std::shared_ptr<OutQueue>& output) {
     std::lock_guard<std::mutex> lock(lifecycleMtx);
     try {
-        const auto id = games.nextGameId();
+        const auto id = games.reserveGameId();
         auto prepared = GameLoader::prepare(dto.mapPath, dto.worldId, config.interiors);
         auto game = std::make_shared<Game>(id, dto.gameName, dto.worldId, std::move(prepared), config);
         auto session = game->createGame(dto, output);
@@ -81,9 +81,10 @@ GameSession GameManager::joinGame(const JoinGameDTO& dto, const std::shared_ptr<
 
 GameSession GameManager::resumeGame(const ResumeGameDTO& dto, const std::shared_ptr<OutQueue>& output) {
     std::lock_guard<std::mutex> lock(lifecycleMtx);
-    if (const auto game = games.find(dto.gameId))
-        return game->resumeGame(dto, output);
     try {
+        if (const auto game = games.find(dto.gameId)) {
+            return game->resumeGame(dto, output);
+        }
         auto game = loadSavedGame(dto.gameId);
         if (!game)
             return GameSessions::failure(server_constants::COULD_NOT_RESTORE_THE_GAME);
@@ -109,18 +110,27 @@ std::vector<GameInfoDTO> GameManager::listGames(const std::string& userName) {
     return persistence.listGamesFor(userName);
 }
 
+CommandSubmission GameManager::disconnectPlayer(const std::string& gameId, uint16_t playerId) {
+    std::lock_guard<std::mutex> lock(lifecycleMtx);
+    const auto game = games.find(gameId);
+    if (!game) {
+        return CommandSubmission::GameNotFound;
+    }
+    if (game->disconnectAndShouldStop(playerId)) {
+        games.stop(gameId);
+    }
+    return CommandSubmission::Enqueued;
+}
+
 CommandSubmission GameManager::enqueueCommand(const std::string& gameId, uint16_t playerId, std::shared_ptr<CommandDTO> command) {
     if (command && command->type() == MessageType::ExitGame) {
-        std::lock_guard<std::mutex> lock(lifecycleMtx);
-        const auto game = games.find(gameId);
-        if (!game)
-            return CommandSubmission::GameNotFound;
-        if (game->disconnectAndCheckEmpty(playerId))
-            games.stop(gameId);
-        return CommandSubmission::Enqueued;
+        return disconnectPlayer(gameId, playerId);
     }
     const auto game = games.find(gameId);
-    return game ? game->enqueueCommand(playerId, std::move(command)) : CommandSubmission::GameNotFound;
+    if (game) {
+        return game->enqueueCommand(playerId, std::move(command));
+    }
+    return CommandSubmission::GameNotFound;
 }
 
 qtStatus GameManager::checkJoin(const CheckCodeDTO& dto) {

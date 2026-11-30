@@ -72,6 +72,8 @@ void ClientHandler::run() {
         }
     } catch (const std::exception& e) {
         std::cerr << server_constants::UNEXPECTED_ERROR_PREFIX << e.what() << server_constants::NEWLINE;
+    } catch (...) {
+        std::cerr << server_constants::UNKNOWN_ERROR_IN_CLIENT_HANDLER;
     }
     disconnect();
 }
@@ -99,8 +101,9 @@ bool ClientHandler::runMenu() {
 }
 
 void ClientHandler::runGame() {
-    sender = std::make_unique<ClientSender>(protocol, outQueue);
-    sender->start();
+    auto runningSender = std::make_unique<ClientSender>(protocol, outQueue);
+    runningSender->start();
+    sender = std::move(runningSender);
 
     while (should_keep_running()) {
         const auto type = protocol.receiveType();
@@ -134,18 +137,28 @@ void ClientHandler::stop() {
 }
 
 void ClientHandler::disconnect() {
+    if (sender) {
+        sender->stop();
+    }
     stop();
     try {
-        if (session.status.status == StatusCode::Ok && session.playerId != 0)
-            manager.enqueueCommand(session.gameId, session.playerId, std::make_shared<DisconnectDTO>(session.userName));
-    } catch (const std::exception& e) {
-        std::cerr << server_constants::UNEXPECTED_ERROR_PREFIX << e.what() << server_constants::NEWLINE;
+        outQueue->close();
+    } catch (const std::runtime_error&) {
+        
     }
     try {
-        outQueue->close();
-    } catch (const std::exception&) {
+        if (session.playerId != 0) {
+            manager.disconnectPlayer(session.gameId, session.playerId);
+        }
+    } catch (const std::exception& e) {
+        std::cerr << server_constants::UNEXPECTED_ERROR_PREFIX << e.what() << server_constants::NEWLINE;
+    } catch (...) {
+        std::cerr << server_constants::UNKNOWN_ERROR_IN_CLIENT_HANDLER;
     }
     if (sender) {
         sender->join();
+        sender.reset();
     }
+    session = GameSession{};
+    outQueue.reset();
 }

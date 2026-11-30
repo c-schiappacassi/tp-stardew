@@ -37,7 +37,10 @@ bool DungeonTravel::advanceRoom(PlayerManager& players, uint16_t playerId, const
     }
 
     const auto nextNumber = rooms.nextNumber(player.getDungeonLevel());
-    const auto* next = nextNumber ? rooms.find(*nextNumber) : nullptr;
+    if (!nextNumber) {
+        return false;
+    }
+    const auto* next = rooms.find(*nextNumber);
     if (!next || !next->getPassages() || !next->canWalk(player.getCollisionBounds(next->getPassages()->entry))) {
         return false;
     }

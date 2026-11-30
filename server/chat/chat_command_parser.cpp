@@ -28,16 +28,21 @@ ParsedChatCommand ChatCommandParser::trade(const std::vector<std::string>& token
     uint32_t quantity = 0;
     if (tokens.size() != 3 ||
         !number(tokens[2], std::numeric_limits<uint16_t>::max(), quantity)) {
-        return ChatCommandError{action == TradeAction::Buy ?
-            server_constants::USAGE_BUY_PRODUCT_AMOUNT_1_TO_65535 :
-            server_constants::USAGE_SELL_PRODUCT_AMOUNT_1_TO_65535};
+        if (action == TradeAction::Buy) {
+            return ChatCommandError{server_constants::USAGE_BUY_PRODUCT_AMOUNT_1_TO_65535};
+        }
+        return ChatCommandError{server_constants::USAGE_SELL_PRODUCT_AMOUNT_1_TO_65535};
     }
     return TradeCommand{action, tokens[1], static_cast<uint16_t>(quantity)};
 }
 
 ParsedChatCommand ChatCommandParser::gift(const std::string& text, GiftAction action) {
-    const std::string usage = action == GiftAction::Offer ? server_constants::USAGE_GIFT_CHARACTER_NAME_AMOUNT_1_TO_65535 :
-        action == GiftAction::Accept ? server_constants::USAGE_ACCEPT_CHARACTER_NAME : server_constants::USAGE_REJECT_CHARACTER_NAME;
+    std::string usage = server_constants::USAGE_REJECT_CHARACTER_NAME;
+    if (action == GiftAction::Offer) {
+        usage = server_constants::USAGE_GIFT_CHARACTER_NAME_AMOUNT_1_TO_65535;
+    } else if (action == GiftAction::Accept) {
+        usage = server_constants::USAGE_ACCEPT_CHARACTER_NAME;
+    }
     std::istringstream input(text);
     std::string command;
     std::string player;
@@ -86,17 +91,19 @@ ParsedChatCommand ChatCommandParser::cheat(const std::vector<std::string>& token
         }
         return CheatCommand{CheatAction::GiveItem, amount, tokens[2], quality};
     }
-    if (name == server_constants::SPAWN_ANIMAL || name == server_constants::CLEAR_SLOT) {
-        const bool animal = name == server_constants::SPAWN_ANIMAL;
+    if (name == server_constants::SPAWN_ANIMAL) {
         uint32_t amount = 0;
-        if (tokens.size() != (animal ? 4u : 3u) ||
-            !number(tokens.back(), animal ? std::numeric_limits<uint16_t>::max() :
-                                           std::numeric_limits<uint8_t>::max(), amount)) {
-            return ChatCommandError{animal ? server_constants::USAGE_CHEAT_SPAWN_ANIMAL_COW_CHICKEN_WHITE_COW_BLUE_CHICKEN_AMOUNT_1 :
-                                            server_constants::USAGE_CHEAT_CLEAR_SLOT_SLOT_1_TO_INVENTORY_CAPACITY};
+        if (tokens.size() != 4 || !number(tokens[3], std::numeric_limits<uint16_t>::max(), amount)) {
+            return ChatCommandError{server_constants::USAGE_CHEAT_SPAWN_ANIMAL_COW_CHICKEN_WHITE_COW_BLUE_CHICKEN_AMOUNT_1};
         }
-        return CheatCommand{animal ? CheatAction::SpawnAnimal : CheatAction::ClearSlot,
-                            amount, animal ? tokens[2] : server_constants::EMPTY};
+        return CheatCommand{CheatAction::SpawnAnimal, amount, tokens[2]};
+    }
+    if (name == server_constants::CLEAR_SLOT) {
+        uint32_t slot = 0;
+        if (tokens.size() != 3 || !number(tokens[2], std::numeric_limits<uint8_t>::max(), slot)) {
+            return ChatCommandError{server_constants::USAGE_CHEAT_CLEAR_SLOT_SLOT_1_TO_INVENTORY_CAPACITY};
+        }
+        return CheatCommand{CheatAction::ClearSlot, slot, {}};
     }
     if (name == server_constants::WARP) {
         uint32_t level = 1;
@@ -109,15 +116,26 @@ ParsedChatCommand ChatCommandParser::cheat(const std::vector<std::string>& token
     }
     if (name == server_constants::HEALTH_2 || name == server_constants::ENERGY_2 || name == server_constants::ADD_GOLD || name == server_constants::REMOVE_GOLD) {
         const bool vital = name == server_constants::HEALTH_2 || name == server_constants::ENERGY_2;
-        const auto maximum = vital ? std::numeric_limits<uint16_t>::max() :std::numeric_limits<uint32_t>::max();
+        uint32_t maximum = std::numeric_limits<uint32_t>::max();
+        auto range = server_constants::TEXT_1_TO_4294967295;
+        if (vital) {
+            maximum = std::numeric_limits<uint16_t>::max();
+            range = server_constants::TEXT_0_TO_65535;
+        }
         uint32_t amount = 0;
         if (tokens.size() != 3 || !number(tokens[2], maximum, amount, vital)) {
-            return ChatCommandError{server_constants::USAGE_CHEAT_PREFIX + name + server_constants::AMOUNT_SUFFIX + (vital ? server_constants::TEXT_0_TO_65535 : server_constants::TEXT_1_TO_4294967295)};
+            return ChatCommandError{server_constants::USAGE_CHEAT_PREFIX + name + server_constants::AMOUNT_SUFFIX + range};
         }
-        const auto action = name == server_constants::HEALTH_2 ? CheatAction::SetLife :
-                            name == server_constants::ENERGY_2 ? CheatAction::SetEnergy :
-                            name == server_constants::ADD_GOLD ? CheatAction::AddGold : CheatAction::RemoveGold;
-        return CheatCommand{action, amount, {}};
+        if (name == server_constants::HEALTH_2) {
+            return CheatCommand{CheatAction::SetLife, amount, {}};
+        }
+        if (name == server_constants::ENERGY_2) {
+            return CheatCommand{CheatAction::SetEnergy, amount, {}};
+        }
+        if (name == server_constants::ADD_GOLD) {
+            return CheatCommand{CheatAction::AddGold, amount, {}};
+        }
+        return CheatCommand{CheatAction::RemoveGold, amount, {}};
     }
     if (name == server_constants::COMPLETE_BUNDLE) {
         if (tokens.size() != 3) {
@@ -168,21 +186,27 @@ ParsedChatCommand ChatCommandParser::parse(const std::string& text) {
     }
     if (command == server_constants::COMMAND_CENTER) {
         if (tokens.size() > 2) return ChatCommandError{server_constants::USAGE_CENTER_CROPS_METALS_ANIMALS_COMBAT_MONEY};
-        return CommunityCommand{CommunityStatusCommand{tokens.size() == 2 ? tokens[1] : server_constants::EMPTY}};
+        if (tokens.size() == 2) {
+            return CommunityCommand{CommunityStatusCommand{tokens[1]}};
+        }
+        return CommunityCommand{CommunityStatusCommand{}};
     }
     if (command == server_constants::COMMAND_REWARDS) {
         if (tokens.size() != 1) return ChatCommandError{server_constants::USAGE_REWARDS};
         return CommunityCommand{CommunityRewardsCommand{}};
     }
-    if (command == server_constants::COMMAND_DONATE || command == server_constants::COMMAND_DONATE_COINS) {
-        const bool money = command == server_constants::COMMAND_DONATE_COINS;
+    if (command == server_constants::COMMAND_DONATE_COINS) {
         uint32_t quantity = 0;
-        if (tokens.size() != (money ? 2u : 3u) ||
-            !number(tokens.back(), std::numeric_limits<uint32_t>::max(), quantity)) {
-            return ChatCommandError{money ? server_constants::USAGE_DONATE_COINS_AMOUNT_GREATER_THAN_ZERO :
-                                            server_constants::USAGE_DONATE_PRODUCT_AMOUNT_GREATER_THAN_ZERO};
+        if (tokens.size() != 2 || !number(tokens[1], std::numeric_limits<uint32_t>::max(), quantity)) {
+            return ChatCommandError{server_constants::USAGE_DONATE_COINS_AMOUNT_GREATER_THAN_ZERO};
         }
-        if (money) return CommunityCommand{DonateCoinsCommand{quantity}};
+        return CommunityCommand{DonateCoinsCommand{quantity}};
+    }
+    if (command == server_constants::COMMAND_DONATE) {
+        uint32_t quantity = 0;
+        if (tokens.size() != 3 || !number(tokens[2], std::numeric_limits<uint32_t>::max(), quantity)) {
+            return ChatCommandError{server_constants::USAGE_DONATE_PRODUCT_AMOUNT_GREATER_THAN_ZERO};
+        }
         return CommunityCommand{DonateItemCommand{tokens[1], quantity}};
     }
     if (command == server_constants::COMMAND_CATALOG) return trade(tokens, TradeAction::Catalog);

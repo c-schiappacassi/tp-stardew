@@ -23,7 +23,10 @@ uint32_t CommunityCenter::remaining(ItemId item) const {
 }
 
 uint32_t CommunityCenter::remainingCoins() const {
-    return isComplete(CommunityBundle::Money) ? 0 : config.moneyRequired - progress.coins;
+    if (isComplete(CommunityBundle::Money)) {
+        return 0;
+    }
+    return config.moneyRequired - progress.coins;
 }
 
 void CommunityCenter::donate(ItemId item, uint32_t quantity) {

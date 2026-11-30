@@ -83,7 +83,10 @@ CommunityRewardDelivery CommunityRewards::collect(PlayerManager& playerManager, 
 
 CommunityPlayerRewards CommunityRewards::pendingFor(const std::string& name) const {
     const auto found = players.find(name);
-    return found == players.end() ? CommunityPlayerRewards{} : found->second;
+    if (found == players.end()) {
+        return CommunityPlayerRewards{};
+    }
+    return found->second;
 }
 
 const std::map<std::string, CommunityPlayerRewards>& CommunityRewards::getPlayers() const { return players; }
@@ -106,7 +109,10 @@ void CommunityRewards::validate(const std::map<std::string, CommunityPlayerRewar
                 throw std::invalid_argument(server_constants::INVALID_PENDING_SEEDS);
             }
         }
-        uint64_t maximumCoins = rewards.granted.contains(CommunityBundle::Metals) ? center.getConfig().metalGoldReward : 0;
+        uint64_t maximumCoins = 0;
+        if (rewards.granted.contains(CommunityBundle::Metals)) {
+            maximumCoins = center.getConfig().metalGoldReward;
+        }
         if (rewards.granted.contains(CommunityBundle::Animals)) {
             maximumCoins += world.animalBasePrice(AnimalSpecies::Cow).value_or(0);
             maximumCoins += 2 * static_cast<uint64_t>(world.animalBasePrice(AnimalSpecies::Chicken).value_or(0));

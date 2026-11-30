@@ -72,7 +72,10 @@ void Crop::update(std::chrono::milliseconds elapsed) {
             return;
         }
         const bool watered = remainingWaterTime.count() > 0;
-        const auto availableGrowthTime = watered ? remainingWaterTime : remainingDryTolerance;
+        auto availableGrowthTime = remainingDryTolerance;
+        if (watered) {
+            availableGrowthTime = remainingWaterTime;
+        }
         if (availableGrowthTime.count() == 0) {
             quality.addWateringDelay(elapsed);
             return;
@@ -143,7 +146,10 @@ std::optional<FarmProduct> Crop::harvest(double luck) {
 
 void Crop::restoreProgress(std::chrono::milliseconds growth, std::chrono::milliseconds water,
     bool wasHarvested, bool wasRegrowing) {
-    const auto restoredDuration = wasRegrowing ? definition.regrowthTime : definition.growthTime;
+    auto restoredDuration = definition.growthTime;
+    if (wasRegrowing) {
+        restoredDuration = definition.regrowthTime;
+    }
     if (restoredDuration.count() <= 0 || growth.count() < 0 || water.count() < 0 ||
         growth > restoredDuration ||
         water > definition.wateringInterval) {

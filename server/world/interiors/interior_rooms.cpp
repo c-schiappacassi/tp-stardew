@@ -60,7 +60,10 @@ bool InteriorRooms::initializeTown(const std::vector<InteriorLayout>& layouts, E
 
 const InteriorRooms::Room* InteriorRooms::findRoom(const InteriorLocation& location) const {
     const auto found = std::find_if(rooms.begin(), rooms.end(), [&](const auto& room) { return commonRoom(room).getLocation() == location; });
-    return found == rooms.end() ? nullptr : &*found;
+    if (found == rooms.end()) {
+        return nullptr;
+    }
+    return &*found;
 }
 
 InteriorRooms::Room* InteriorRooms::findRoom(const InteriorLocation& location) {
@@ -69,7 +72,10 @@ InteriorRooms::Room* InteriorRooms::findRoom(const InteriorLocation& location) {
 
 const Interior* InteriorRooms::find(const InteriorLocation& location) const {
     const auto* room = findRoom(location);
-    return room ? &commonRoom(*room) : nullptr;
+    if (room) {
+        return &commonRoom(*room);
+    }
+    return nullptr;
 }
 
 InteriorRooms::RoomView InteriorRooms::all() const {
@@ -77,7 +83,10 @@ InteriorRooms::RoomView InteriorRooms::all() const {
 }
 
 const InteriorRooms::Room* InteriorRooms::roomFor(const PlayerSnapshot& player) const {
-    return player.getZone() == Zone::InsideHouse && player.getInterior() ? findRoom(*player.getInterior()) : nullptr;
+    if (player.getZone() == Zone::InsideHouse && player.getInterior()) {
+        return findRoom(*player.getInterior());
+    }
+    return nullptr;
 }
 
 InteriorRooms::Room* InteriorRooms::roomFor(const PlayerSnapshot& player) {
@@ -107,7 +116,10 @@ bool InteriorRooms::useBed(PlayerManager& players, uint16_t playerId) const {
 }
 
 std::optional<WorldLocation> InteriorRooms::recoveryFor(const PlayerSnapshot& player, uint16_t playerId) const {
-    const auto* house = player.isSleeping() ? houseFor(player) : nullptr;
+    const InteriorPlayer* house = nullptr;
+    if (player.isSleeping()) {
+        house = houseFor(player);
+    }
     if (!house && playerId >= 1 && playerId <= 4)
         house = houseFor(InteriorLocation{InteriorId::PlayerHouse, static_cast<uint8_t>(playerId - 1)});
     if (house && house->hasBeds())
@@ -123,12 +135,18 @@ std::optional<WorldLocation> InteriorRooms::recoveryFor(const PlayerSnapshot& pl
 
 std::optional<NpcData> InteriorRooms::nearbyMerchant(const PlayerSnapshot& player, Direction direction) const {
     const auto* shop = std::get_if<InteriorTown>(roomFor(player));
-    return shop ? shop->nearbyMerchant(player, direction) : std::nullopt;
+    if (shop) {
+        return shop->nearbyMerchant(player, direction);
+    }
+    return std::nullopt;
 }
 
 InteriorData InteriorRooms::dataFor(const InteriorLocation& location) const {
     const auto* room = find(location);
-    return room ? room->data() : InteriorData{location.interior_id, location.house_index, {}, {}};
+    if (room) {
+        return room->data();
+    }
+    return InteriorData{location.interior_id, location.house_index, {}, {}};
 }
 
 void InteriorRooms::completeMap(ConstMapData& map) const {
@@ -167,7 +185,10 @@ bool InteriorRooms::useSelectedItem(PlayerManager& players, uint16_t playerId, D
 
 std::optional<OpenChestData> InteriorRooms::openChestFor(const PlayerSnapshot& player) const {
     const auto* room = houseFor(player);
-    return room ? room->openChestFor(player) : std::nullopt;
+    if (room) {
+        return room->openChestFor(player);
+    }
+    return std::nullopt;
 }
 
 void InteriorRooms::depositInChest(PlayerManager& players, uint16_t playerId, const ItemTransferDTO& command) {

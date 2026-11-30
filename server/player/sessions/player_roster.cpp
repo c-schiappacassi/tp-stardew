@@ -26,9 +26,15 @@ PlayerRoster::Admission PlayerRoster::addPlayer(const std::string& name,const Pl
     if (!spawn ||!player.restoreLocation(spawn->zone, spawn->level, spawn->position, spawn->interior))
         return {nullptr, server_constants::NO_POSITION_IS_AVAILABLE_FOR_THE_PLAYER};
 
-    if (registerPlayer)
-        registerPlayer(player.getLocalData());
     const auto it = players.emplace(nextPlayerId,PlayerRecord{nextPlayerId, name, std::move(player), output}).first;
+    try {
+        if (registerPlayer) {
+            registerPlayer(it->second.getPlayer().getLocalData());
+        }
+    } catch (...) {
+        players.erase(it);
+        throw;
+    }
     ++nextPlayerId;
     return {&it->second, {}};
 }
@@ -79,7 +85,10 @@ void PlayerRoster::restorePlayers(const std::map<std::string, PlayerDataLocal>& 
 
 PlayerRecord* PlayerRoster::find(uint16_t id) {
     const auto it = players.find(id);
-    return it == players.end() ? nullptr : &it->second;
+    if (it == players.end()) {
+        return nullptr;
+    }
+    return &it->second;
 }
 
 PlayerRecord* PlayerRoster::findByName(const std::string& name) {
@@ -135,7 +144,10 @@ std::size_t PlayerRoster::size() const { return players.size(); }
 
 const PlayerRecord* PlayerRoster::find(uint16_t id) const {
     const auto it = players.find(id);
-    return it == players.end() ? nullptr : &it->second;
+    if (it == players.end()) {
+        return nullptr;
+    }
+    return &it->second;
 }
 
 std::vector<Combatant> PlayerRoster::combatants() const {

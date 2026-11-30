@@ -249,6 +249,7 @@ inline constexpr char ERROR_JOINING_CLIENTHANDLER_PREFIX[] = "Error joining Clie
 inline constexpr char ERROR_JOINING_CLIENT_DURING_REAP_PREFIX[] = "Error joining client during reap: ";
 inline constexpr char ERROR_RESTORING_THE_GAME_PREFIX[] = "Error restoring the game: ";
 inline constexpr char ERROR_SAVING_GAME_PREFIX[] = "Error saving game ";
+inline constexpr char ERROR_SENDING_CLIENT_STATUS_PREFIX[] = "Error sending client status: ";
 inline constexpr char ERROR_STOPPING_CLIENTHANDLER_PREFIX[] = "Error stopping ClientHandler: ";
 inline constexpr char EVERY_FLOOR_TILE_MUST_BE_CONFIGURED_ONCE[] = "every floor tile must be configured once";
 inline constexpr char EXCELLENT[] = "excellent";
@@ -889,6 +890,8 @@ inline constexpr char UNKNOWN_DESTINATION_USE_FARM_TOWN_HOME_CENTER_PIERRE_MARNI
 inline constexpr char UNKNOWN_ENEMY_STATE[] = "Unknown enemy state";
 inline constexpr char UNKNOWN_ENEMY_USE_SKELETON_ORC_VAMPIRE_MALE_VAMPIRE_FEMALE_VAMPIRE_PAIR_OR[] = "Unknown enemy. Use skeleton, orc, vampire_male, vampire_female, vampire_pair or skull.";
 inline constexpr char UNKNOWN_ERROR_IN_ACCEPTOR_PREFIX[] = "Unknown error in Acceptor.\n";
+inline constexpr char UNKNOWN_ERROR_IN_CLIENT_HANDLER[] = "Unknown error in ClientHandler.\n";
+inline constexpr char UNKNOWN_ERROR_IN_CLIENT_SENDER[] = "Unknown error in ClientSender.\n";
 inline constexpr char UNKNOWN_ERROR_IN_GAME_PREFIX[] = "Unknown error in Game\n";
 inline constexpr char UNKNOWN_ERROR_JOINING_CLIENTHANDLER_PREFIX[] = "Unknown error joining ClientHandler.\n";
 inline constexpr char UNKNOWN_ERROR_JOINING_CLIENT_DURING_REAP_PREFIX[] = "Unknown error joining client during reap.\n";

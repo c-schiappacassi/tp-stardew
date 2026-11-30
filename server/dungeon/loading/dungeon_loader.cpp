@@ -96,7 +96,10 @@ bool DungeonLoader::load(
     }
     for (auto& [number, room]: rooms) {
         const auto override = densitiesByRoom.find(number);
-        const auto density = override == densitiesByRoom.end() ? densityPercent : override->second;
+        auto density = densityPercent;
+        if (override != densitiesByRoom.end()) {
+            density = override->second;
+        }
         const auto positions = placement.choose(room, density, layout.at(number).reservedPositions, placementRandom);
         if (!positions)
             return false;

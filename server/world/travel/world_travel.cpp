@@ -46,7 +46,10 @@ bool WorldTravel::canConnectTown(const TownMap& candidate) const {
 }
 
 std::optional<Position> WorldTravel::getDungeonEntrance(Zone zone) const {
-    return entrance && entrance->zone == zone ? std::optional<Position>{entrance->position} : std::nullopt;
+    if (entrance && entrance->zone == zone) {
+        return std::optional<Position>{entrance->position};
+    }
+    return std::nullopt;
 }
 
 bool WorldTravel::canArrive(const PlayerSnapshot& player, const ReturnPoint& target) const {
@@ -76,8 +79,10 @@ std::optional<bool> WorldTravel::usePortal(PlayerManager& players, uint16_t play
     if (player.getZone() != Zone::Farm && player.getZone() != Zone::Town)
         return std::nullopt;
     const auto atDoor = [&](const Position& door) {
-        return player.getZone() == Zone::Farm ? farm.sameBaseCell(player.getPosition(), door) :
-            town.getMap().sameBaseCell(player.getPosition(), door);
+        if (player.getZone() == Zone::Farm) {
+            return farm.sameBaseCell(player.getPosition(), door);
+        }
+        return town.getMap().sameBaseCell(player.getPosition(), door);
     };
     for (const auto& room: interiors.all()) {
         if (room.getOutside().zone != player.getZone())
@@ -96,10 +101,14 @@ bool WorldTravel::useMinePassage(PlayerManager& players, uint16_t playerId, cons
     if (!dungeon.canExit(player))
         return dungeon.advanceRoom(players, playerId);
     const auto found = mineReturns.find(playerId);
-    if (found == mineReturns.end() && !entrance)
-        return false;
-    const ReturnPoint target = found != mineReturns.end() ? found->second : ReturnPoint{entrance->zone, entrance->returnPosition};
-    if (!canArrive(player, target) || !players.apply(playerId, player_action::ChangeLocation{target.zone, 0, target.position}).applied)
+    std::optional<ReturnPoint> target;
+    if (found != mineReturns.end()) {
+        target = found->second;
+    } else if (entrance) {
+        target = ReturnPoint{entrance->zone, entrance->returnPosition};
+    }
+    if (!target || !canArrive(player, *target) ||
+        !players.apply(playerId, player_action::ChangeLocation{target->zone, 0, target->position}).applied)
         return false;
     mineReturns.erase(playerId);
     return true;
@@ -126,8 +135,12 @@ std::optional<bool> WorldTravel::useTownPassage(PlayerManager& players, uint16_t
 bool WorldTravel::useEntrance(PlayerManager& players, uint16_t playerId, const PlayerSnapshot& player) {
     if (!entrance || player.getZone() != entrance->zone)
         return false;
-    const bool atEntrance = entrance->zone == Zone::Farm ? farm.sameBaseCell(player.getPosition(), entrance->position) :
-        town.getMap().sameBaseCell(player.getPosition(), entrance->position);
+    bool atEntrance;
+    if (entrance->zone == Zone::Farm) {
+        atEntrance = farm.sameBaseCell(player.getPosition(), entrance->position);
+    } else {
+        atEntrance = town.getMap().sameBaseCell(player.getPosition(), entrance->position);
+    }
     return atEntrance && enterMine(players, playerId, {entrance->zone, entrance->returnPosition});
 }
 
@@ -158,7 +171,10 @@ bool WorldTravel::teleportTo(PlayerManager& players, uint16_t playerId, const Pl
         const auto entry = town.connectionTo(Zone::Farm);
         return entry && town.canWalk(player.getCollisionBounds(*entry)) && players.apply(playerId, player_action::ChangeLocation{Zone::Town, 0, *entry}).applied;
     }
-    const auto* room = destination == Zone::InsideHouse && inside ? interiors.find(*inside) : nullptr;
+    if (destination != Zone::InsideHouse || !inside) {
+        return false;
+    }
+    const auto* room = interiors.find(*inside);
     return room && room->canWalk(player.getCollisionBounds(room->getEntry())) &&
         players.apply(playerId, player_action::ChangeLocation{Zone::InsideHouse, 0, room->getEntry(), inside}).applied;
 }

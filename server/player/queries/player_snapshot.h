@@ -24,7 +24,7 @@ class PlayerSnapshot {
     bool attackable;
     bool resting;
     bool sleeping;
-    bool selectedTool;
+    bool selectedTool = false;
     uint16_t swordDamage;
     uint16_t swordRange;
     uint16_t miningPower;

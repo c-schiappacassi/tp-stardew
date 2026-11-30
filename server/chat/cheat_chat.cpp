@@ -92,13 +92,21 @@ std::string CheatChat::warp(const ChatCommandContext& context, const CheatComman
         if (!inside)
             return server_constants::UNKNOWN_DESTINATION_USE_FARM_TOWN_HOME_CENTER_PIERRE_MARNIE_ROBIN_CLINT_OR;
     }
-    if (zone == Zone::Dungeon && (command.amount == 0 || command.amount > DUNGEON_ROOM_COUNT)) {
-        return server_constants::MINE_LEVEL_MUST_BE_BETWEEN_1_AND_PREFIX + std::to_string(DUNGEON_ROOM_COUNT) + server_constants::DOT;
+    uint8_t level = 0;
+    if (zone == Zone::Dungeon) {
+        if (command.amount == 0 || command.amount > DUNGEON_ROOM_COUNT) {
+            return server_constants::MINE_LEVEL_MUST_BE_BETWEEN_1_AND_PREFIX + std::to_string(DUNGEON_ROOM_COUNT) + server_constants::DOT;
+        }
+        level = static_cast<uint8_t>(command.amount);
     }
-    if (!world.teleport(context.players, context.playerId, zone, zone == Zone::Dungeon ? static_cast<uint8_t>(command.amount) : 0, inside)) {
+    if (!world.teleport(context.players, context.playerId, zone, level, inside)) {
         return server_constants::CANNOT_TELEPORT_THE_DESTINATION_IS_UNAVAILABLE_OR_YOU_CANNOT_ACT_TRY_CHEAT;
     }
-    return server_constants::TELEPORTED_TO_PREFIX + command.target + (zone == Zone::Dungeon ? server_constants::LEVEL_SEPARATOR + std::to_string(command.amount) : server_constants::EMPTY) + server_constants::DOT;
+    auto message = server_constants::TELEPORTED_TO_PREFIX + command.target;
+    if (zone == Zone::Dungeon) {
+        message += server_constants::LEVEL_SEPARATOR + std::to_string(level);
+    }
+    return message + server_constants::DOT;
 }
 
 std::vector<ChatMessageData> CheatChat::execute(const ChatCommandContext& context, const CheatCommand& command) {
@@ -116,10 +124,16 @@ std::vector<ChatMessageData> CheatChat::execute(const ChatCommandContext& contex
             if (command.amount > std::numeric_limits<uint16_t>::max())
                 return reply(server_constants::VITAL_AMOUNT_MUST_BE_BETWEEN_0_AND_65535);
             const auto stats = player.getVitals();
-            const bool health = command.action == CheatAction::SetLife;
-            players.apply(
-                playerId, player_action::SetVitals{health ? static_cast<uint16_t>(command.amount) : stats.health, health ? stats.energy : static_cast<uint16_t>(command.amount)});
-            return reply(std::string(health ? server_constants::HEALTH : server_constants::ENERGY) + server_constants::SET_TO_SEPARATOR + std::to_string(command.amount) + server_constants::DOT);
+            player_action::SetVitals vitals{stats.health, stats.energy};
+            auto name = server_constants::ENERGY;
+            if (command.action == CheatAction::SetLife) {
+                vitals.health = static_cast<uint16_t>(command.amount);
+                name = server_constants::HEALTH;
+            } else {
+                vitals.energy = static_cast<uint16_t>(command.amount);
+            }
+            players.apply(playerId, vitals);
+            return reply(std::string(name) + server_constants::SET_TO_SEPARATOR + std::to_string(command.amount) + server_constants::DOT);
         }
         case CheatAction::Heal:
             players.apply(playerId, player_action::RestoreVitals{});
@@ -134,8 +148,11 @@ std::vector<ChatMessageData> CheatChat::execute(const ChatCommandContext& contex
             return reply(server_constants::REMOVED_PREFIX + std::to_string(removed) + server_constants::GOLD_TOTAL_SEPARATOR + std::to_string(players.snapshot(playerId).getGold()) + server_constants::DOT);
         }
         case CheatAction::NextLevel: {
-            const auto level = player.getZone() == Zone::Dungeon ? player.getDungeonLevel() + 1 : 1;
-            return reply(warp(context, {CheatAction::Warp, static_cast<uint32_t>(level), server_constants::MINE}));
+            uint32_t level = 1;
+            if (player.getZone() == Zone::Dungeon) {
+                level = player.getDungeonLevel() + 1;
+            }
+            return reply(warp(context, {CheatAction::Warp, level, server_constants::MINE}));
         }
         case CheatAction::CareCrops:
             return reply(server_constants::CROPS_READY_TO_HARVEST_PREFIX + std::to_string(world.careCrops()) + server_constants::DOT);
@@ -183,7 +200,11 @@ std::vector<ChatMessageData> CheatChat::execute(const ChatCommandContext& contex
                 !world.spawnEnemies(players, playerId, found->second, static_cast<uint16_t>(command.amount), pairs, context.occupiedPositions)) {
                 return reply(server_constants::CANNOT_SPAWN_ENEMIES_CHECK_YOUR_STATE_FREE_SPACE_AND_THE_ROOM_S);
             }
-            return reply(server_constants::SPAWNED_PREFIX + std::to_string(command.amount * (pairs ? 2 : 1)) + server_constants::ENEMIES_ON_THIS_FLOOR_SUFFIX);
+            auto count = command.amount;
+            if (pairs) {
+                count *= 2;
+            }
+            return reply(server_constants::SPAWNED_PREFIX + std::to_string(count) + server_constants::ENEMIES_ON_THIS_FLOOR_SUFFIX);
         }
         case CheatAction::KillEnemy:
         case CheatAction::KillEnemies: {

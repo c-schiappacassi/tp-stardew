@@ -108,7 +108,13 @@ std::optional<bool> DungeonRoom::interactWithChest(
         if (enemy.alive())
             obstacles.push_back(enemy.bounds(enemy.getPosition()));
     }
-    for (const auto& [id, trap]: combat.traps) obstacles.push_back(CollisionBox{16, trap.data.type == TrapType::Spikes ? 16 : 8}.at(trap.data.pos));
+    for (const auto& [id, trap]: combat.traps) {
+        int height = 8;
+        if (trap.data.type == TrapType::Spikes) {
+            height = 16;
+        }
+        obstacles.push_back(CollisionBox{16, height}.at(trap.data.pos));
+    }
     space.setObstacles(obstacles);
     return chests.interact(players, playerId, space, getMap(), storageItems, direction, ids, now);
 }
@@ -125,7 +131,14 @@ void DungeonRoom::clearChestOverlaps(const std::vector<FurnitureData>& furniture
     }
     for (const auto id: displacedMinerals) removeMineral(id);
     std::erase_if(combat.enemies, [&](const auto& entry) { return overlapsChest(entry.second.bounds(entry.second.getPosition())); });
-    std::erase_if(combat.traps, [&](const auto& entry) { return overlapsChest(CollisionBox{16, entry.second.data.type == TrapType::Spikes ? 16 : 8}.at(entry.second.data.pos)); });
+    std::erase_if(combat.traps, [&](const auto& entry) {
+        const auto& trap = entry.second.data;
+        int height = 8;
+        if (trap.type == TrapType::Spikes) {
+            height = 16;
+        }
+        return overlapsChest(CollisionBox{16, height}.at(trap.pos));
+    });
 }
 
 void DungeonRoom::restoreChests(const std::vector<FurnitureData>& furniture, const std::map<uint32_t, std::map<uint8_t, Stack>>& inventories, const std::vector<LootData>& loot) {

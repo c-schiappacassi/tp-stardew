@@ -271,5 +271,8 @@ uint16_t DungeonCombat::killEnemies(PlayerManager& players, uint16_t playerId, D
     if (player.getZone() != Zone::Dungeon)
         return 0;
     auto* room = rooms.find(player.getDungeonLevel());
-    return room ? killEnemies(players, playerId, *room, nearestOnly, ids) : 0;
+    if (room) {
+        return killEnemies(players, playerId, *room, nearestOnly, ids);
+    }
+    return 0;
 }

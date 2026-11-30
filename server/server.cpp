@@ -10,7 +10,10 @@
 #include "server_constants.h"
 
 GameManager Server::loadGameManager(const std::string& worldPath) {
-    auto world = worldPath.empty() ? WorldData{} : GameTomlReader{}.read(worldPath);
+    WorldData world;
+    if (!worldPath.empty()) {
+        world = GameTomlReader{}.read(worldPath);
+    }
     for (auto directory = std::filesystem::current_path();; directory = directory.parent_path()) {
         const auto candidate = directory / server_constants::INTERIORS_TOML_PATH;
         if (std::filesystem::is_regular_file(candidate)) {

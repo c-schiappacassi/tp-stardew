@@ -50,20 +50,36 @@ std::vector<ChatMessageData> MerchantChat::execute(const ChatCommandContext& con
         return catalog.messages(npc->id, world.farmPrices());
     if (command.quantity == 0)
         return {{server_constants::SERVER, server_constants::THE_AMOUNT_MUST_BE_GREATER_THAN_ZERO}};
-    const auto result = command.action == TradeAction::Buy ? trade.buy(context.players, context.playerId, npc->id, command) :
-        trade.sell(context.players, context.playerId, npc->id, command);
+    TradeResult result;
+    if (command.action == TradeAction::Buy) {
+        result = trade.buy(context.players, context.playerId, npc->id, command);
+    } else {
+        result = trade.sell(context.players, context.playerId, npc->id, command);
+    }
     return {{std::string{shop_products::merchantName(npc->id)}, tradeMessage(command, result)}};
 }
 
 std::string MerchantChat::tradeMessage(const TradeCommand& command, const TradeResult& result) {
     const bool buying = command.action == TradeAction::Buy;
     switch (result.status) {
-        case TradeStatus::Completed:
-            return std::string(buying ? server_constants::YOU_BOUGHT_PREFIX : server_constants::YOU_SOLD_PREFIX) + std::to_string(command.quantity) + server_constants::SPACE + command.product + server_constants::FOR_SEPARATOR + std::to_string(result.gold) + server_constants::GOLD_SUFFIX;
+        case TradeStatus::Completed: {
+            auto prefix = server_constants::YOU_SOLD_PREFIX;
+            if (buying) {
+                prefix = server_constants::YOU_BOUGHT_PREFIX;
+            }
+            return std::string(prefix) + std::to_string(command.quantity) + server_constants::SPACE +
+                command.product + server_constants::FOR_SEPARATOR + std::to_string(result.gold) + server_constants::GOLD_SUFFIX;
+        }
         case TradeStatus::UnknownAnimal:
-            return buying ? server_constants::I_DO_NOT_SELL_THAT_ANIMAL : server_constants::I_DO_NOT_BUY_THAT_ANIMAL;
+            if (buying) {
+                return server_constants::I_DO_NOT_SELL_THAT_ANIMAL;
+            }
+            return server_constants::I_DO_NOT_BUY_THAT_ANIMAL;
         case TradeStatus::UnavailableProduct:
-            return buying ? server_constants::I_DO_NOT_SELL_THAT_PRODUCT_CHECK_MY_CATALOG : server_constants::I_DO_NOT_BUY_THAT_PRODUCT;
+            if (buying) {
+                return server_constants::I_DO_NOT_SELL_THAT_PRODUCT_CHECK_MY_CATALOG;
+            }
+            return server_constants::I_DO_NOT_BUY_THAT_PRODUCT;
         case TradeStatus::InsufficientGold:
             return server_constants::YOU_DO_NOT_HAVE_ENOUGH_GOLD;
         case TradeStatus::FarmFull:

@@ -27,13 +27,18 @@ ServerStatus PlayerManager::completeEntry(const PlayerRoster::Admission& admissi
         return PlayerStatus::registrationFailure(admission.error);
 
     auto& record = *admission.record;
-    if (day.hasEnded())
-        record.getPlayer().passOut();
-    day.forgetConfirmation(record.getId());
-    chat.collectCommunityRewards(record, day.hasEnded());
-    auto status = playerStatus.buildForPlayer(roster, record, &day);
-    status.dayEnded = !status.gameCompleted && day.hasEnded();
-    return status;
+    try {
+        if (day.hasEnded())
+            record.getPlayer().passOut();
+        day.forgetConfirmation(record.getId());
+        chat.collectCommunityRewards(record, day.hasEnded());
+        auto status = playerStatus.buildForPlayer(roster, record, &day);
+        status.dayEnded = !status.gameCompleted && day.hasEnded();
+        return status;
+    } catch (...) {
+        disconnectPlayer(record.getId());
+        throw;
+    }
 }
 
 std::optional<PlayerData> PlayerManager::dataFor(const std::string& name) const {

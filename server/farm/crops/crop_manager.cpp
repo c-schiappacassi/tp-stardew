@@ -130,7 +130,10 @@ const Crop* CropManager::find(EntityId id) const {
 
 Crop* CropManager::findMutable(EntityId id) {
     const auto it = crops.find(id);
-    return it == crops.end() ? nullptr : &it->second;
+    if (it == crops.end()) {
+        return nullptr;
+    }
+    return &it->second;
 }
 
 std::size_t CropManager::care() {
@@ -164,5 +167,8 @@ std::vector<std::pair<Position, uint64_t>> CropManager::emptySoilElapsedData(con
 
 std::optional<CropData> CropManager::dataFor(EntityId id) const {
     const auto* entity = find(id);
-    return entity ? std::optional<CropData>{entity->getPublicData()} : std::nullopt;
+    if (entity) {
+        return std::optional<CropData>{entity->getPublicData()};
+    }
+    return std::nullopt;
 }

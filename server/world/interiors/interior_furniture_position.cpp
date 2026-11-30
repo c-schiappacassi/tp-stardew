@@ -13,8 +13,10 @@ int InteriorFurniturePosition::savedFurnitureWidth(FurnitureId type, Direction d
         case FurnitureId::YellowJunimoPushee:
         case FurnitureId::PinkJunimoPushee: return server_constants::SAVED_JUNIMO_PLUSH_WIDTH;
         case FurnitureId::BrownSofa:
-            return direction == Direction::Left || direction == Direction::Right ?
-                server_constants::SAVED_BROWN_SOFA_SIDE_WIDTH : server_constants::SAVED_BROWN_SOFA_FRONT_WIDTH;
+            if (direction == Direction::Left || direction == Direction::Right) {
+                return server_constants::SAVED_BROWN_SOFA_SIDE_WIDTH;
+            }
+            return server_constants::SAVED_BROWN_SOFA_FRONT_WIDTH;
         default: return FurnitureManager::definitionFor(type, direction).spriteWidth;
     }
 }

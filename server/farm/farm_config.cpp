@@ -83,7 +83,10 @@ std::optional<uint32_t> FarmConfig::productBasePrice(ItemId item) const {
             price = crop.basePrice;
     }
     for (const auto& animal: animals) {
-        const auto product = animal.species == AnimalSpecies::Cow ? ItemId::Milk : ItemId::Egg;
+        ItemId product = ItemId::Egg;
+        if (animal.species == AnimalSpecies::Cow) {
+            product = ItemId::Milk;
+        }
         if (product == item)
             price = animal.productPrice;
     }
@@ -97,7 +100,11 @@ FarmPrices FarmConfig::prices() const {
             result.products.push_back({*item, crop.basePrice});
     }
     for (const auto& animal: animals) {
-        result.products.push_back({animal.species == AnimalSpecies::Cow ? ItemId::Milk : ItemId::Egg, animal.productPrice});
+        ItemId product = ItemId::Egg;
+        if (animal.species == AnimalSpecies::Cow) {
+            product = ItemId::Milk;
+        }
+        result.products.push_back({product, animal.productPrice});
         result.animals.push_back({animal.species, animal.basePrice});
     }
     return result;

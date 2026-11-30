@@ -47,6 +47,8 @@ private:
 
     std::shared_ptr<const PersistenceDTO> pendingSave;
 
+    static uint32_t selectWorldSeed(std::optional<uint32_t> savedSeed);
+    ChatServices completeChatServices(ChatServices services);
     PersistenceDTO buildPersistenceData() const;
     void savePendingDay();
     ServerStatus buildStatus() const;
@@ -55,7 +57,6 @@ private:
     void advancePlayers();
     void advanceWorld(std::chrono::milliseconds elapsed);
     void updateCommunity();
-    void updateToolStates();
     void closeAll();
 
 public:
@@ -73,7 +74,7 @@ public:
     GameSession joinGame(const JoinGameDTO& dto, const std::shared_ptr<OutQueue>& output, const PlayerRegistration& registerPlayer = {});
     GameSession resumeGame(const ResumeGameDTO& dto, const std::shared_ptr<OutQueue>& output);
     CommandSubmission enqueueCommand(uint16_t playerId, std::shared_ptr<CommandDTO> command);
-    bool disconnectAndCheckEmpty(uint16_t playerId);
+    bool disconnectAndShouldStop(uint16_t playerId);
     qtStatus checkJoin(const CheckCodeDTO& dto) const;
 
     void run() override;

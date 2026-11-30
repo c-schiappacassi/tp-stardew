@@ -5,11 +5,17 @@
 #include <stdexcept>
 
 uint64_t MarketPrices::buyingPrice(uint64_t basePrice) const {
-    return hasDiscount() ? basePrice / 2 : basePrice;
+    if (hasDiscount()) {
+        return basePrice / 2;
+    }
+    return basePrice;
 }
 
 uint64_t MarketPrices::sellingPrice(uint64_t basePrice) const {
-    return hasDiscount() ? basePrice * 2 : basePrice;
+    if (hasDiscount()) {
+        return basePrice * 2;
+    }
+    return basePrice;
 }
 
 bool MarketPrices::hasDiscount() const { return discount == MarketDiscount::Active; }
@@ -17,7 +23,11 @@ bool MarketPrices::hasDiscount() const { return discount == MarketDiscount::Acti
 void MarketPrices::scheduleDiscount() { discount = MarketDiscount::Pending; }
 
 void MarketPrices::finishDay() {
-    discount = discount == MarketDiscount::Pending ? MarketDiscount::Active : MarketDiscount::None;
+    if (discount == MarketDiscount::Pending) {
+        discount = MarketDiscount::Active;
+    } else {
+        discount = MarketDiscount::None;
+    }
 }
 
 MarketDiscount MarketPrices::discountState() const { return discount; }

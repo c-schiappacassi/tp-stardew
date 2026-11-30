@@ -38,6 +38,7 @@ public:
     GameSession resumeGame(const ResumeGameDTO& dto, const std::shared_ptr<OutQueue>& output);
     bool codeExists(const std::string& code);
     std::vector<GameInfoDTO> listGames(const std::string& userName);
+    CommandSubmission disconnectPlayer(const std::string& gameId, uint16_t playerId);
     CommandSubmission enqueueCommand(const std::string& gameId, uint16_t playerId, std::shared_ptr<CommandDTO> command);
     qtStatus checkJoin(const CheckCodeDTO& dto);
     void stopAll();

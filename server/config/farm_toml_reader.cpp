@@ -130,7 +130,11 @@ std::map<uint8_t, Stack> FarmTomlReader::readChestItems(const toml::table& entry
             const auto slot = static_cast<uint8_t>(integer(item, server_constants::SLOT, CHEST_INVENTORY_CAPACITY - 1, itemField + server_constants::FIELD_SLOT));
             Stack stack{static_cast<ItemId>(integer(item, server_constants::ITEM_ID, UINT16_MAX, itemField + server_constants::FIELD_ITEM_ID)),
                 static_cast<uint16_t>(integer(item, server_constants::QUANTITY, INVENTORY_STACK_LIMIT, itemField + server_constants::FIELD_QUANTITY)),
-                item.contains(server_constants::QUALITY) ? static_cast<Quality>(integer(item, server_constants::QUALITY, static_cast<uint8_t>(Quality::Perfect), itemField + server_constants::FIELD_QUALITY)) : Quality::None};
+                Quality::None};
+            if (item.contains(server_constants::QUALITY)) {
+                stack.qual = static_cast<Quality>(integer(item, server_constants::QUALITY,
+                    static_cast<uint8_t>(Quality::Perfect), itemField + server_constants::FIELD_QUALITY));
+            }
             if (!contents.emplace(slot, stack).second) {
                 invalid(itemField + server_constants::FIELD_SLOT, server_constants::DUPLICATE_CHEST_SLOT);
             }
@@ -279,7 +283,10 @@ const CropDefinition* FarmTomlReader::findCropDefinition(const FarmConfig& confi
     const auto found = std::find_if(
         config.crops.begin(), config.crops.end(),
         [type](const auto& definition) { return definition.type == type; });
-    return found == config.crops.end() ? nullptr : &*found;
+    if (found == config.crops.end()) {
+        return nullptr;
+    }
+    return &*found;
 }
 
 const AnimalDefinition* FarmTomlReader::findAnimalDefinition(const FarmConfig& config,
@@ -292,7 +299,10 @@ const AnimalDefinition* FarmTomlReader::findAnimalDefinition(const FarmConfig& c
     const auto found = std::find_if(
         config.animals.begin(), config.animals.end(),
         [&](const auto& definition) { return definition.species == *species; });
-    return found == config.animals.end() ? nullptr : &*found;
+    if (found == config.animals.end()) {
+        return nullptr;
+    }
+    return &*found;
 }
 
 void FarmTomlReader::validateInitialPlacements(const FarmLayout& layout,
@@ -464,10 +474,12 @@ FarmLayout FarmTomlReader::readFarmLayout(const toml::table& root,
         layout.mineDoor = farmBaseAt(
             farm.get(server_constants::DOOR_MINES), layout.terrain, width, height,
             server_constants::FARM_DOOR_MINES);
-        layout.mineReturn = farm.contains(server_constants::MINE_RETURN)
-            ? farmBaseAt(farm.get(server_constants::MINE_RETURN), layout.terrain, width,
-                         height, server_constants::FARM_MINE_RETURN)
-            : layout.spawn;
+        if (farm.contains(server_constants::MINE_RETURN)) {
+            layout.mineReturn = farmBaseAt(farm.get(server_constants::MINE_RETURN), layout.terrain, width,
+                height, server_constants::FARM_MINE_RETURN);
+        } else {
+            layout.mineReturn = layout.spawn;
+        }
 
         reserveFarmPosition(layout, *layout.mineDoor);
         reserveFarmPosition(layout, *layout.mineReturn);
@@ -477,10 +489,12 @@ FarmLayout FarmTomlReader::readFarmLayout(const toml::table& root,
 
     if (farm.contains(server_constants::DOOR_TOWN)) {
         layout.townDoor = farmBaseAt(farm.get(server_constants::DOOR_TOWN), layout.terrain,width, height, server_constants::FARM_DOOR_TOWN);
-        layout.townReturn = farm.contains(server_constants::TOWN_RETURN)
-            ? farmBaseAt(farm.get(server_constants::TOWN_RETURN), layout.terrain, width,
-                         height, server_constants::FARM_TOWN_RETURN)
-            : layout.spawn;
+        if (farm.contains(server_constants::TOWN_RETURN)) {
+            layout.townReturn = farmBaseAt(farm.get(server_constants::TOWN_RETURN), layout.terrain, width,
+                height, server_constants::FARM_TOWN_RETURN);
+        } else {
+            layout.townReturn = layout.spawn;
+        }
         if (layout.mineDoor && layout.terrain.sameBaseCell(*layout.mineDoor, *layout.townDoor)) {
             invalid(server_constants::FARM_DOOR_TOWN, server_constants::CANNOT_MATCH_DOOR_MINES);
         }

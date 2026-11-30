@@ -31,12 +31,18 @@ bool ChestManager::removeEmpty(EntityId id, Placement& placement) {
 
 const Chest* ChestManager::find(EntityId id) const {
     const auto it = chests.find(id);
-    return it == chests.end() ? nullptr : &it->second;
+    if (it == chests.end()) {
+        return nullptr;
+    }
+    return &it->second;
 }
 
 std::optional<ChestSnapshot> ChestManager::snapshot(EntityId id) const {
     const auto* chest = find(id);
-    return chest ? std::optional<ChestSnapshot>{chest->snapshot()} : std::nullopt;
+    if (chest) {
+        return std::optional<ChestSnapshot>{chest->snapshot()};
+    }
+    return std::nullopt;
 }
 
 bool ChestManager::apply(EntityId id, PlayerManager& players, uint16_t playerId, const ChestAction& action) {

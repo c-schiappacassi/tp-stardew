@@ -8,11 +8,19 @@ ChatMessageData CommunityMessages::message(const std::string& text) { return {se
 
 std::vector<ChatMessageData> CommunityMessages::status(const CommunityCenter& center, const std::string& name) {
     std::vector<ChatMessageData> result;
+    const auto bundleStatus = [&](CommunityBundle bundle) {
+        std::string text(community_bundle::name(bundle));
+        if (center.isComplete(bundle)) {
+            text += server_constants::COMPLETED;
+        } else {
+            text += server_constants::PENDING;
+        }
+        return text;
+    };
     if (name.empty()) {
         result.push_back(message(server_constants::COMMUNITY_CENTER_SHARED_PROGRESS_FOR_THIS_GAME));
         for (const auto bundle : community_bundle::all) {
-            result.push_back(message(std::string(community_bundle::name(bundle)) +
-                (center.isComplete(bundle) ? server_constants::COMPLETED : server_constants::PENDING)));
+            result.push_back(message(bundleStatus(bundle)));
         }
         result.push_back(message(server_constants::DETAILS_CENTER_CROPS_METALS_ANIMALS_COMBAT_MONEY));
         result.push_back(message(server_constants::INSIDE_THE_CENTER_DONATE_PRODUCT_AMOUNT_DONATE_COINS_AMOUNT));
@@ -20,8 +28,7 @@ std::vector<ChatMessageData> CommunityMessages::status(const CommunityCenter& ce
     }
     const auto bundle = community_bundle::fromName(name);
     if (!bundle) return {message(server_constants::UNKNOWN_BUNDLE_USE_CROPS_METALS_ANIMALS_COMBAT_OR_MONEY)};
-    result.push_back(message(server_constants::BUNDLE_PREFIX + std::string(community_bundle::name(*bundle)) +
-        (center.isComplete(*bundle) ? server_constants::COMPLETED : server_constants::PENDING)));
+    result.push_back(message(server_constants::BUNDLE_PREFIX + bundleStatus(*bundle)));
     const auto& config = center.getConfig();
     const auto& progress = center.getProgress();
     for (const auto& [item, required] : config.requirements) {
@@ -43,7 +50,11 @@ std::vector<ChatMessageData> CommunityMessages::status(const CommunityCenter& ce
             break;
         case CommunityBundle::Combat: {
             const auto condition = [&](bool complete, const std::string& description) {
-                result.push_back(message(std::string(complete ? server_constants::OK_PREFIX : server_constants::UNCHECKED_BOX_PREFIX) + description));
+                auto prefix = server_constants::UNCHECKED_BOX_PREFIX;
+                if (complete) {
+                    prefix = server_constants::OK_PREFIX;
+                }
+                result.push_back(message(prefix + description));
             };
             condition(progress.combat.skeletons, server_constants::TEXT_3_SKELETONS_FROM_CONSECUTIVE_ROOMS);
             condition(progress.combat.vampires, server_constants::TEXT_2_VAMPIRES_FROM_THE_SAME_PAIR);
@@ -81,9 +92,14 @@ ChatMessageData CommunityMessages::donation(const CommunityCenter& center,
     }
     const auto& config = center.getConfig();
     const auto& progress = center.getProgress();
-    const std::string product = item ? std::string(shop_products::name(*item)) : server_constants::COINS;
-    const auto donated = item ? progress.donations.at(*item) : progress.coins;
-    const auto required = item ? config.requirements.at(*item) : config.moneyRequired;
+    std::string product = server_constants::COINS;
+    auto donated = progress.coins;
+    auto required = config.moneyRequired;
+    if (item) {
+        product = shop_products::name(*item);
+        donated = progress.donations.at(*item);
+        required = config.requirements.at(*item);
+    }
     return message(server_constants::YOU_DONATED_PREFIX + std::to_string(result.amount) + server_constants::SPACE + product + server_constants::FIELD_PROGRESS_PREFIX +
         std::to_string(donated) + server_constants::SLASH + std::to_string(required) + server_constants::DOT);
 }

@@ -48,7 +48,13 @@ uint16_t PlayerVitals::swordDamage(uint16_t normalDamage) const {
     return normalDamage;
 }
 
-void PlayerVitals::consumeEnergy(uint16_t cost) { energy = cost >= energy ? 0 : energy - cost; }
+void PlayerVitals::consumeEnergy(uint16_t cost) {
+    if (cost >= energy) {
+        energy = 0;
+    } else {
+        energy -= cost;
+    }
+}
 
 uint16_t PlayerVitals::receiveDamage(uint16_t damage, std::chrono::steady_clock::time_point now,std::chrono::milliseconds grace) {
     if (damage == 0 || now < nextDamageTime)
@@ -70,8 +76,13 @@ void PlayerVitals::applyCombatBonus() {
 }
 
 void PlayerVitals::recover(bool rested) {
-    health = rested ? maxHealth : std::max<uint16_t>(1, maxHealth / 2);
-    energy = rested ? maxEnergy : std::max<uint16_t>(1, maxEnergy / 2);
+    if (rested) {
+        health = maxHealth;
+        energy = maxEnergy;
+    } else {
+        health = std::max<uint16_t>(1, maxHealth / 2);
+        energy = std::max<uint16_t>(1, maxEnergy / 2);
+    }
 }
 
 void PlayerVitals::set(uint16_t newHealth, uint16_t newEnergy) {

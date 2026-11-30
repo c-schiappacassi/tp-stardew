@@ -50,5 +50,8 @@ const FurnitureDefinition& FurnitureManager::definitionFor(FurnitureId type, Dir
     auto found = catalogue.find({type, direction});
     if (found == catalogue.end() && direction != Direction::None)
         found = catalogue.find({type, Direction::None});
-    return found != catalogue.end() ? found->second : missingDefinition;
+    if (found != catalogue.end()) {
+        return found->second;
+    }
+    return missingDefinition;
 }

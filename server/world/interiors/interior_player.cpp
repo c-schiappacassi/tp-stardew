@@ -98,7 +98,10 @@ std::optional<bool> InteriorPlayer::interactWithDecoration(PlayerManager& player
         return std::nullopt;
     const auto& terrain = space.getMap();
     const bool shovel = selected->item_id == ItemId::Shovel;
-    const CollisionBox box = shovel ? CollisionBox{entity_dimensions::DECORATION} : Decoration::collisionBoxFor(selected->item_id, direction);
+    CollisionBox box{entity_dimensions::DECORATION};
+    if (!shovel) {
+        box = Decoration::collisionBoxFor(selected->item_id, direction);
+    }
     const auto position = terrain.findAdjacentPosition(player.getPosition(), direction,
         player.getCollisionBounds(player.getPosition()), box);
     if (shovel) {
