@@ -3,8 +3,9 @@ target_sources(taller_client
     # .cpp files
     main.cpp
     client_protocol.cpp
-    game.cpp
-    game_ui.cpp
+
+    sdlGUI/game.cpp
+    sdlGUI/game_ui.cpp
     sdlGUI/asset_handling/asset_manager.cpp
     sdlGUI/audio/audio.cpp
     sdlGUI/sprite.cpp
@@ -36,13 +37,16 @@ target_sources(taller_client
 
     PUBLIC
     # .h files
-    game.h
-    game_ui.h
+
     network.h
     recv_thread.h
     send_thread.h
-    state.h
-    
+
+    client.h
+
+    sdlGUI/state.h
+    sdlGUI/game_ui.h
+    sdlGUI/game.h
 
     sdlGUI/render_info.h
     sdlGUI/utils.h

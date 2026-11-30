@@ -10,7 +10,7 @@
 #include "../../render_info.h"
 #include "../../world/hud/chat_view.h"
 #include "../ui_layer.h"
-#include "state.h"
+#include "sdlGUI/state.h"
 
 class ChatLayer : public UiLayer {
 private:

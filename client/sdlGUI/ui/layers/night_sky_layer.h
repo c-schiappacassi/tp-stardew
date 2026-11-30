@@ -9,7 +9,7 @@
 #include "ready_to_sleep_layer.h"
 #include "../../world/hud/night_sky_view.h"
 #include "../ui_layer.h"
-#include "state.h"
+#include "sdlGUI/state.h"
 
 class NightSkyLayer : public UiLayer {
 private:

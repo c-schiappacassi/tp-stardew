@@ -6,7 +6,7 @@
 #include "../../world/hud/game_completed_view.h"
 #include "../input_event.h"
 #include "../ui_layer.h"
-#include "state.h"
+#include "sdlGUI/state.h"
 
 class GameCompletedLayer : public UiLayer {
 private:

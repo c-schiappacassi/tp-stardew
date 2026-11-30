@@ -2,7 +2,7 @@
 #include <optional>
 #include <vector>
 
-#include "../../state.h"
+#include "../state.h"
 #include "../utils.h"
 #include "../render_info.h"
 #include "lighting.h"

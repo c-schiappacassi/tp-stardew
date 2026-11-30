@@ -2,7 +2,7 @@
 
 #include "../../world/hud/minimap_view.h"
 #include "../ui_layer.h"
-#include "state.h"
+#include "sdlGUI/state.h"
 
 class MinimapLayer : public UiLayer {
 private:

@@ -5,7 +5,7 @@
 
 #include "../../world/hud/dialog_view.h"
 #include "modal_layer.h"
-#include "state.h"
+#include "sdlGUI/state.h"
 
 class ReadyToSleepLayer : public ModalLayer {
 private:

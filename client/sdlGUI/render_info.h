@@ -1,7 +1,7 @@
 #pragma once
 #include <SDL2pp/SDL2pp.hh>
 
-#include "../state.h"
+#include "state.h"
 
 #include "asset_handling/asset_manager.h"
 #include "audio/audio.h"

@@ -5,7 +5,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "../../../state.h"
+#include "../../state.h"
 #include "../../ui/hitboxes.h"
 #include "ui_box.h"
 #include "slot_view.h"

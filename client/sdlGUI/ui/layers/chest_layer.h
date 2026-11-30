@@ -12,7 +12,7 @@
 #include "../../world/hud/chest_inventory_view.h"
 #include "../../world/hud/hotbar_view.h"
 #include "modal_layer.h"
-#include "state.h"
+#include "sdlGUI/state.h"
 
 #include "dtos.h"
 

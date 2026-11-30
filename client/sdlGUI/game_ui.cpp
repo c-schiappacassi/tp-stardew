@@ -3,7 +3,6 @@
 #include "sdlGUI/render_info.h"
 #include "sdlGUI/ui/sdl_input.h"
 
-
 namespace {
     constexpr int WINDOW_W = 1920;
     constexpr int WINDOW_H = 1280;
@@ -16,7 +15,6 @@ GameUI::GameUI(const std::string& local_player, const std::string& gameId, const
         sdl(SDL_INIT_VIDEO),
         window(std::string(WINDOW_TITLE) + " | Codigo: " + gameId,   SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, WINDOW_W, WINDOW_H,  SDL_WINDOW_RESIZABLE),
         renderer(window, -1, SDL_RENDERER_ACCELERATED),
-        // TODO: al asset manager le llega la ruta del minimap para cargar, por ahora hardcodeo en sprites_defs.h
         asset_manager(renderer, ASSETS_ROOT),
         cam(WINDOW_W, WINDOW_H, CAMERA_ZOOM),
         local_player(local_player),

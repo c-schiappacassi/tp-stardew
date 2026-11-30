@@ -10,7 +10,6 @@
 #include "dtos.h"
 #include "game_time.h"
 
-// TODO:
 class State {
 private:
     std::map<std::string, PlayerData> players;

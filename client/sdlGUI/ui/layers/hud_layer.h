@@ -2,7 +2,7 @@
 
 #include "../../render_info.h"
 #include "../../world/hud/hud_view.h"
-#include "state.h"
+#include "sdlGUI/state.h"
 #include "../ui_layer.h"
 
 class HudLayer : public UiLayer {
