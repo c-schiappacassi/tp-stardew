@@ -4,7 +4,8 @@
 #include "dungeon/enemies/enemy_navigation.h"
 #include "player/player_manager.h"
 
-#include "combat_context.h"
+#include "combat_progress.h"
+#include "combat_types.h"
 
 namespace {
 void scheduleVampireRevival(const CombatContext& context, const PlayerSnapshot& player, DungeonRoom& room) {

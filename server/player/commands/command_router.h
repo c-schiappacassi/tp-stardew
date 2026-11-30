@@ -3,7 +3,7 @@
 #include <optional>
 
 #include "dtos.h"
-#include "player_action.h"
+#include "player/player_types.h"
 
 class DayCycle;
 class Player;

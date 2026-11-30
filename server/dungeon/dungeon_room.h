@@ -5,8 +5,8 @@
 #include <optional>
 
 #include "chests/chest_manager.h"
-#include "chests/loading/chest_spawn.h"
-#include "combat/room_combat.h"
+#include "chests/chest_types.h"
+#include "combat/combat_types.h"
 #include "contracts/dungeon_room_passages.h"
 #include "entities/placement/placement_space.h"
 #include "items/ground_items.h"

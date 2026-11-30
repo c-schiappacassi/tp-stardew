@@ -21,9 +21,9 @@
 #include "player/ports/zone_data_source.h"
 #include "town/town_map.h"
 
-#include "contracts/world_setup.h"
 #include "interactions/world_interactions.h"
 #include "loading/world_loader.h"
+#include "loading/world_loading_types.h"
 #include "persistence/world_persistence.h"
 #include "queries/world_queries.h"
 #include "travel/world_travel.h"

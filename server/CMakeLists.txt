@@ -162,8 +162,7 @@ target_sources(taller_server_core
         dungeon/enemies/enemy_navigation.h
         dungeon/combat/dungeon_combat.h
         dungeon/combat/combat_progress.h
-        dungeon/combat/room_combat.h
-        dungeon/combat/combat_context.h
+        dungeon/combat/combat_types.h
         dungeon/combat/combat_damage.h
         dungeon/combat/enemy_defeat.h
         dungeon/combat/sword_combat.h
@@ -219,26 +218,26 @@ target_sources(taller_server_core
         player/sessions/player_record.h
         player/sessions/player_roster.h
         inventory/inventory.h
+        chests/chest_types.h
         chests/chest.h
         chests/chest_manager.h
         chests/rooms/chest_room.h
-        chests/loading/chest_spawn.h
         chests/queries/chest_snapshot.h
         chests/commands/chest_commands.h
-        chests/commands/chest_action.h
         chests/interactions/chest_interactions.h
         items/ground_items.h
+        player/player_types.h
+        player/queries/player_query_types.h
         player/queries/player_snapshot.h
-        player/commands/player_action.h
         player/player.h
         player/state/player_activity.h
         player/state/player_location.h
         player/state/player_vitals.h
+        entities/entity_types.h
         entities/entity_id.h
         entities/collision_box.h
         entities/collision_bounds.h
         entities/entity_dimensions.h
-        entities/furniture_definition.h
         entities/furniture_manager.h
         dungeon/dungeon_room.h
         dungeon/mining/mineral.h
@@ -250,7 +249,7 @@ target_sources(taller_server_core
         entities/entity_id_generator.h
         dungeon/dungeon_config.h
         player/player_config.h
-        world/contracts/world_setup.h
+        world/loading/world_loading_types.h
         world/interactions/world_interactions.h
         world/interiors/interior.h
         world/interiors/interior_player.h
@@ -269,8 +268,8 @@ target_sources(taller_server_core
         player/sessions/player_factory.h
         player/player_manager.h
         player/time/day_cycle.h
+        town/town_types.h
         town/town_map.h
-        player/ports/combatant.h
         player/ports/movement_rules.h
         player/ports/zone_data_source.h
         player/ports/player_interactions.h
@@ -322,7 +321,7 @@ target_sources(taller_server_core
         farm/loading/farm_layout.h
         config/game_toml_reader.h
         config/combat_toml_reader.h
-        config/game_config.h
+        config/config_types.h
         config/toml_helpers.h
         config/death_toml_reader.h
         config/shop_toml_reader.h

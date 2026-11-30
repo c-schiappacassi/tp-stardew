@@ -3,7 +3,7 @@
 #include <vector>
 
 #include "dungeon/enemies/enemy.h"
-#include "player/ports/combatant.h"
+#include "player/queries/player_query_types.h"
 
 class DungeonRoom;
 struct CombatContext;

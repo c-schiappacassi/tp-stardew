@@ -2,7 +2,7 @@
 
 #include <string>
 
-#include "config/game_config.h"
+#include "config/config_types.h"
 
 class GameTomlReader {
 public:

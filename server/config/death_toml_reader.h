@@ -1,6 +1,6 @@
 #pragma once
 
-#include "config/game_config.h"
+#include "config/config_types.h"
 
 #include <toml++/toml.hpp>
 

@@ -1,9 +1,25 @@
 #pragma once
 
+#include <chrono>
+#include <cstdint>
 #include <map>
-#include <set>
 
 #include "dungeon/enemies/enemy.h"
+
+class CombatProgress;
+class EnemyGenerator;
+class EntityIdGenerator;
+class PlayerManager;
+
+struct CombatContext {
+    PlayerManager& players;
+    const EnemyConfig& config;
+    EnemyGenerator& generator;
+    CombatProgress& progress;
+    EntityIdGenerator& entityIds;
+    CombatTime time;
+    std::chrono::steady_clock::time_point actionTime;
+};
 
 struct Projectile {
     ProjectileData data;

@@ -1,4 +1,5 @@
 #pragma once
+
 #include <cstdint>
 
 #include "player/queries/player_snapshot.h"

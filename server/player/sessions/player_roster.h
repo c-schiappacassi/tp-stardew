@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-#include "player/ports/combatant.h"
+#include "player/queries/player_query_types.h"
 #include "player/ports/movement_rules.h"
 #include "player/ports/player_spawn_source.h"
 

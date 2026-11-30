@@ -13,13 +13,13 @@
 #include "commerce/commerce_manager.h"
 #include "community/application/community_rewards.h"
 #include "community/domain/community_center.h"
-#include "config/game_config.h"
+#include "config/config_types.h"
 #include "game_types.h"
 #include "persistence/persistence_dto.h"
 #include "player/player_manager.h"
 #include "sessions/game_sessions.h"
 #include "thread.h"
-#include "world/contracts/world_setup.h"
+#include "world/loading/world_loading_types.h"
 #include "world/world_manager.h"
 
 class CommunityChat;

@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-#include "config/game_config.h"
+#include "config/config_types.h"
 #include "game_types.h"
 #include "persistence/persistence_manager.h"
 #include "sessions/game_registry.h"

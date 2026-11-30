@@ -3,7 +3,7 @@
 #include <map>
 #include <utility>
 
-#include "furniture_definition.h"
+#include "entity_types.h"
 #include "protocol_types.h"
 
 class FurnitureManager {

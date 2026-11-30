@@ -6,7 +6,7 @@
 #include <vector>
 
 #include "common/map/map_data.h"
-#include "world/contracts/world_setup.h"
+#include "world_loading_types.h"
 
 class MapConverter {
 public:

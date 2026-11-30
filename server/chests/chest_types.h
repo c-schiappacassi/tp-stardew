@@ -1,7 +1,15 @@
 #pragma once
 
 #include <cstdint>
+#include <map>
 #include <variant>
+
+#include "dtos.h"
+
+struct ChestSpawn {
+    Position base;
+    std::map<uint8_t, Stack> items;
+};
 
 namespace chest_action {
 struct Deposit {

@@ -10,7 +10,7 @@
 #include <vector>
 
 #include "entities/collision_box.h"
-#include "town_config.h"
+#include "town_types.h"
 
 bool TownMap::initialize(const TownConfig& config) {
     const auto& map = config.map;

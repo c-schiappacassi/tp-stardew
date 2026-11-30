@@ -4,10 +4,10 @@
 #include <map>
 #include <optional>
 
+#include "dtos.h"
 #include "dungeon/dungeon_types.h"
 #include "farm/farm_types.h"
-#include "town/town_config.h"
-#include "world/world_types.h"
+#include "town/town_types.h"
 
 struct WorldSetup {
     uint8_t worldId = 0;

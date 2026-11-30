@@ -5,7 +5,7 @@
 #include <optional>
 #include <vector>
 
-#include "chests/loading/chest_spawn.h"
+#include "chests/chest_types.h"
 #include "dtos.h"
 #include "position.h"
 #include "protocol_types.h"

@@ -4,7 +4,7 @@
 #include <filesystem>
 #include <string>
 
-#include "world/contracts/world_setup.h"
+#include "world/loading/world_loading_types.h"
 
 class WorldManager;
 

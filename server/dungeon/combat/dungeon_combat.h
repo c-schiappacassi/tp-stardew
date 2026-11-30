@@ -6,7 +6,7 @@
 #include "dungeon/contracts/dungeon_layout.h"
 #include "dungeon/dungeon_room.h"
 #include "dungeon/enemies/enemy_generator.h"
-#include "player/ports/combatant.h"
+#include "player/queries/player_query_types.h"
 
 #include "combat_progress.h"
 

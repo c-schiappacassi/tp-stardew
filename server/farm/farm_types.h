@@ -8,7 +8,7 @@
 #include <utility>
 #include <vector>
 
-#include "chests/loading/chest_spawn.h"
+#include "chests/chest_types.h"
 #include "dtos.h"
 #include "entities/collision_box.h"
 #include "entities/entity_id.h"

@@ -7,7 +7,7 @@
 #include "dungeon/enemies/enemy_navigation.h"
 #include "player/player_manager.h"
 
-#include "combat_context.h"
+#include "combat_types.h"
 #include "enemy_behavior.h"
 #include "enemy_defeat.h"
 
