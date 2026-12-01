@@ -22,6 +22,7 @@ target_sources(taller_server_core
         player/chat/player_gifts.cpp
         chat/chat_command_parser.cpp
         chat/cheat_chat.cpp
+        chat/services/merchant_chat_service.cpp
         community/community_manager.cpp
         community/domain/community_bundle.cpp
         community/domain/community_config.cpp

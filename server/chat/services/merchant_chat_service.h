@@ -17,9 +17,7 @@ public:
     virtual ~MerchantChatService() = default;
 
     virtual std::optional<std::vector<ChatMessageData>> interact(
-        const ChatCommandContext&, Direction) {
-        return std::nullopt;
-    }
+        const ChatCommandContext& context, Direction direction);
 
     virtual std::vector<ChatMessageData> execute(
         const ChatCommandContext& context, const TradeCommand& command) = 0;
