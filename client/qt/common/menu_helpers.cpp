@@ -4,8 +4,8 @@
 #include <QLabel>
 #include <QLineEdit>
 
-#include "sprite_button.h"
-#include "qt_constants.h"
+#include "qt/widgets/sprite_button.h"
+#include "qt/qt_constants.h"
 
 namespace {
 const QRect logoRect(0, 0, 400, 187);

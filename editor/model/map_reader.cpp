@@ -1,5 +1,6 @@
 #include "map_reader.h"
 
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -34,6 +35,21 @@ void placePortal(ZoneMap& zone, const std::optional<TilePosition>& door, PortalI
     }
 }
 
+void placeDecorations(ZoneMap& zone, const std::vector<MapElement>& decorations, bool onWall) {
+    for (const MapElement& item: decorations) {
+        const ElementId decor = decorElement(static_cast<DecorId>(item.id));
+        if (ElementCatalog::infoOf(decor).onWall == onWall) {
+            zone.place(decor, item.x, item.y);
+        }
+    }
+}
+
+void setDoor(ZoneMap& zone, const std::string& key, const std::optional<TilePosition>& door) {
+    if (door) {
+        zone.setFixedDoor(key, door->x, door->y);
+    }
+}
+
 ZoneMap toZone(const EditorZoneData& data, const std::string& zoneName, std::vector<std::string>& errors) {
     ZoneMap zone(data.width, data.height, TileTextureId::Grass);
 
@@ -43,28 +59,16 @@ ZoneMap toZone(const EditorZoneData& data, const std::string& zoneName, std::vec
     for (const EditorBuildingData& building: data.buildings) {
         placeBuilding(zone, building, zoneName, errors);
     }
-    for (const MapElement& item: data.decorations) {
-        if (!ElementCatalog::infoOf(decorElement(static_cast<DecorId>(item.id))).onWall) {
-            zone.place(decorElement(static_cast<DecorId>(item.id)), item.x, item.y);
-        }
-    }
+    placeDecorations(zone, data.decorations, false);
     for (const MapElement& piece: data.frame) {
         zone.place(wallElement(static_cast<FramePieceId>(piece.id)), piece.x, piece.y);
     }
     for (const TilePosition& tile: data.lockedTiles) {
         zone.lock(tile.x, tile.y);
     }
-    for (const MapElement& item: data.decorations) {
-        if (ElementCatalog::infoOf(decorElement(static_cast<DecorId>(item.id))).onWall) {
-            zone.place(decorElement(static_cast<DecorId>(item.id)), item.x, item.y);
-        }
-    }
-    if (data.doorTown) {
-        zone.setFixedDoor("door_town", data.doorTown->x, data.doorTown->y);
-    }
-    if (data.doorFarm) {
-        zone.setFixedDoor("door_farm", data.doorFarm->x, data.doorFarm->y);
-    }
+    placeDecorations(zone, data.decorations, true);
+    setDoor(zone, "door_town", data.doorTown);
+    setDoor(zone, "door_farm", data.doorFarm);
     return zone;
 }
 
@@ -78,9 +82,7 @@ WorldMap toWorldMap(const MapData& data) {
     placePortal(map.farm, data.farm.doorMines, PortalId::FarmToMine, "Farm", errors);
 
     map.town = toZone(data.town, "Town", errors);
-    if (data.town.doorMines) {
-        map.town.setFixedDoor("door_mines", data.town.doorMines->x, data.town.doorMines->y);
-    }
+    setDoor(map.town, "door_mines", data.town.doorMines);
 
     map.mineLevels.clear();
     for (std::size_t i = 0; i < data.mineLevels.size(); ++i) {

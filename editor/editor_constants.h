@@ -10,6 +10,8 @@ const QString BASE_MAP_PATH = QString(MAPS_DIR) + "/base.toml";
 
 const QString TEXT_COLOR = "#4a2a0a";
 
+const int TILE_PIXELS = 16;
+
 // estilo de los bordes de las tabs, la barra lateral, la grilla, mensajes
 const QString TABS_STYLE = R"(
     QTabWidget::pane { border: 4px solid #55281c; background: #f6d7a0; }

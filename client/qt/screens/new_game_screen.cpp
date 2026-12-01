@@ -5,9 +5,9 @@
 #include <QLineEdit>
 #include <QVBoxLayout>
 
-#include "menu_helpers.h"
-#include "qt_constants.h"
-#include "map_selector.h"
+#include "qt/common/menu_helpers.h"
+#include "qt/qt_constants.h"
+#include "qt/widgets/map_selector.h"
 
 namespace {
 const QSize fieldSize(400, 90);

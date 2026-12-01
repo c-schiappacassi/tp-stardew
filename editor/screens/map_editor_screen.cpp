@@ -11,7 +11,7 @@
 #include <QFileInfo>
 
 #include "editor_constants.h"
-#include "sprite_button.h"
+#include "widgets/sprite_button.h"
 #include "zone/zone_tab.h"
 #include "model/zone_options.h"
 #include "model/map_wriiter.h"

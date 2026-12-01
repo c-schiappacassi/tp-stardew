@@ -4,9 +4,9 @@
 #include <QLineEdit>
 #include <QVBoxLayout>
 
-#include "sprite_button.h"
-#include "menu_helpers.h"
-#include "qt_constants.h"
+#include "qt/widgets/sprite_button.h"
+#include "qt/common/menu_helpers.h"
+#include "qt/qt_constants.h"
 
 namespace {
 const QSize panelSize(768, 304);

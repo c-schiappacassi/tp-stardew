@@ -18,7 +18,9 @@ public:
     std::string mapPath() const;
 
 private:
+    QLabel* makeSelectionBox(const MenuHelpers& menu);
     void chooseCustomMap();
+    void clearDefaultSelection();
 
     QButtonGroup* defaults;
     QLabel* customLabel;
