@@ -3,16 +3,26 @@
 #include <atomic>
 #include <optional>
 
+#include "client_constants.h"
 #include "client_protocol.h"
-#include "dtos.h"
+
+#include <string>
+#include <stdexcept>
+#include <memory>
+#include "dtos/command_dtos.h"
+#include "dtos/map_dtos.h"
+#include "dtos/response_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 #include "queue.h"
 #include "recv_thread.h"
 #include "send_thread.h"
 
 class NetworkManager {
 private:
-    Queue<std::shared_ptr<CommandDTO>> send_queue{100};
-    Queue<ServerStatus> recv_queue{100};
+    Queue<std::shared_ptr<CommandDTO>> send_queue{client_constants::SEND_QUEUE_SIZE};
+    Queue<ServerStatus> recv_queue{client_constants::RECV_QUEUE_SIZE};
     ClientProtocol protocolo;
     std::atomic<bool> connected{true};
     SendThread sender;
@@ -21,79 +31,22 @@ private:
     bool closed = false;
 
 public:
-    NetworkManager(const std::string& host, const std::string& port):
-            protocolo(Socket(host.c_str(), port.c_str())),
-            sender(send_queue, protocolo, connected),
-            receiver(recv_queue, protocolo, connected) {}
+    NetworkManager(const std::string& host, const std::string& port);
+    ~NetworkManager();
 
-    ~NetworkManager() { quit(); }
+    void start();
 
-    void start() {
-        if (started || closed) throw std::logic_error("La conexion no se puede reiniciar");
-        sender.start();
-        try {
-            receiver.start();
-        } catch (...) {
-            sender.stop();
-            sender.join();
-            throw;
-        }
-        started = true;
-    }
+    bool isConnected() const;
 
-    bool isConnected() const { return connected; }
+    void push_to_send(const std::shared_ptr<CommandDTO>& dto);
 
-    void push_to_send(const std::shared_ptr<CommandDTO>& dto) {
-        if (!connected || !send_queue.try_push(dto)) {
-            throw std::runtime_error("No se pudo enviar el comando al servidor");
-        }
-    }
+    void quit() ;
+    
+    qtStatus handshakeQt(const CommandDTO& dto);
 
-    std::optional<ServerStatus> try_pop_recv() {
-        ServerStatus status;
-        try {
-            if (recv_queue.try_pop(status)) return status;
-        } catch (const ClosedQueue&) {
-            connected = false;
-        }
-        return std::nullopt;
-    }
+    const ConstMapData recvMap();
 
-    void quit() {
-        if (closed) return;
-        closed = true;
-        connected = false;
-        if (started) {
-            sender.stop();
-            receiver.stop();
-        }
-        try {
-            protocolo.shutdown();
-        } catch (const std::exception&) {
-        }
-        if (started) {
-            sender.join();
-            receiver.join();
-        }
-    }
+    ServerStatus handshake(const CommandDTO& dto);
 
-    ServerStatus handshake(const CommandDTO& dto) {
-        protocolo.send(dto);
-        ServerStatus status;
-        protocolo.recv(status);
-        return status;
-    }
-
-    qtStatus handshakeQt(const CommandDTO& dto) {
-        protocolo.send(dto);
-        qtStatus status;
-        protocolo.recv(status);
-        return status;
-    }
-
-    const ConstMapData recvMap(){
-        ConstMapData map;
-        protocolo.recv(map);
-        return map;
-    };
+    std::optional<ServerStatus> try_pop_recv();
 };

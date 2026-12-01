@@ -1,5 +1,7 @@
 #include "client_handler.h"
 
+#include "server_constants.h"
+
 #include <iostream>
 #include <memory>
 #include <utility>
@@ -20,7 +22,7 @@ ClientHandler::Receiver ClientHandler::receiver(DTO (ServerProtocol::*recv)()) {
 ClientHandler::ClientHandler(Socket&& socket, GameManager& manager):
         protocol(std::move(socket)),
         manager(manager),
-        outQueue(std::make_shared<OutQueue>()),
+        outQueue(std::make_shared<OutQueue>(server_constants::OUT_QUEUE_SIZE)),
         session(),
         sender() {
     gameReceivers = {
@@ -66,10 +68,12 @@ void ClientHandler::run() {
     } catch (const ClosedQueue&) {
     } catch (const LibError& e) {
         if (should_keep_running()) {
-            std::cerr << "Socket error: " << e.what() << "\n";
+            std::cerr << server_constants::SOCKET_ERROR_PREFIX << e.what() << server_constants::NEWLINE;
         }
     } catch (const std::exception& e) {
-        std::cerr << "Unexpected error: " << e.what() << "\n";
+        std::cerr << server_constants::UNEXPECTED_ERROR_PREFIX << e.what() << server_constants::NEWLINE;
+    } catch (...) {
+        std::cerr << server_constants::UNKNOWN_ERROR_IN_CLIENT_HANDLER;
     }
     disconnect();
 }
@@ -89,7 +93,7 @@ bool ClientHandler::runMenu() {
         }
 
         const auto it = menuActions.find(type);
-        if (it == menuActions.end()) throw ProtocolError("unexpected message");
+        if (it == menuActions.end()) throw ProtocolError(server_constants::UNEXPECTED_MESSAGE);
         it->second();
         if (answerEntry()) return true;
     }
@@ -97,8 +101,9 @@ bool ClientHandler::runMenu() {
 }
 
 void ClientHandler::runGame() {
-    sender = std::make_unique<ClientSender>(protocol, outQueue);
-    sender->start();
+    auto runningSender = std::make_unique<ClientSender>(protocol, outQueue);
+    runningSender->start();
+    sender = std::move(runningSender);
 
     while (should_keep_running()) {
         const auto type = protocol.receiveType();
@@ -107,7 +112,7 @@ void ClientHandler::runGame() {
             return;
         }
         const auto it = gameReceivers.find(type);
-        if (it == gameReceivers.end()) throw ProtocolError("unexpected message");
+        if (it == gameReceivers.end()) throw ProtocolError(server_constants::UNEXPECTED_MESSAGE);
         if (manager.enqueueCommand(session.gameId, session.playerId, it->second()) != CommandSubmission::Enqueued)
             return;
     }
@@ -132,14 +137,28 @@ void ClientHandler::stop() {
 }
 
 void ClientHandler::disconnect() {
+    if (sender) {
+        sender->stop();
+    }
     stop();
-    if (session.status.status == StatusCode::Ok && session.playerId != 0)
-        manager.enqueueCommand(session.gameId, session.playerId, std::make_shared<DisconnectDTO>(session.userName));
     try {
         outQueue->close();
-    } catch (const std::exception&) {
+    } catch (const std::runtime_error&) {
+        
+    }
+    try {
+        if (session.playerId != 0) {
+            manager.disconnectPlayer(session.gameId, session.playerId);
+        }
+    } catch (const std::exception& e) {
+        std::cerr << server_constants::UNEXPECTED_ERROR_PREFIX << e.what() << server_constants::NEWLINE;
+    } catch (...) {
+        std::cerr << server_constants::UNKNOWN_ERROR_IN_CLIENT_HANDLER;
     }
     if (sender) {
         sender->join();
+        sender.reset();
     }
+    session = GameSession{};
+    outQueue.reset();
 }

@@ -14,7 +14,13 @@
 #include "state/player_location.h"
 #include "state/player_vitals.h"
 
-#include "dtos.h"
+#include <stdexcept>
+#include "dtos/interior_dtos.h"
+#include "dtos/inventory_dtos.h"
+#include "dtos/player_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 #include "player_config.h"
 
 class Player {
@@ -89,6 +95,7 @@ public:
     bool addItem(const Stack& stack);
     uint16_t addItemUpTo(const Stack& stack);
     bool removeItem(uint8_t slot, uint16_t quantity);
+    bool clearSlot(uint8_t slot);
     bool removeItems(const std::vector<std::pair<uint8_t, uint16_t>>& quantities);
     const std::map<uint8_t, Stack>& getInventoryItems() const;
     const Stack* getSelectedItem() const;

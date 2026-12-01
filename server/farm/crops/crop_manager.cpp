@@ -1,4 +1,6 @@
 #include "crop_manager.h"
+
+#include "server_constants.h"
 #include "farm/farm_config.h"
 
 #include <stdexcept>
@@ -21,8 +23,7 @@ const std::map<ZoneMap::Cell, std::chrono::milliseconds>& CropManager::getEmptyS
     return emptySoilElapsed;
 }
 
-bool CropManager::restoreEmptySoilElapsed(const Position& position,
-    std::chrono::milliseconds elapsed, const Placement& placement) {
+bool CropManager::restoreEmptySoilElapsed(const Position& position,std::chrono::milliseconds elapsed, const Placement& placement) {
     const auto cell = placement.cellAt(position);
     if (!cell || elapsed.count() < 0 || elapsed >= 2 * dayLength) return false;
     const auto it = emptySoilElapsed.find(*cell);
@@ -99,7 +100,7 @@ std::optional<FarmProduct> CropManager::harvest(EntityId id, Placement& placemen
 }
 
 void CropManager::update(std::chrono::milliseconds elapsed) {
-    if (elapsed.count() < 0) throw std::invalid_argument("Negative time");
+    if (elapsed.count() < 0) throw std::invalid_argument(server_constants::NEGATIVE_TIME);
     for (auto it = emptySoilElapsed.begin(); it != emptySoilElapsed.end();) {
         if (elapsed >= 2 * dayLength - it->second) {
             tilledSoil.erase(it->first);
@@ -129,7 +130,10 @@ const Crop* CropManager::find(EntityId id) const {
 
 Crop* CropManager::findMutable(EntityId id) {
     const auto it = crops.find(id);
-    return it == crops.end() ? nullptr : &it->second;
+    if (it == crops.end()) {
+        return nullptr;
+    }
+    return &it->second;
 }
 
 std::size_t CropManager::care() {
@@ -163,5 +167,8 @@ std::vector<std::pair<Position, uint64_t>> CropManager::emptySoilElapsedData(con
 
 std::optional<CropData> CropManager::dataFor(EntityId id) const {
     const auto* entity = find(id);
-    return entity ? std::optional<CropData>{entity->getPublicData()} : std::nullopt;
+    if (entity) {
+        return std::optional<CropData>{entity->getPublicData()};
+    }
+    return std::nullopt;
 }

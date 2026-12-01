@@ -9,7 +9,6 @@
 #include "dungeon/loading/dungeon_loader.h"
 #include "dungeon/mining/dungeon_mining.h"
 #include "dungeon/mining/mineral_generator.h"
-#include "dungeon/persistence/dungeon_persistence.h"
 #include "dungeon/rooms/dungeon_rooms.h"
 #include "dungeon/rooms/dungeon_travel.h"
 
@@ -25,7 +24,8 @@ private:
     DungeonLoader loader;
     DungeonCombat combat;
     DungeonInteractions interactions;
-    DungeonPersistence persistence;
+
+    bool prepareEntry(const PlayerManager& players, EntityIdGenerator& ids);
 
 public:
     explicit DungeonManager(const DungeonConfig& config = {}, uint32_t seed = std::random_device{}());
@@ -61,9 +61,4 @@ public:
     std::optional<OpenChestData> openChestFor(const PlayerSnapshot& player) const;
     bool depositInChest(PlayerManager& players, uint16_t playerId, const ItemTransferDTO& command);
     bool withdrawFromChest(PlayerManager& players, uint16_t playerId, const SelectItemDTO& command);
-    std::map<uint8_t, std::vector<FurnitureData>> storageFurniture() const;
-    std::map<uint8_t, std::vector<LootData>> storageLoot() const;
-    void saveInventories(std::map<uint32_t, std::map<uint8_t, Stack>>& inventories) const;
-    void restoreStorage(const std::map<uint8_t, std::vector<FurnitureData>>& saved, const std::map<uint32_t, std::map<uint8_t, Stack>>& inventories,
-        const std::map<uint8_t, std::vector<LootData>>& loot);
 };

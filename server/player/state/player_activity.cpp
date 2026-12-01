@@ -1,7 +1,10 @@
 #include "player_activity.h"
 
 PlayerActivity::PlayerActivity(const PlayerData& initialData):
-        state(initialData.state == PlayerState::LookingChest ? PlayerState::Idle : initialData.state), direction(initialData.dir) {
+        state(initialData.state), direction(initialData.dir) {
+    if (state == PlayerState::LookingChest) {
+        state = PlayerState::Idle;
+    }
     if (state == PlayerState::Walking)
         movementDirection = direction;
 }
@@ -130,7 +133,10 @@ void PlayerActivity::reset() {
 
 void PlayerActivity::restoreData(const PlayerData& saved) {
     closeChest();
-    state = saved.state == PlayerState::LookingChest ? PlayerState::Idle : saved.state;
+    state = saved.state;
+    if (state == PlayerState::LookingChest) {
+        state = PlayerState::Idle;
+    }
     direction = saved.dir;
     movementDirection = Direction::None;
 }

@@ -3,7 +3,12 @@
 #include <atomic>
 #include "thread.h"
 #include "queue.h"
-#include "dtos.h"
+
+#include "dtos/response_dtos.h"
+#include "protocol_types.h"
+#include "constants.h"
+#include "position.h"
+#include "game_time.h"
 #include "client_protocol.h"
 
 class RecvThread : public Thread {
@@ -13,25 +18,9 @@ private:
     std::atomic<bool>& connected;
 
 public:
-    RecvThread(Queue<ServerStatus>& queue, ClientProtocol& prot, std::atomic<bool>& connected):
-            recv_queue(queue), protocolo(prot), connected(connected) {}
+    explicit RecvThread(Queue<ServerStatus>& queue, ClientProtocol& prot, std::atomic<bool>& connected);
 
-    void run() override {
-        try {
-            while (should_keep_running()) {
-                ServerStatus status;
-                protocolo.recv(status);
-                while (should_keep_running() && !recv_queue.try_push(status)) {
-                    std::this_thread::sleep_for(std::chrono::milliseconds(5));
-                }
-            }
-        } catch (const std::exception&) {
-        }
-        connected = false;
-    }
+    void run() override;
 
-    void stop() override {
-        Thread::stop();
-        recv_queue.close();
-    }
+    void stop() override;
 };

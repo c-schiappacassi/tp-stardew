@@ -4,14 +4,26 @@
 #include <QApplication>
 #include <QMessageBox>
 
-#include "start_menu_screen.h"
-#include "username_screen.h"
-#include "join_screen.h"
-#include "load_screen.h"
-#include "new_game_screen.h"
-#include "join_character_screen.h"
+#include "qt/screens/start_menu_screen.h"
+#include "qt/screens/username_screen.h"
+#include "qt/screens/join_screen.h"
+#include "qt/screens/load_screen.h"
+#include "qt/screens/new_game_screen.h"
+#include "qt/screens/join_character_screen.h"
 #include "network.h"
-#include "qt_constants.h"
+#include "qt/qt_constants.h"
+
+namespace {
+template <typename Dto>
+void fillCharacter(Dto& dto, const CharacterScreen& screen) {
+    dto.characterName = screen.characterName().toStdString();
+    dto.hairModel = screen.hairModel();
+    dto.shirtModel = screen.shirtModel();
+    dto.pantsModel = screen.pantsModel();
+    dto.hairColor = screen.hairColor();
+    dto.pantsColor = screen.pantsColor();
+}
+}
 
 MainWindow::MainWindow(NetworkManager& net, QWidget *parent) : QMainWindow(parent), stack(new QStackedWidget(this)), net(net) {
     setWindowTitle("Stardew Valley");
@@ -34,6 +46,14 @@ MainWindow::MainWindow(NetworkManager& net, QWidget *parent) : QMainWindow(paren
     stack->addWidget(loadScreen);
     stack->addWidget(newGameScreen);
 
+    wireUsername(usernameScreen, startMenu);
+    wireStartMenu(startMenu, joinScreen, loadScreen, newGameScreen);
+    wireJoin(joinScreen, joinCharacterScreen, startMenu);
+    wireLoad(loadScreen, startMenu);
+    wireNewGame(newGameScreen, startMenu);
+}
+
+void MainWindow::wireUsername(UsernameScreen* usernameScreen, StartMenuScreen* startMenu) {
     connect(usernameScreen, &UsernameScreen::usernameConfirmed, this, [this, usernameScreen, startMenu](const QString& name) {
         const std::string user = name.toStdString();
         const qtStatus reply = sendQt(ListGamesDTO(user));
@@ -45,7 +65,9 @@ MainWindow::MainWindow(NetworkManager& net, QWidget *parent) : QMainWindow(paren
             usernameScreen->showError(QString::fromStdString(reply.errorMsg));
         }
     });
+}
 
+void MainWindow::wireStartMenu(StartMenuScreen* startMenu, JoinScreen* joinScreen, LoadScreen* loadScreen, NewGameScreen* newGameScreen) {
     connect(startMenu, &StartMenuScreen::exitRequested, this, &QWidget::close);
 
     connect(startMenu, &StartMenuScreen::joinGameRequested, this, [this, joinScreen]() {
@@ -63,21 +85,12 @@ MainWindow::MainWindow(NetworkManager& net, QWidget *parent) : QMainWindow(paren
         stack->setCurrentWidget(loadScreen);
     });
 
-    connect(loadScreen, &LoadScreen::resumeRequested, this, [this](const std::string& gameId) {
-        ResumeGameDTO dto(username);
-        dto.gameId = gameId;
-        const ServerStatus reply = send(dto);
-        if (reply.status == StatusCode::Ok) {
-            enterGame(reply);
-        } else {
-            QMessageBox::warning(this, "Servidor", QString::fromStdString(reply.errorMsg));
-        }
-    });
-
     connect(startMenu, &StartMenuScreen::newGameRequested, this, [this, newGameScreen]() {
         stack->setCurrentWidget(newGameScreen);
     });
+}
 
+void MainWindow::wireJoin(JoinScreen* joinScreen, JoinCharacterScreen* joinCharacterScreen, StartMenuScreen* startMenu) {
     connect(joinScreen, &JoinScreen::joinRequested, this, [this, joinScreen, joinCharacterScreen](const QString& code) {
         CheckCodeDTO dto(username);
         dto.code = code.toStdString();
@@ -92,13 +105,8 @@ MainWindow::MainWindow(NetworkManager& net, QWidget *parent) : QMainWindow(paren
 
     connect(joinCharacterScreen, &JoinCharacterScreen::confirmed, this, [this, joinCharacterScreen]() {
         JoinGameDTO dto(username);
-        dto.characterName = joinCharacterScreen->characterName().toStdString();
+        fillCharacter(dto, *joinCharacterScreen);
         dto.code = joinCode;
-        dto.hairModel = joinCharacterScreen->hairModel();
-        dto.shirtModel = joinCharacterScreen->shirtModel();
-        dto.pantsModel = joinCharacterScreen->pantsModel();
-        dto.hairColor = joinCharacterScreen->hairColor();
-        dto.pantsColor = joinCharacterScreen->pantsColor();
 
         const ServerStatus reply = send(dto);
         if (reply.status == StatusCode::Ok) {
@@ -115,26 +123,36 @@ MainWindow::MainWindow(NetworkManager& net, QWidget *parent) : QMainWindow(paren
     connect(joinScreen, &JoinScreen::backRequested, this, [this, startMenu]() {
         stack->setCurrentWidget(startMenu);
     });
+}
+
+void MainWindow::wireLoad(LoadScreen* loadScreen, StartMenuScreen* startMenu) {
+    connect(loadScreen, &LoadScreen::resumeRequested, this, [this](const std::string& gameId) {
+        ResumeGameDTO dto(username);
+        dto.gameId = gameId;
+        const ServerStatus reply = send(dto);
+        if (reply.status == StatusCode::Ok) {
+            enterGame(reply);
+        } else {
+            QMessageBox::warning(this, "Servidor", QString::fromStdString(reply.errorMsg));
+        }
+    });
 
     connect(loadScreen, &LoadScreen::backRequested, this, [this, startMenu]() {
         stack->setCurrentWidget(startMenu);
     });
+}
 
+void MainWindow::wireNewGame(NewGameScreen* newGameScreen, StartMenuScreen* startMenu) {
     connect(newGameScreen, &NewGameScreen::backRequested, this, [this, startMenu]() {
         stack->setCurrentWidget(startMenu);
     });
 
     connect(newGameScreen, &NewGameScreen::confirmed, this, [this, newGameScreen]() {
         CreateGameDTO dto(username);
-        dto.characterName = newGameScreen->characterName().toStdString();
+        fillCharacter(dto, *newGameScreen);
         dto.gameName = newGameScreen->farmName().toStdString();
         dto.mapPath = newGameScreen->mapPath();
         dto.worldId = 0;
-        dto.hairModel = newGameScreen->hairModel();
-        dto.shirtModel = newGameScreen->shirtModel();
-        dto.pantsModel = newGameScreen->pantsModel();
-        dto.hairColor = newGameScreen->hairColor();
-        dto.pantsColor = newGameScreen->pantsColor();
 
         const ServerStatus reply = send(dto);
         if (reply.status == StatusCode::Ok) {
@@ -143,7 +161,6 @@ MainWindow::MainWindow(NetworkManager& net, QWidget *parent) : QMainWindow(paren
             newGameScreen->showError(QString::fromStdString(reply.errorMsg));
         }
     });
-
 }
 
 void MainWindow::enterGame(const ServerStatus& status) {

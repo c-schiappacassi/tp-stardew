@@ -1,5 +1,7 @@
 #include "dungeon_combat.h"
 
+#include "server_constants.h"
+
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
@@ -9,15 +11,13 @@
 #include "dungeon/rooms/dungeon_rooms.h"
 #include "player/player_manager.h"
 
-#include "combat_context.h"
+#include "combat_types.h"
 #include "enemy_behavior.h"
 #include "enemy_defeat.h"
 #include "projectile_combat.h"
-#include "sword_combat.h"
 #include "trap_combat.h"
 
-namespace {
-bool hasSkull(const DungeonRoom& room) {
+bool DungeonCombat::hasSkull(const DungeonRoom& room) {
     for (const auto& [id, enemy]: room.getCombat().enemies) {
         if (enemy.getType() == EnemyType::Skull) {
             return true;
@@ -25,71 +25,93 @@ bool hasSkull(const DungeonRoom& room) {
     }
     return false;
 }
-}  // namespace
 
 DungeonCombat::DungeonCombat(const EnemyConfig& config, uint32_t seed): config(config), generator(config, seed), trapRandom(seed), routeRandom(seed) {}
 
-bool DungeonCombat::initialize(DungeonRooms& rooms, const std::map<uint8_t, DungeonRoomLayout>& data, EntityIdGenerator& ids) {
-    if (rooms.size() == 0 || rooms.size() != data.size()) {
-        return false;
-    }
-    for (const auto& [number, room]: rooms) {
-        if (!data.contains(number) || number != room.getNumber() || !room.getPassages()) {
-            return false;
-        }
-    }
-    auto prepared = *this;
-    prepared.layouts = data;
-    if (!prepared.regenerate(rooms, ids)) {
-        return false;
-    }
-    *this = std::move(prepared);
-    return true;
-}
-
-bool DungeonCombat::regenerate(DungeonRooms& rooms, EntityIdGenerator& ids) {
+bool DungeonCombat::startVisit(DungeonRooms& rooms, const std::map<uint8_t, DungeonRoomLayout>& layouts, EntityIdGenerator& ids) {
     if (visit == std::numeric_limits<uint32_t>::max()) {
         return false;
     }
-    auto preparedRooms = rooms;
-    auto preparedIds = ids;
     auto preparedGenerator = generator;
     auto preparedTrapRandom = trapRandom;
     auto preparedRouteRandom = routeRandom;
-    preparedRooms.shuffle(preparedRouteRandom);
-    for (auto& [number, room]: preparedRooms) {
+    std::map<uint8_t, std::vector<Position>> preparedReservations;
+    rooms.shuffle(preparedRouteRandom);
+    for (auto& [number, room]: rooms) {
         const auto& layout = layouts.at(number);
         if (layout.traps.size() > 256 || room.getMap().getCellSize() > std::numeric_limits<uint16_t>::max()) {
             return false;
         }
-        if (!preparedGenerator.populate(room, preparedIds, layout.reservedPositions) || !trap_combat::populate(room, layout, config, preparedIds, preparedTrapRandom)) {
+        if (!preparedGenerator.populate(room, ids, layout.reservedPositions) || !trap_combat::populate(room, layout, config, ids, preparedTrapRandom)) {
             return false;
         }
+        preparedReservations.emplace(number, layout.reservedPositions);
     }
-    rooms = std::move(preparedRooms);
-    ids = preparedIds;
     generator = std::move(preparedGenerator);
     trapRandom = preparedTrapRandom;
     routeRandom = preparedRouteRandom;
+    roomReservations = std::move(preparedReservations);
     ++visit;
+    occupied = false;
     visitEnded = false;
     progress.newVisit();
     presence.clear();
     return true;
 }
 
-bool DungeonCombat::prepareEntry(const PlayerManager& players, DungeonRooms& rooms, EntityIdGenerator& ids) {
+bool DungeonCombat::needsNewVisit(const PlayerManager& players) {
     const auto combatants = players.combatants();
     if (std::any_of(combatants.begin(), combatants.end(), [](const auto& actor) { return actor.player.getZone() == Zone::Dungeon; }))
-        return true;
-    // A disconnect and the next entrance can arrive in the same command batch.
+        return false;
     endVisit();
-    return !visitEnded || regenerate(rooms, ids);
+    return visitEnded;
+}
+
+bool DungeonCombat::canAttackWithSword(const PlayerSnapshot& player, const DungeonRoom& room, Direction direction, std::chrono::steady_clock::time_point now) {
+    const auto* selected = player.getSelectedItem();
+    return player.getZone() == Zone::Dungeon && player.getDungeonLevel() == room.getNumber() && selected && selected->item_id == ItemId::Sword && player.canUseTool(now) &&
+        direction != Direction::None && static_cast<uint8_t>(direction) <= static_cast<uint8_t>(Direction::Right);
+}
+
+Enemy* DungeonCombat::findSwordTarget(const PlayerSnapshot& player, DungeonRoom& room, Direction direction) {
+    Enemy* nearestEnemy = nullptr;
+    double nearestDistance = std::numeric_limits<double>::max();
+    const auto origin = player.getCollisionCenter();
+    const auto range = player.getSwordRange();
+    const double squaredRange = static_cast<double>(range) * range;
+
+    for (auto& [id, enemy]: room.getCombat().enemies) {
+        if (!enemy.alive()) {
+            continue;
+        }
+        const auto target = enemy.bounds(enemy.getPosition()).center();
+        const auto distance = enemy_navigation::squaredDistance(origin, target);
+        if (distance <= squaredRange && distance < nearestDistance && enemy_navigation::isInFront(direction, origin, target) && room.hasClearLine(origin, target)) {
+            nearestEnemy = &enemy;
+            nearestDistance = distance;
+        }
+    }
+    return nearestEnemy;
 }
 
 bool DungeonCombat::attack(PlayerManager& players, uint16_t playerId, DungeonRoom& room, Direction direction, EntityIdGenerator& ids, std::chrono::steady_clock::time_point now) {
     CombatContext context{players, config, generator, progress, ids, clock, now};
-    return sword_combat::attack(context, playerId, room, direction);
+    const auto player = players.snapshot(playerId);
+    if (!canAttackWithSword(player, room, direction, now)) {
+        return false;
+    }
+    Enemy* target = findSwordTarget(player, room, direction);
+    const auto damage = player.getSwordDamage();
+    players.apply(playerId, player_action::FaceDirection{direction});
+    if (!players.apply(playerId, player_action::UseTool{now}).applied) {
+        return false;
+    }
+    if (!target || !target->hit(damage, clock, config)) {
+        return true;
+    }
+    enemy_defeat::reward(context, playerId, *target, room);
+    enemy_behavior::refreshVampirePairs(room);
+    return true;
 }
 
 void DungeonCombat::silverMined(DungeonRoom& room) {
@@ -150,7 +172,7 @@ void DungeonCombat::spawnPendingAmbush(DungeonRoom& room, const std::vector<Comb
     if (pending == 0) {
         return;
     }
-    auto reserved = layouts.at(room.getNumber()).reservedPositions;
+    auto reserved = roomReservations.at(room.getNumber());
     for (const auto& actor: combatants) {
         reserved.push_back(actor.player.getPosition());
     }
@@ -162,7 +184,7 @@ void DungeonCombat::spawnPendingAmbush(DungeonRoom& room, const std::vector<Comb
 void DungeonCombat::update(
     CombatTime elapsed, DungeonRooms& rooms, const std::vector<Combatant>& combatants, PlayerManager& players, EntityIdGenerator& ids, std::chrono::steady_clock::time_point now) {
     if (elapsed.count() < 0) {
-        throw std::invalid_argument("Time cannot move backwards");
+        throw std::invalid_argument(server_constants::TIME_CANNOT_MOVE_BACKWARDS);
     }
     clock += elapsed;
     const CombatTime movementTime{std::min<int64_t>(elapsed.count(), 250)};
@@ -212,10 +234,10 @@ bool DungeonCombat::completed() const { return progress.complete(); }
 uint32_t DungeonCombat::getVisit() const { return visit; }
 
 bool DungeonCombat::spawnEnemies(DungeonRoom& room, EnemyType type, uint16_t quantity, bool pairs, EntityIdGenerator& ids, const std::vector<Position>& occupied) {
-    const auto layout = layouts.find(room.getNumber());
-    if (layout == layouts.end())
+    const auto reservations = roomReservations.find(room.getNumber());
+    if (reservations == roomReservations.end())
         return false;
-    auto reserved = layout->second.reservedPositions;
+    auto reserved = reservations->second;
     reserved.insert(reserved.end(), occupied.begin(), occupied.end());
     if (!generator.spawnEnemies(room, type, quantity, pairs, ids, reserved))
         return false;
@@ -271,5 +293,8 @@ uint16_t DungeonCombat::killEnemies(PlayerManager& players, uint16_t playerId, D
     if (player.getZone() != Zone::Dungeon)
         return 0;
     auto* room = rooms.find(player.getDungeonLevel());
-    return room ? killEnemies(players, playerId, *room, nearestOnly, ids) : 0;
+    if (room) {
+        return killEnemies(players, playerId, *room, nearestOnly, ids);
+    }
+    return 0;
 }

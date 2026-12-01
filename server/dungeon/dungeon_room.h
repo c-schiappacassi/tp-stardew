@@ -4,9 +4,10 @@
 #include <map>
 #include <optional>
 
+#include "dtos/map_dtos.h"
 #include "chests/chest_manager.h"
-#include "chests/loading/chest_spawn.h"
-#include "combat/room_combat.h"
+#include "chests/chest_types.h"
+#include "combat/combat_types.h"
 #include "contracts/dungeon_room_passages.h"
 #include "entities/placement/placement_space.h"
 #include "items/ground_items.h"
@@ -25,8 +26,6 @@ private:
     GroundItems groundItems;
     ChestManager chests;
     GroundItems storageItems;
-
-    void clearChestOverlaps(const std::vector<FurnitureData>& furniture);
 
 public:
     explicit DungeonRoom(uint8_t number);
@@ -53,7 +52,5 @@ public:
     ChestManager& getChests();
     const ChestManager& getChests() const;
     GroundItems& getStorageItems();
-    const GroundItems& getStorageItems() const;
     std::optional<bool> interactWithChest(PlayerManager& players, uint16_t playerId, Direction direction, EntityIdGenerator& ids, std::chrono::steady_clock::time_point now);
-    void restoreChests(const std::vector<FurnitureData>& furniture, const std::map<uint32_t, std::map<uint8_t, Stack>>& inventories, const std::vector<LootData>& loot);
 };

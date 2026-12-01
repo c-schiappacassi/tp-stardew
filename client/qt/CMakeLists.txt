@@ -16,16 +16,17 @@ set_target_properties(taller_client PROPERTIES AUTOMOC ON)
 
 target_sources(taller_client PRIVATE
     main_window.h main_window.cpp
-    username_screen.h username_screen.cpp
-    start_menu_screen.h start_menu_screen.cpp
-    farmer_sprites.h farmer_sprites.cpp
-    character_screen.h character_screen.cpp
-    new_game_screen.h new_game_screen.cpp
-    load_screen.h load_screen.cpp
-    join_screen.h join_screen.cpp
-    join_character_screen.h join_character_screen.cpp
-    sprite_button.h sprite_button.cpp
-    menu_helpers.h menu_helpers.cpp
-    map_selector.h map_selector.cpp
+    screens/username_screen.h screens/username_screen.cpp
+    screens/start_menu_screen.h screens/start_menu_screen.cpp
+    screens/character_screen.h screens/character_screen.cpp
+    screens/new_game_screen.h screens/new_game_screen.cpp
+    screens/load_screen.h screens/load_screen.cpp
+    screens/join_screen.h screens/join_screen.cpp
+    screens/join_character_screen.h screens/join_character_screen.cpp
+    widgets/sprite_button.h widgets/sprite_button.cpp
+    widgets/map_selector.h widgets/map_selector.cpp
+    common/farmer_sprites.h common/farmer_sprites.cpp
+    common/color_palette.h common/color_palette.cpp
+    common/menu_helpers.h common/menu_helpers.cpp
 )
 target_link_libraries(taller_client PRIVATE Qt6::Core Qt6::Widgets)

@@ -1,14 +1,14 @@
 #include "chest_view.h"
 
-#include "../../asset_handling/sprite_defs.h"
-
 namespace {
+    const int CHEST_CELL_H = 32;
     ClipId clip_of(ChestState state) {
         return ClipId{SpriteId::Craftables, Action{state}, Direction::None};
     }
 }
 
 ChestView::ChestView(const FurnitureData& data) {
+    chest_trigger.add<ChestSound>(sfx);
     update(data);
 }
 
@@ -23,15 +23,19 @@ bool ChestView::is_open(const RenderInfo& ctx) const {
 }
 
 std::optional<float> ChestView::depth(const RenderInfo& ctx) const {
-    return depth_if_visible(ctx, pos, Dimentions::CHEST_CELL_H);
+    return depth_if_visible(ctx, pos, CHEST_CELL_H);
 }
 
 void ChestView::draw(const RenderInfo& ctx) {
-    if (is_open(ctx)) {
+    const bool open = is_open(ctx);
+    chest_trigger.observe(open, pos);
+    sfx.flush(ctx);
+
+    if (open) {
         state = ChestState::Opening;
     } else if (state == ChestState::Opening) {
         state = ChestState::Closing;
     }
     
-    draw_clip_at(ctx, player, clip_of(state), pos);
+    player.draw_at(ctx, clip_of(state), pos);
 }

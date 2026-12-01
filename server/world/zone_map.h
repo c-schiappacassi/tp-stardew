@@ -15,16 +15,19 @@ private:
     std::vector<std::vector<bool>> walkableTiles;
     int cellSize = 0;
 
+    std::vector<std::vector<bool>> reachableCells(std::pair<int, int> start,std::optional<std::pair<int, int>> goal = std::nullopt) const;
+
 public:
-    ZoneMap();
-
-    ZoneMap(const std::vector<std::vector<bool>>& walkableTiles, int cellSize);
-
     using Cell = std::pair<int, int>;
     struct CellRange {
         Cell first;
         Cell last;
     };
+
+    ZoneMap();
+
+    ZoneMap(const std::vector<std::vector<bool>>& walkableTiles, int cellSize);
+
     std::optional<CellRange> coveredCells(const CollisionBounds& bounds) const;
     bool isEmpty() const;
     int getCellSize() const;
@@ -39,6 +42,7 @@ public:
     bool isWalkableBase(const Position& base) const;
     bool sameBaseCell(const Position& first, const Position& second) const;
     bool hasBasePath(const Position& from, const Position& to) const;
+    ZoneMap reachableFromBase(const Position& from) const;
     std::vector<Position> walkableBasePositions() const;
     bool hasClearPath(const Position& origin, const Position& target) const;
     bool canReach(const Position& origin, const Position& target, Direction direction, uint16_t range) const;

@@ -8,9 +8,9 @@
 
 class TownView : public BackgroundZoneView {
 protected:
-    void collect_entities(const RenderInfo&, std::vector<Drawable>&, uint64_t&) override {}
-    SDL_Color ambient_light(const RenderInfo& ctx) override { return lighting::outdoor_ambient(ctx); }
+    void collect_entities(const RenderInfo&, std::vector<Drawable>&, uint64_t&) override;
+    SDL_Color ambient_light(const RenderInfo& ctx) override ;
 
 public:
-    TownView(const BackgroundData& data, AssetManager& assets): BackgroundZoneView(data, assets) {}
+    TownView(const BackgroundData& data, AssetManager& assets);
 };

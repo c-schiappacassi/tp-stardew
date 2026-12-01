@@ -1,23 +1,26 @@
 #include "player_vitals.h"
 
+#include "server_constants.h"
+
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
 
-#include "dtos.h"
+#include "dtos/player_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 
-namespace {
-uint16_t improvedMaximum(uint16_t value) {
+uint16_t PlayerVitals::improvedMaximum(uint16_t value) {
     const uint32_t improved = static_cast<uint32_t>(value) * 5 / 4;
     return static_cast<uint16_t>(
             std::min<uint32_t>(std::numeric_limits<uint16_t>::max(), improved));
 }
-}  // namespace
 
 PlayerVitals::PlayerVitals(uint16_t maxHealth, uint16_t maxEnergy):
         health(maxHealth), maxHealth(maxHealth), energy(maxEnergy), maxEnergy(maxEnergy) {
     if (maxHealth == 0 || maxEnergy == 0) {
-        throw std::invalid_argument("Maximum health and energy must be greater than zero");
+        throw std::invalid_argument(server_constants::MAXIMUM_HEALTH_AND_ENERGY_MUST_BE_GREATER_THAN_ZERO);
     }
 }
 
@@ -48,7 +51,13 @@ uint16_t PlayerVitals::swordDamage(uint16_t normalDamage) const {
     return normalDamage;
 }
 
-void PlayerVitals::consumeEnergy(uint16_t cost) { energy = cost >= energy ? 0 : energy - cost; }
+void PlayerVitals::consumeEnergy(uint16_t cost) {
+    if (cost >= energy) {
+        energy = 0;
+    } else {
+        energy -= cost;
+    }
+}
 
 uint16_t PlayerVitals::receiveDamage(uint16_t damage, std::chrono::steady_clock::time_point now,std::chrono::milliseconds grace) {
     if (damage == 0 || now < nextDamageTime)
@@ -70,8 +79,13 @@ void PlayerVitals::applyCombatBonus() {
 }
 
 void PlayerVitals::recover(bool rested) {
-    health = rested ? maxHealth : std::max<uint16_t>(1, maxHealth / 2);
-    energy = rested ? maxEnergy : std::max<uint16_t>(1, maxEnergy / 2);
+    if (rested) {
+        health = maxHealth;
+        energy = maxEnergy;
+    } else {
+        health = std::max<uint16_t>(1, maxHealth / 2);
+        energy = std::max<uint16_t>(1, maxEnergy / 2);
+    }
 }
 
 void PlayerVitals::set(uint16_t newHealth, uint16_t newEnergy) {
@@ -84,7 +98,7 @@ void PlayerVitals::set(uint16_t newHealth, uint16_t newEnergy) {
 void PlayerVitals::restoreData(const PlayerDataLocal& saved) {
     if (saved.maxHealth == 0 || saved.maxEnergy == 0 || saved.health > saved.maxHealth ||
         saved.energy > saved.maxEnergy) {
-        throw std::invalid_argument("Invalid saved player stats");
+        throw std::invalid_argument(server_constants::INVALID_SAVED_PLAYER_STATS);
     }
     health = saved.health;
     maxHealth = saved.maxHealth;

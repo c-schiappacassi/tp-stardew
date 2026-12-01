@@ -1,14 +1,14 @@
 #include "farm_terrain.h"
 
+#include "server_constants.h"
+
 #include <limits>
 #include <stdexcept>
 
 #include "player/queries/player_snapshot.h"
 
-namespace {
-bool validBase(const Position& base) {
+bool FarmTerrain::validBase(const Position& base) {
     return base.getX() >= 0 && base.getY() > 0 && base.getX() <= std::numeric_limits<uint16_t>::max() && base.getY() <= std::numeric_limits<uint16_t>::max();
-}
 }
 
 bool FarmTerrain::initialize(const FarmLayout& layout) {
@@ -84,8 +84,8 @@ std::vector<TileData> FarmTerrain::backgroundData() const {
     std::vector<TileData> result;
     result.reserve(background.size());
     for (const auto& tile: background) {
-        if (tile.textureId > static_cast<uint16_t>(TileTextureId::Dirt))
-            throw std::runtime_error("unknown farm texture_id");
+        if (tile.textureId > static_cast<uint16_t>(TileTextureId::DungeonInnerCornerTopLeft))
+            throw std::runtime_error(server_constants::UNKNOWN_FARM_TEXTURE_ID);
         result.push_back({Position{tile.tile.getX() * 16, tile.tile.getY() * 16}, static_cast<TileTextureId>(tile.textureId)});
     }
     return result;

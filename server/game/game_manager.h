@@ -2,11 +2,10 @@
 
 #include <memory>
 #include <mutex>
-#include <optional>
 #include <string>
 #include <vector>
 
-#include "config/game_config.h"
+#include "config/config_types.h"
 #include "game_types.h"
 #include "persistence/persistence_manager.h"
 #include "sessions/game_registry.h"
@@ -25,7 +24,7 @@ private:
     void startGame(const std::string& id, const std::shared_ptr<Game>& game);
 
 public:
-    explicit GameManager(const GameConfig& config = {}, const std::optional<FarmLayout>& farmLayout = std::nullopt);
+    explicit GameManager(const GameConfig& config = {});
     ~GameManager();
 
     GameManager(const GameManager&) = delete;
@@ -38,6 +37,7 @@ public:
     GameSession resumeGame(const ResumeGameDTO& dto, const std::shared_ptr<OutQueue>& output);
     bool codeExists(const std::string& code);
     std::vector<GameInfoDTO> listGames(const std::string& userName);
+    CommandSubmission disconnectPlayer(const std::string& gameId, uint16_t playerId);
     CommandSubmission enqueueCommand(const std::string& gameId, uint16_t playerId, std::shared_ptr<CommandDTO> command);
     qtStatus checkJoin(const CheckCodeDTO& dto);
     void stopAll();

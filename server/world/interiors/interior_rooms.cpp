@@ -1,152 +1,210 @@
 #include "interior_rooms.h"
 
+#include "server_constants.h"
+
 #include <algorithm>
-#include <set>
 #include <stdexcept>
 #include <utility>
 
 #include "entities/entity_id_generator.h"
 #include "player/player_manager.h"
 
+const Interior& InteriorRooms::commonRoom(const Room& room) {
+    return std::visit([](const auto& interior) -> const Interior& { return interior; }, room);
+}
+
+bool InteriorRooms::add(const InteriorLayout& layout, EntityIdGenerator& ids) {
+    if (find(layout.location) || !Interior::validLayout(layout))
+        return false;
+    if (layout.location.interior_id == InteriorId::PlayerHouse) {
+        InteriorPlayer house{layout};
+        if (!house.initializeStorage(layout.chests, ids))
+            return false;
+        rooms.emplace_back(std::move(house));
+    } else {
+        if (!layout.chests.empty())
+            return false;
+        rooms.emplace_back(std::in_place_type<InteriorTown>, layout);
+    }
+    return true;
+}
+
 bool InteriorRooms::initialize(const std::vector<InteriorLayout>& layouts, EntityIdGenerator& ids) {
-    std::set<std::pair<InteriorId, uint8_t>> registered;
-    std::vector<Interior> prepared;
-    prepared.reserve(layouts.size());
-    for (const auto& layout: layouts) {
-        if (!Interior::validLayout(layout) || !registered.emplace(layout.location.interior_id, layout.location.house_index).second)
-            return false;
-        prepared.emplace_back(layout);
-    }
-    for (const auto& room: prepared) {
-        if (!room.hasAccessibleBeds())
-            return false;
-    }
+    InteriorRooms prepared;
+    prepared.rooms.reserve(layouts.size());
     auto preparedIds = ids;
-    for (std::size_t i = 0; i < prepared.size(); ++i) {
-        if (!prepared[i].initializeStorage(layouts[i].chests, preparedIds))
+    for (const auto& layout: layouts) {
+        if (!prepared.add(layout, preparedIds))
             return false;
     }
-    rooms = std::move(prepared);
+    *this = std::move(prepared);
     ids = preparedIds;
     return true;
 }
 
+bool InteriorRooms::initializeTown(const std::vector<InteriorLayout>& layouts, EntityIdGenerator& ids) {
+    auto prepared = *this;
+    std::erase_if(prepared.rooms, [](const Room& room) {
+        return std::holds_alternative<InteriorTown>(room) && commonRoom(room).getOutside().zone == Zone::Town;
+    });
+    auto preparedIds = ids;
+    for (const auto& layout: layouts) {
+        if (layout.location.interior_id == InteriorId::PlayerHouse || layout.outside.zone != Zone::Town ||
+            !prepared.add(layout, preparedIds))
+            return false;
+    }
+    *this = std::move(prepared);
+    ids = preparedIds;
+    return true;
+}
+
+const InteriorRooms::Room* InteriorRooms::findRoom(const InteriorLocation& location) const {
+    const auto found = std::find_if(rooms.begin(), rooms.end(), [&](const auto& room) { return commonRoom(room).getLocation() == location; });
+    if (found == rooms.end()) {
+        return nullptr;
+    }
+    return &*found;
+}
+
+InteriorRooms::Room* InteriorRooms::findRoom(const InteriorLocation& location) {
+    return const_cast<Room*>(std::as_const(*this).findRoom(location));
+}
+
 const Interior* InteriorRooms::find(const InteriorLocation& location) const {
-    const auto found = std::find_if(rooms.begin(), rooms.end(), [&](const auto& room) { return room.getLocation() == location; });
-    return found == rooms.end() ? nullptr : &*found;
+    const auto* room = findRoom(location);
+    if (room) {
+        return &commonRoom(*room);
+    }
+    return nullptr;
 }
 
-Interior* InteriorRooms::find(const InteriorLocation& location) {
-    const auto found = std::find_if(rooms.begin(), rooms.end(), [&](const auto& room) { return room.getLocation() == location; });
-    return found == rooms.end() ? nullptr : &*found;
+InteriorRooms::RoomView InteriorRooms::all() const {
+    return std::ranges::transform_view{rooms, commonRoom};
 }
 
-Interior* InteriorRooms::roomFor(const PlayerSnapshot& player) {
-    return player.getZone() == Zone::InsideHouse && player.getInterior() ? find(*player.getInterior()) : nullptr;
+const InteriorRooms::Room* InteriorRooms::roomFor(const PlayerSnapshot& player) const {
+    if (player.getZone() == Zone::InsideHouse && player.getInterior()) {
+        return findRoom(*player.getInterior());
+    }
+    return nullptr;
 }
 
-const Interior* InteriorRooms::roomFor(const PlayerSnapshot& player) const {
-    return player.getZone() == Zone::InsideHouse && player.getInterior() ? find(*player.getInterior()) : nullptr;
+InteriorRooms::Room* InteriorRooms::roomFor(const PlayerSnapshot& player) {
+    return const_cast<Room*>(std::as_const(*this).roomFor(player));
 }
 
-InteriorRooms::const_iterator InteriorRooms::begin() const { return rooms.begin(); }
-InteriorRooms::const_iterator InteriorRooms::end() const { return rooms.end(); }
+const InteriorPlayer* InteriorRooms::houseFor(const InteriorLocation& location) const {
+    return std::get_if<InteriorPlayer>(findRoom(location));
+}
 
-bool InteriorRooms::canWalk(const InteriorLocation& location, const CollisionBounds& bounds) const {
-    const auto* room = find(location);
-    return room && room->canWalk(bounds);
+InteriorPlayer* InteriorRooms::houseFor(const PlayerSnapshot& player) {
+    return std::get_if<InteriorPlayer>(roomFor(player));
+}
+
+const InteriorPlayer* InteriorRooms::houseFor(const PlayerSnapshot& player) const {
+    return std::get_if<InteriorPlayer>(roomFor(player));
 }
 
 bool InteriorRooms::canMove(const PlayerSnapshot& player, const Position& next) const {
     const auto* room = roomFor(player);
-    return room && room->canMove(player, next);
+    return room && commonRoom(*room).canMove(player, next);
 }
 
 bool InteriorRooms::useBed(PlayerManager& players, uint16_t playerId) const {
-    const auto* room = roomFor(players.snapshot(playerId));
-    return room && room->useBed(players, playerId);
+    const auto* house = houseFor(players.snapshot(playerId));
+    return house && house->useBed(players, playerId);
 }
 
 std::optional<WorldLocation> InteriorRooms::recoveryFor(const PlayerSnapshot& player, uint16_t playerId) const {
-    const Interior* house = nullptr;
-    if (player.isSleeping() && player.getZone() == Zone::InsideHouse && player.getInterior() && player.getInterior()->interior_id == InteriorId::PlayerHouse)
-        house = find(*player.getInterior());
-    if (!house)
-        house = playerId >= 1 && playerId <= 4 ? find({InteriorId::PlayerHouse, static_cast<uint8_t>(playerId - 1)}) : nullptr;
-    if (!house || !house->hasBeds()) {
-        const auto fallback = std::find_if(rooms.begin(), rooms.end(), [](const auto& room) {
-            return room.getLocation().interior_id == InteriorId::PlayerHouse && room.hasBeds();
-        });
-        if (fallback == rooms.end())
-            return std::nullopt;
-        house = &*fallback;
+    const InteriorPlayer* house = nullptr;
+    if (player.isSleeping()) {
+        house = houseFor(player);
     }
-    return house->recoveryFor(player);
+    if (!house && playerId >= 1 && playerId <= 4)
+        house = houseFor(InteriorLocation{InteriorId::PlayerHouse, static_cast<uint8_t>(playerId - 1)});
+    if (house && house->hasBeds())
+        return house->recoveryFor(player);
+
+    for (const auto& room: rooms) {
+        const auto* fallback = std::get_if<InteriorPlayer>(&room);
+        if (fallback && fallback->hasBeds())
+            return fallback->recoveryFor(player);
+    }
+    return std::nullopt;
 }
 
 std::optional<NpcData> InteriorRooms::nearbyMerchant(const PlayerSnapshot& player, Direction direction) const {
-    const auto* room = roomFor(player);
-    return room ? room->nearbyMerchant(player, direction) : std::nullopt;
+    const auto* shop = std::get_if<InteriorTown>(roomFor(player));
+    if (shop) {
+        return shop->nearbyMerchant(player, direction);
+    }
+    return std::nullopt;
 }
 
 InteriorData InteriorRooms::dataFor(const InteriorLocation& location) const {
     const auto* room = find(location);
-    return room ? room->data() : InteriorData{location.interior_id, location.house_index, {}, {}};
+    if (room) {
+        return room->data();
+    }
+    return InteriorData{location.interior_id, location.house_index, {}, {}};
 }
 
 void InteriorRooms::completeMap(ConstMapData& map) const {
-    for (const auto& room: rooms) {
-        auto background = room.backgroundData();
+    for (const auto& room: all()) {
+        const auto& background = room.backgroundData();
         const auto& location = room.getLocation();
         switch (location.interior_id) {
             case InteriorId::PlayerHouse:
                 if (map.farm_houses.size() <= location.house_index)
                     map.farm_houses.resize(location.house_index + 1);
-                map.farm_houses[location.house_index] = std::move(background);
+                map.farm_houses[location.house_index] = background;
                 break;
             case InteriorId::PierresShop:
-                map.pierres = std::move(background);
+                map.pierres = background;
                 break;
             case InteriorId::RobinsShop:
-                map.robins = std::move(background);
+                map.robins = background;
                 break;
             case InteriorId::ClintsShop:
-                map.clints = std::move(background);
+                map.clints = background;
                 break;
             case InteriorId::MarniesShop:
-                map.marnies = std::move(background);
+                map.marnies = background;
                 break;
             case InteriorId::ComunityCenter:
-                map.community_center = std::move(background);
+                map.community_center = background;
                 break;
         }
     }
 }
 
 bool InteriorRooms::useSelectedItem(PlayerManager& players, uint16_t playerId, Direction direction, EntityIdGenerator& ids, std::chrono::steady_clock::time_point now) {
-    auto* room = roomFor(players.snapshot(playerId));
+    auto* room = houseFor(players.snapshot(playerId));
     return room && room->useSelectedItem(players, playerId, direction, ids, now);
 }
 
 std::optional<OpenChestData> InteriorRooms::openChestFor(const PlayerSnapshot& player) const {
-    const auto* room = roomFor(player);
-    return room ? room->openChestFor(player) : std::nullopt;
+    const auto* room = houseFor(player);
+    if (room) {
+        return room->openChestFor(player);
+    }
+    return std::nullopt;
 }
 
 void InteriorRooms::depositInChest(PlayerManager& players, uint16_t playerId, const ItemTransferDTO& command) {
-    auto* room = roomFor(players.snapshot(playerId));
+    auto* room = houseFor(players.snapshot(playerId));
     if (room)
         room->depositInChest(players, playerId, command);
 }
 
 void InteriorRooms::withdrawFromChest(PlayerManager& players, uint16_t playerId, const SelectItemDTO& command) {
-    auto* room = roomFor(players.snapshot(playerId));
+    auto* room = houseFor(players.snapshot(playerId));
     if (room)
         room->withdrawFromChest(players, playerId, command);
 }
 
 void InteriorRooms::collectNearbyItems(PlayerManager& players, uint16_t playerId) {
-    auto* room = roomFor(players.snapshot(playerId));
+    auto* room = houseFor(players.snapshot(playerId));
     if (room)
         room->collectNearbyItems(players, playerId);
 }
@@ -154,25 +212,26 @@ void InteriorRooms::collectNearbyItems(PlayerManager& players, uint16_t playerId
 std::vector<InteriorData> InteriorRooms::storageData() const {
     std::vector<InteriorData> result;
     for (const auto& room: rooms) {
-        if (room.getLocation().interior_id == InteriorId::PlayerHouse)
-            result.push_back(room.data());
+        if (const auto* house = std::get_if<InteriorPlayer>(&room))
+            result.push_back(house->data());
     }
-    // The former storage map serialized houses by index, regardless of layout order.
     std::sort(result.begin(), result.end(), [](const auto& first, const auto& second) { return first.house_index < second.house_index; });
     return result;
 }
 
 void InteriorRooms::saveInventories(std::map<uint32_t, std::map<uint8_t, Stack>>& inventories) const {
-    for (const auto& room: rooms)
-        room.saveInventories(inventories);
+    for (const auto& room: rooms) {
+        if (const auto* house = std::get_if<InteriorPlayer>(&room))
+            house->saveInventories(inventories);
+    }
 }
 
 void InteriorRooms::restoreStorage(const std::vector<InteriorData>& saved, const std::map<uint32_t, std::map<uint8_t, Stack>>& inventories) {
     auto prepared = *this;
     for (const auto& data: saved) {
-        auto* room = prepared.find({data.interior_id, data.house_index});
-        if (data.interior_id != InteriorId::PlayerHouse || !room)
-            throw std::runtime_error("Invalid saved house storage");
+        auto* room = std::get_if<InteriorPlayer>(prepared.findRoom({data.interior_id, data.house_index}));
+        if (!room)
+            throw std::runtime_error(server_constants::INVALID_SAVED_HOUSE_STORAGE);
         room->restoreStorage(data, inventories);
     }
     *this = std::move(prepared);

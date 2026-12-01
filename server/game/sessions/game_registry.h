@@ -25,8 +25,9 @@ public:
     GameRegistry(GameRegistry&&) = delete;
     GameRegistry& operator=(GameRegistry&&) = delete;
 
-    std::string nextGameId() const;
+    std::string reserveGameId();
     std::shared_ptr<Game> find(const std::string& id) const;
     void start(const std::string& id, const std::shared_ptr<Game>& game);
+    void stop(const std::string& id);
     void stopAll();
 };

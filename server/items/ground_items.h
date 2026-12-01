@@ -6,7 +6,12 @@
 
 #include "entities/entity_id_generator.h"
 
-#include "dtos.h"
+#include <utility>
+#include <stdexcept>
+#include "dtos/loot_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 
 class PlayerManager;
 class PlayerSnapshot;
@@ -16,6 +21,7 @@ private:
     std::map<EntityId, LootData> items;
 
     bool add(LootData data, EntityIdGenerator& ids);
+    static int64_t squaredDistance(const Position& from, const Position& to);
 
 public:
     static constexpr uint16_t PICKUP_RANGE = 24;

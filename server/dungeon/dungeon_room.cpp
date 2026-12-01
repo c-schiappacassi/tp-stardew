@@ -1,6 +1,7 @@
 #include "dungeon_room.h"
 
-#include <algorithm>
+#include "server_constants.h"
+
 #include <stdexcept>
 #include <utility>
 
@@ -8,7 +9,7 @@
 
 DungeonRoom::DungeonRoom(uint8_t number): number(number), visitDepth(number) {
     if (number < 1 || number > DUNGEON_ROOM_COUNT)
-        throw std::invalid_argument("Room number must be between 1 and 10");
+        throw std::invalid_argument(server_constants::ROOM_NUMBER_MUST_BE_BETWEEN_1_AND_10);
 }
 
 bool DungeonRoom::initialize(
@@ -93,7 +94,6 @@ const GroundItems& DungeonRoom::getGroundItems() const { return groundItems; }
 ChestManager& DungeonRoom::getChests() { return chests; }
 const ChestManager& DungeonRoom::getChests() const { return chests; }
 GroundItems& DungeonRoom::getStorageItems() { return storageItems; }
-const GroundItems& DungeonRoom::getStorageItems() const { return storageItems; }
 
 std::optional<bool> DungeonRoom::interactWithChest(
     PlayerManager& players, uint16_t playerId, Direction direction, EntityIdGenerator& ids, std::chrono::steady_clock::time_point now) {
@@ -106,42 +106,13 @@ std::optional<bool> DungeonRoom::interactWithChest(
         if (enemy.alive())
             obstacles.push_back(enemy.bounds(enemy.getPosition()));
     }
-    for (const auto& [id, trap]: combat.traps) obstacles.push_back(CollisionBox{16, trap.data.type == TrapType::Spikes ? 16 : 8}.at(trap.data.pos));
+    for (const auto& [id, trap]: combat.traps) {
+        int height = 8;
+        if (trap.data.type == TrapType::Spikes) {
+            height = 16;
+        }
+        obstacles.push_back(CollisionBox{16, height}.at(trap.data.pos));
+    }
     space.setObstacles(obstacles);
     return chests.interact(players, playerId, space, getMap(), storageItems, direction, ids, now);
-}
-
-void DungeonRoom::clearChestOverlaps(const std::vector<FurnitureData>& furniture) {
-    const auto overlapsChest = [&](const CollisionBounds& bounds) {
-        return std::any_of(furniture.begin(), furniture.end(),
-            [&](const auto& item) { return item.type == FurnitureId::Chest && bounds.intersects(CollisionBox{entity_dimensions::DECORATION}.at(item.pos)); });
-    };
-    std::vector<EntityId> displacedMinerals;
-    for (const auto& [id, mineral]: minerals.all()) {
-        if (overlapsChest(mineral.getCollisionBounds()))
-            displacedMinerals.push_back(id);
-    }
-    for (const auto id: displacedMinerals) removeMineral(id);
-    std::erase_if(combat.enemies, [&](const auto& entry) { return overlapsChest(entry.second.bounds(entry.second.getPosition())); });
-    std::erase_if(combat.traps, [&](const auto& entry) { return overlapsChest(CollisionBox{16, entry.second.data.type == TrapType::Spikes ? 16 : 8}.at(entry.second.data.pos)); });
-}
-
-void DungeonRoom::restoreChests(const std::vector<FurnitureData>& furniture, const std::map<uint32_t, std::map<uint8_t, Stack>>& inventories, const std::vector<LootData>& loot) {
-    auto preparedSpace = space;
-    preparedSpace.clearOccupants();
-    preparedSpace.setObstacles({});
-    ChestManager preparedChests;
-    for (const auto& item: furniture) {
-        if (item.type != FurnitureId::Chest)
-            continue;
-        const auto contents = inventories.find(item.id);
-        if (contents == inventories.end() || !preparedChests.place(item.id, item.pos, preparedSpace, contents->second))
-            throw std::runtime_error("Invalid saved chest furniture or contents");
-    }
-    GroundItems preparedItems;
-    preparedItems.restoreItems(loot);
-    clearChestOverlaps(furniture);
-    space = std::move(preparedSpace);
-    chests = std::move(preparedChests);
-    storageItems = std::move(preparedItems);
 }

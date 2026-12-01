@@ -1,5 +1,7 @@
 #include "player_record.h"
 
+#include "server_constants.h"
+
 #include <algorithm>
 #include <cstddef>
 #include <limits>
@@ -21,7 +23,7 @@ const Player& PlayerRecord::getPlayer() const { return player; }
 
 void PlayerRecord::connect(const std::shared_ptr<OutQueue>& newOutput) {
     if (!newOutput)
-        throw std::invalid_argument("A connected player needs an output");
+        throw std::invalid_argument(server_constants::A_CONNECTED_PLAYER_NEEDS_AN_OUTPUT);
     output = newOutput;
     player.setMovement(Direction::None);
     player.closeChest();
@@ -73,8 +75,8 @@ void PlayerRecord::publishStatus(ServerStatus& status) {
     const auto messagesEnd = chatMessages.begin() + static_cast<std::ptrdiff_t>(messageCount);
     status.localPlayer.newMessages.assign(chatMessages.begin(), messagesEnd);
     try {
-        output->push(status);
-        chatMessages.erase(chatMessages.begin(), messagesEnd);
+        if (output->try_push(status))
+            chatMessages.erase(chatMessages.begin(), messagesEnd);
     } catch (const ClosedQueue&) {
 
     }

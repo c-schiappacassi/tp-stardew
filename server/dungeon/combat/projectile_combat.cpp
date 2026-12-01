@@ -4,10 +4,12 @@
 #include <cmath>
 
 #include "dungeon/dungeon_room.h"
+#include "dungeon/enemies/enemy_generator.h"
 #include "dungeon/enemies/enemy_navigation.h"
+#include "entities/entity_id_generator.h"
 #include "player/player_manager.h"
 
-#include "combat_context.h"
+#include "combat_types.h"
 #include "combat_damage.h"
 
 namespace {

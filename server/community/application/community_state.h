@@ -3,7 +3,12 @@
 #include <string>
 
 #include "community_rewards.h"
-#include "dtos.h"
+
+#include <utility>
+#include "dtos/community_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 
 class PlayerSnapshot;
 

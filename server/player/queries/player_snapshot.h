@@ -5,17 +5,16 @@
 
 #include "entities/collision_box.h"
 
-#include "dtos.h"
+#include <string>
+#include "dtos/interior_dtos.h"
+#include "dtos/inventory_dtos.h"
+#include "dtos/player_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
+#include "player/player_types.h"
 
 class Player;
-struct PlayerConfig;
-
-struct PlayerVitalsData {
-    uint16_t health;
-    uint16_t maxHealth;
-    uint16_t energy;
-    uint16_t maxEnergy;
-};
 
 class PlayerSnapshot {
     PlayerData data;
@@ -31,7 +30,7 @@ class PlayerSnapshot {
     bool attackable;
     bool resting;
     bool sleeping;
-    bool selectedTool;
+    bool selectedTool = false;
     uint16_t swordDamage;
     uint16_t swordRange;
     uint16_t miningPower;
@@ -40,6 +39,7 @@ class PlayerSnapshot {
 public:
     PlayerSnapshot(const Player& player, const PlayerConfig& config,std::chrono::steady_clock::time_point readyAt);
 
+    const std::string& getCharacterName() const;
     const PlayerVitalsData& getVitals() const;
     uint8_t getInventoryCapacity() const;
     const Position& getPosition() const;

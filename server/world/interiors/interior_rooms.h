@@ -1,25 +1,35 @@
 #pragma once
 
+#include <ranges>
+#include <variant>
 #include <vector>
 
-#include "interior.h"
+#include "interior_player.h"
+#include "interior_town.h"
 
 class InteriorRooms {
 private:
-    std::vector<Interior> rooms;
+    using Room = std::variant<InteriorPlayer, InteriorTown>;
+    using RoomView = std::ranges::transform_view<std::ranges::ref_view<const std::vector<Room>>,
+        const Interior& (*)(const Room&)>;
+    std::vector<Room> rooms;
 
-    Interior* find(const InteriorLocation& location);
-    Interior* roomFor(const PlayerSnapshot& player);
-    const Interior* roomFor(const PlayerSnapshot& player) const;
+    static const Interior& commonRoom(const Room& room);
+    bool add(const InteriorLayout& layout, EntityIdGenerator& ids);
+    Room* findRoom(const InteriorLocation& location);
+    const Room* findRoom(const InteriorLocation& location) const;
+    Room* roomFor(const PlayerSnapshot& player);
+    const Room* roomFor(const PlayerSnapshot& player) const;
+    const InteriorPlayer* houseFor(const InteriorLocation& location) const;
+    InteriorPlayer* houseFor(const PlayerSnapshot& player);
+    const InteriorPlayer* houseFor(const PlayerSnapshot& player) const;
 
 public:
-    using const_iterator = std::vector<Interior>::const_iterator;
-
     bool initialize(const std::vector<InteriorLayout>& layouts, EntityIdGenerator& ids);
+    bool initializeTown(const std::vector<InteriorLayout>& layouts, EntityIdGenerator& ids);
     const Interior* find(const InteriorLocation& location) const;
-    const_iterator begin() const;
-    const_iterator end() const;
-    bool canWalk(const InteriorLocation& location, const CollisionBounds& bounds) const;
+    RoomView all() const;
+
     bool canMove(const PlayerSnapshot& player, const Position& next) const;
     bool useBed(PlayerManager& players, uint16_t playerId) const;
     std::optional<WorldLocation> recoveryFor(const PlayerSnapshot& player, uint16_t playerId) const;

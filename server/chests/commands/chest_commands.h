@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-#include "chest_action.h"
+#include "chests/chest_types.h"
 
 class Chest;
 class PlayerManager;

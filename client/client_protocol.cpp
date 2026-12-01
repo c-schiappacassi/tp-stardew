@@ -7,91 +7,8 @@
 #include <utility>
 
 #include "constants.h"
-#include "furniture_data.h"
+#include "furniture_utils.h"
 #include "protocol_errors.h"
-
-namespace {
-constexpr uint8_t BUNDLE_COUNT = 5;
-constexpr uint8_t REQUIREMENT_LIMIT = 10;
-constexpr uint8_t SEED_COUNT = 4;
-
-void requireCommunity(bool condition, const char* message) {
-    if (!condition) throw ProtocolError(message);
-}
-
-bool receiveCommunityFlag(ProtocolBase& in) {
-    const auto value = in.receiveUint8();
-    requireCommunity(value <= 1, "Invalid community flag");
-    return value != 0;
-}
-
-uint8_t receiveCommunityCount(ProtocolBase& in, uint8_t limit) {
-    const auto value = in.receiveUint8();
-    requireCommunity(value <= limit, "Too many community entries");
-    return value;
-}
-
-void validateCommunityQuality(Quality quality) {
-    switch (quality) {
-        case Quality::None:
-        case Quality::Base:
-        case Quality::Good:
-        case Quality::Excellent:
-        case Quality::Incredible:
-        case Quality::Perfect:
-            return;
-    }
-    throw ProtocolError("Invalid community item quality");
-}
-
-void validateCommunityStacks(const std::vector<Stack>& items) {
-    requireCommunity(items.size() <= SEED_COUNT, "Too many community reward items");
-    for (const auto& stack : items) {
-        requireCommunity(stack.quantity != 0, "Empty community reward stack");
-        validateCommunityQuality(stack.qual);
-    }
-}
-
-void validateDonationKind(DonationKind kind) {
-    requireCommunity(kind <= DonationKind::Coins, "Invalid donation kind");
-}
-
-void validateCommunityState(const CommunityStateData& state) {
-    requireCommunity(state.bundles.size() <= BUNDLE_COUNT, "Too many community bundles");
-    requireCommunity(state.discount <= MarketDiscount::Active, "Invalid community discount");
-    requireCommunity(!state.canDonate || (state.insideCenter && !state.completed), "Invalid donation availability");
-    requireCommunity(state.coinsDonated <= state.coinsRequired, "Invalid community coins");
-    if (state.available) {
-        requireCommunity(state.bundles.size() == BUNDLE_COUNT && state.coinsRequired != 0,
-                "Incomplete community state");
-    }
-    std::set<CommunityBundle> seen;
-    for (const auto& bundle : state.bundles) {
-        requireCommunity(bundle.id <= CommunityBundle::Money && seen.insert(bundle.id).second,
-                "Invalid community bundle");
-        requireCommunity(!bundle.rewardGranted || bundle.completed, "Reward granted for an incomplete bundle");
-        requireCommunity(bundle.items.size() <= REQUIREMENT_LIMIT, "Too many community requirements");
-        for (const auto& item : bundle.items) {
-            requireCommunity(item.required != 0 && item.donated <= item.required, "Invalid community requirement");
-            validateCommunityQuality(item.minimumQuality);
-        }
-        validateCommunityStacks(bundle.reward.items);
-    }
-    if (state.completed) {
-        requireCommunity(state.available && std::all_of(state.bundles.begin(), state.bundles.end(),
-            [](const auto& bundle) { return bundle.completed; }), "Invalid completed community state");
-    }
-    validateCommunityStacks(state.pendingItems);
-    if (state.lastDonation) {
-        const auto& receipt = *state.lastDonation;
-        validateDonationKind(receipt.kind);
-        requireCommunity(receipt.error <= CommunityDonationError::InvalidSlot, "Invalid donation result");
-        requireCommunity(receipt.error == CommunityDonationError::None ? receipt.accepted != 0 : receipt.accepted == 0,
-                "Invalid accepted donation amount");
-    }
-}
-}
-
 
 ClientProtocol::ClientProtocol(Socket&& socket) : base(std::move(socket)) {}
 
@@ -183,7 +100,7 @@ LootData ClientProtocol::receiveLootData() {
     loot.quality = static_cast<Quality>(base.receiveUint8());
     loot.kind = static_cast<LootKind>(base.receiveUint8());
     if (loot.id == 0 || loot.quantity == 0 || loot.kind > LootKind::Gold) {
-        throw ProtocolError("Invalid ground item");
+        throw ProtocolError(PROTOCOL_INVALID_GROUND_ITEM_MSG);
     }
     return loot;
 }
@@ -256,7 +173,7 @@ PlayerData ClientProtocol::receivePlayerData() {
     data.hairColor = receiveColor();
     data.pantsColor = receiveColor();
     data.currentZone = static_cast<Zone>(base.receiveUint8());
-    if (data.currentZone > Zone::InsideHouse) throw ProtocolError("Unknown zone");
+    if (data.currentZone > Zone::InsideHouse) throw ProtocolError(PROTOCOL_UNKNOWN_ZONE_MSG);
     if (data.currentZone == Zone::Dungeon) {
         data.dungeonLevel = base.receiveUint8();
     }
@@ -265,7 +182,7 @@ PlayerData ClientProtocol::receivePlayerData() {
         inside.interior_id = static_cast<InteriorId>(base.receiveUint8());
         inside.house_index = base.receiveUint8();
         if (inside.interior_id > InteriorId::ComunityCenter) {
-            throw ProtocolError("Unknown interior");
+            throw ProtocolError(PROTOCOL_UNKNOWN_INTERIOR_MSG);
         }
         data.interior = inside;
     }
@@ -318,7 +235,7 @@ PlayerDataLocal ClientProtocol::receivePlayerDataLocal() {
     localData.openChest = receiveOpenChest();
     if (localData.openChest) {
         if (!hasChest(localData.zoneData, localData.openChest->id)) {
-            throw ProtocolError("Open chest does not belong to the player zone");
+            throw ProtocolError(PROTOCOL_OPEN_CHEST_DOES_NOT_BELONG_TO_THE_PLAYER_ZONE_MSG);
         }
     }
     return localData;
@@ -365,7 +282,7 @@ FurnitureData ClientProtocol::receiveFurnitureData() {
     f.type = static_cast<FurnitureId>(base.receiveUint8());
     f.dir = static_cast<Direction>(base.receiveUint8());
     if (f.id == 0 || f.type > FurnitureId::Chest || f.dir > Direction::Right)
-        throw ProtocolError("Invalid furniture");
+        throw ProtocolError(PROTOCOL_INVALID_FURNITURE_MSG);
     return f;
 }
 
@@ -377,7 +294,7 @@ std::vector<FurnitureData> ClientProtocol::receiveFurniture() {
     for (uint16_t i = 0; i < count; ++i) {
         auto item = receiveFurnitureData();
         if (!ids.insert(item.id).second)
-            throw ProtocolError("Duplicate furniture identifier");
+            throw ProtocolError(PROTOCOL_DUPLICATE_FURNITURE_IDENTIFIER_MSG);
         result.push_back(item);
     }
     return result;
@@ -387,7 +304,7 @@ InteriorData ClientProtocol::receiveInteriorData() {
     InteriorData in;
     in.interior_id = static_cast<InteriorId>(base.receiveUint8());
     if (in.interior_id > InteriorId::ComunityCenter) {
-        throw ProtocolError("Unknown interior");
+        throw ProtocolError(PROTOCOL_UNKNOWN_INTERIOR_MSG);
     }
     in.house_index = base.receiveUint8();
     in.furniture = receiveFurniture();
@@ -402,7 +319,7 @@ ZoneData ClientProtocol::receiveZoneData(Zone currentZone) {
         case Zone::Town:    return ZoneData{std::monostate{}};
         case Zone::InsideHouse: return ZoneData{receiveInteriorData()};
     }
-    throw ProtocolError("Unknown ZoneData");
+    throw ProtocolError(PROTOCOL_UNKNOWN_ZONEDATA_MSG);
 }
 
 // SENDERS
@@ -494,7 +411,6 @@ void ClientProtocol::send(const InteractDTO& dto) {
 void ClientProtocol::send(const DonateDTO& dto) {
     MessageBuffer out;
     out.putUint8(static_cast<uint8_t>(MessageType::Donate));
-    validateDonationKind(dto.kind);
     out.putString(dto.userName);
     out.putUint8(static_cast<uint8_t>(dto.kind));
     out.putUint8(dto.slot);
@@ -585,7 +501,7 @@ void ClientProtocol::send(const CloseChestDTO& dto) {
 std::optional<OpenChestData> ClientProtocol::receiveOpenChest() {
     const auto present = base.receiveUint8();
     if (present > 1)
-        throw ProtocolError("Invalid open chest flag");
+        throw ProtocolError(PROTOCOL_INVALID_OPEN_CHEST_FLAG_MSG);
     if (present == 0)
         return std::nullopt;
     OpenChestData chest;
@@ -593,13 +509,13 @@ std::optional<OpenChestData> ClientProtocol::receiveOpenChest() {
     chest.capacity = base.receiveUint8();
     const auto count = base.receiveUint8();
     if (chest.id == 0 || chest.capacity != CHEST_INVENTORY_CAPACITY || count > chest.capacity) {
-        throw ProtocolError("Invalid open chest");
+        throw ProtocolError(PROTOCOL_INVALID_OPEN_CHEST_MSG);
     }
     for (uint8_t i = 0; i < count; ++i) {
         const auto slot = base.receiveUint8();
         const auto stack = receiveStack();
         if (slot >= chest.capacity || stack.quantity == 0 || stack.quantity > INVENTORY_STACK_LIMIT || stack.qual > Quality::Perfect || !chest.items.emplace(slot, stack).second) {
-            throw ProtocolError("Invalid chest slot");
+            throw ProtocolError(PROTOCOL_INVALID_CHEST_SLOT_MSG);
         }
     }
     return chest;
@@ -621,10 +537,6 @@ void ClientProtocol::send(const CheckCodeDTO& dto) {
 }
 
 // RECEIVERS
-
-// ServerStatus { status, errorMsg, successMsg, gameId, playerId, worldId,
-//                players, localPlayer, dayEnded, dayConfirmationRequired, timeOfDayMinutes,
-//                gameCompleted, community }
 
 void ClientProtocol::recv(ServerStatus& status) {
     status.status = static_cast<StatusCode>(base.receiveUint8());
@@ -650,10 +562,8 @@ void ClientProtocol::recv(ServerStatus& status) {
     status.dayConfirmationRequired = base.receiveUint8() != 0;
     status.timeOfDayMinutes = base.receiveUint16();
     status.gameCompleted = base.receiveUint8() != 0;
-    status.community = receiveCommunityState();
+    status.completedBundles = base.receiveUint8();
 }
-
-// qtStatus { status, errorMsg, successMsg, games }
 
 void ClientProtocol::recv(qtStatus& status) {
     status.status = static_cast<StatusCode>(base.receiveUint8());
@@ -676,14 +586,14 @@ void ClientProtocol::recv(qtStatus& status) {
 NpcData ClientProtocol::receiveNpcData() {
     const Position pos = receivePosition();
     const auto id = static_cast<NpcId>(base.receiveUint8());
-    if (id > NpcId::Clint) throw ProtocolError("Unknown NPC");
+    if (id > NpcId::Clint) throw ProtocolError(PROTOCOL_UNKNOWN_NPC_MSG);
     return NpcData{pos, id};
 }
 
 InteriorBackgroundData ClientProtocol::receiveInteriorBackground() {
     const Position pos = receivePosition();
     const auto id = static_cast<InteriorId>(base.receiveUint8());
-    if (id > InteriorId::ComunityCenter) throw ProtocolError("Unknown interior");
+    if (id > InteriorId::ComunityCenter) throw ProtocolError(PROTOCOL_UNKNOWN_INTERIOR_MSG);
 
     InteriorBackgroundData interior{pos, id, std::nullopt};
     if (base.receiveUint8() != 0) interior.npc = receiveNpcData();
@@ -691,11 +601,10 @@ InteriorBackgroundData ClientProtocol::receiveInteriorBackground() {
 }
 
 BackgroundData ClientProtocol::receiveBackgroundData() {
-    constexpr uint32_t MAX_FLOOR = 1024 * 1024;
     BackgroundData bg;
 
     const uint32_t nFloor = base.receiveUint32();
-    if (nFloor > MAX_FLOOR) throw ProtocolError("floor too large");
+    if (nFloor > PROTOCOL_MAX_FLOOR) throw ProtocolError(PROTOCOL_FLOOR_TOO_LARGE_MSG);
     bg.floor.reserve(nFloor);
     for (uint32_t i = 0; i < nFloor; ++i) {
         TileData t;
@@ -717,7 +626,7 @@ BackgroundData ClientProtocol::receiveBackgroundData() {
         piece.pos = receivePosition();
         piece.id = static_cast<FramePieceId>(base.receiveUint8());
         if (piece.id > FramePieceId::DungeonTopWallEndLeft) {
-            throw ProtocolError("Unknown frame piece");
+            throw ProtocolError(PROTOCOL_UNKNOWN_FRAME_PIECE_MSG);
         }
         bg.frame.push_back(piece);
     }
@@ -743,7 +652,7 @@ BackgroundData ClientProtocol::receiveBackgroundData() {
         portal.pos = receivePosition();
         portal.id = static_cast<PortalId>(base.receiveUint8());
         if (portal.id > PortalId::MineToFarm) {
-            throw ProtocolError("Unknown portal type");
+            throw ProtocolError(PROTOCOL_UNKNOWN_PORTAL_TYPE_MSG);
         }
         bg.portals.push_back(portal);
     }
@@ -767,58 +676,3 @@ void ClientProtocol::recv(ConstMapData& map) {
     map.town    = receiveBackgroundData();
 }
 
-std::vector<Stack> ClientProtocol::receiveCommunityStacks() {
-    const auto count = receiveCommunityCount(base, SEED_COUNT);
-    std::vector<Stack> items;
-    for (uint8_t i = 0; i < count; ++i) items.push_back(receiveStack());
-    return items;
-}
-
-CommunityStateData ClientProtocol::receiveCommunityState() {
-    CommunityStateData state;
-    state.available = receiveCommunityFlag(base);
-    state.insideCenter = receiveCommunityFlag(base);
-    state.canDonate = receiveCommunityFlag(base);
-    state.completed = receiveCommunityFlag(base);
-    state.discount = static_cast<MarketDiscount>(base.receiveUint8());
-    const auto count = receiveCommunityCount(base, BUNDLE_COUNT);
-    for (uint8_t i = 0; i < count; ++i) {
-        CommunityBundleData bundle;
-        bundle.id = static_cast<CommunityBundle>(base.receiveUint8());
-        bundle.completed = receiveCommunityFlag(base);
-        bundle.rewardGranted = receiveCommunityFlag(base);
-        const auto items = receiveCommunityCount(base, REQUIREMENT_LIMIT);
-        for (uint8_t item = 0; item < items; ++item) {
-            const auto id = static_cast<ItemId>(base.receiveUint16());
-            const auto donated = base.receiveUint32();
-            const auto required = base.receiveUint32();
-            const auto quality = static_cast<Quality>(base.receiveUint8());
-            bundle.items.push_back({id, donated, required, quality});
-        }
-        bundle.reward.items = receiveCommunityStacks();
-        bundle.reward.coins = base.receiveUint32();
-        bundle.reward.cows = base.receiveUint8();
-        bundle.reward.chickens = base.receiveUint8();
-        bundle.reward.statsBonusPercent = base.receiveUint8();
-        bundle.reward.marketDiscountNextDay = receiveCommunityFlag(base);
-        state.bundles.push_back(std::move(bundle));
-    }
-    state.coinsDonated = base.receiveUint32();
-    state.coinsRequired = base.receiveUint32();
-    state.combat = {receiveCommunityFlag(base), receiveCommunityFlag(base),
-                    receiveCommunityFlag(base), receiveCommunityFlag(base)};
-    state.pendingItems = receiveCommunityStacks();
-    const auto high = base.receiveUint32();
-    state.pendingCoins = (static_cast<uint64_t>(high) << 32) | base.receiveUint32();
-    if (receiveCommunityFlag(base)) {
-        CommunityDonationReceipt receipt;
-        receipt.requestId = base.receiveUint32();
-        receipt.kind = static_cast<DonationKind>(base.receiveUint8());
-        receipt.slot = base.receiveUint8();
-        receipt.error = static_cast<CommunityDonationError>(base.receiveUint8());
-        receipt.accepted = base.receiveUint32();
-        state.lastDonation = receipt;
-    }
-    validateCommunityState(state);
-    return state;
-}

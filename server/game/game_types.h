@@ -1,10 +1,17 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 
-#include "dtos.h"
+#include "dtos/command_dtos.h"
+#include "dtos/map_dtos.h"
+#include "dtos/player_dtos.h"
+#include "dtos/response_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 #include "queue.h"
 
 struct PlayerCommand {
@@ -12,6 +19,7 @@ struct PlayerCommand {
     std::shared_ptr<CommandDTO> command;
 };
 
+using PlayerRegistration = std::function<void(const PlayerDataLocal&)>;
 using OutQueue = Queue<ServerStatus>;
 
 enum class CommandSubmission {

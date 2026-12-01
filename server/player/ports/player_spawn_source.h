@@ -2,7 +2,7 @@
 #include <cstdint>
 #include <optional>
 
-#include "world/world_location.h"
+#include "world/world_types.h"
 class PlayerSnapshot;
 class PlayerSpawnSource {
 public:

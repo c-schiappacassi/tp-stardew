@@ -3,7 +3,7 @@
 #include <chrono>
 
 #include "chests/chest_manager.h"
-#include "chests/loading/chest_spawn.h"
+#include "chests/chest_types.h"
 #include "entities/placement/placement_space.h"
 #include "items/ground_items.h"
 

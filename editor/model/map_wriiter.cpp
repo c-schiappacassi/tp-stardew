@@ -31,11 +31,7 @@ std::optional<TilePosition> portalDoor(const ZoneMap& zone, PortalId portal) {
     return std::nullopt;
 }
 
-EditorZoneData toZoneData(const ZoneMap& zone) {
-    EditorZoneData data{};
-    data.width = zone.getWidth();
-    data.height = zone.getHeight();
-
+void fillBackground(const ZoneMap& zone, EditorZoneData& data) {
     const std::vector<bool> walkable = bakedWalkability(zone);
     data.background.reserve(walkable.size());
     for (int y = 0; y < data.height; ++y) {
@@ -44,7 +40,9 @@ EditorZoneData toZoneData(const ZoneMap& zone) {
                                        walkable[static_cast<std::size_t>(y * data.width + x)]});
         }
     }
+}
 
+void fillElements(const ZoneMap& zone, EditorZoneData& data) {
     for (const PlacedElement& placed: zone.getElements()) {
         switch (placed.element.kind) {
             case ElementKind::Building: {
@@ -63,7 +61,9 @@ EditorZoneData toZoneData(const ZoneMap& zone) {
                 break;
         }
     }
+}
 
+void fillLockedTiles(const ZoneMap& zone, EditorZoneData& data) {
     for (int y = 0; y < data.height; ++y) {
         for (int x = 0; x < data.width; ++x) {
             if (zone.isLocked(x, y)) {
@@ -71,7 +71,9 @@ EditorZoneData toZoneData(const ZoneMap& zone) {
             }
         }
     }
+}
 
+void fillFixedDoors(const ZoneMap& zone, EditorZoneData& data) {
     for (const auto& [key, door]: zone.getFixedDoors()) {
         const TilePosition position{door.first, door.second};
         if (key == "door_town") {
@@ -82,6 +84,17 @@ EditorZoneData toZoneData(const ZoneMap& zone) {
             data.doorMines = position;
         }
     }
+}
+
+EditorZoneData toZoneData(const ZoneMap& zone) {
+    EditorZoneData data{};
+    data.width = zone.getWidth();
+    data.height = zone.getHeight();
+
+    fillBackground(zone, data);
+    fillElements(zone, data);
+    fillLockedTiles(zone, data);
+    fillFixedDoors(zone, data);
     return data;
 }
 

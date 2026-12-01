@@ -2,15 +2,14 @@
 
 #include <vector>
 
-#include "chat/chat_command_context.h"
-#include "chat/commands/cheat_command.h"
-#include "chat/commands/community_command.h"
-#include "dtos.h"
+#include "chat/chat_types.h"
 
-struct CommunityDonationReply {
-    CommunityDonationReceipt receipt;
-    std::vector<ChatMessageData> messages;
-};
+#include "dtos/command_dtos.h"
+#include "dtos/community_dtos.h"
+#include "dtos/player_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 
 class CommunityChatService {
 public:

@@ -1,33 +1,35 @@
 #include "inventory.h"
 
+#include "server_constants.h"
+
 #include <algorithm>
 #include <stdexcept>
 #include <utility>
 
-namespace {
-bool validStack(const Stack& stack) {
+bool Inventory::validStack(const Stack& stack) {
     const auto item = stack.item_id;
     const bool knownItem = (item >= ItemId::Pickaxe && item <= ItemId::Sword) || (item >= ItemId::StrawberrySeed && item <= ItemId::PumpkinSeed) ||
         (item >= ItemId::Strawberry && item <= ItemId::Pumpkin) || (item >= ItemId::Coal && item <= ItemId::Gold) || (item >= ItemId::Milk && item <= ItemId::Egg) ||
         (item >= ItemId::Chest && item <= ItemId::BrownArmCouch);
     return knownItem && stack.quantity != 0 && stack.qual <= Quality::Perfect;
 }
-}  // namespace
+
+bool Inventory::isTool(ItemId item) {
+    return item == ItemId::Pickaxe || item == ItemId::WateringCan ||
+        item == ItemId::Shovel || item == ItemId::Sword;
+}
 
 uint16_t Inventory::getStackLimit(ItemId item) const {
-    const bool isTool =
-        item == ItemId::Pickaxe ||
-        item == ItemId::WateringCan ||
-        item == ItemId::Shovel ||
-        item == ItemId::Sword;
-
-    return isTool ? 1 : stackLimit;
+    if (isTool(item)) {
+        return 1;
+    }
+    return stackLimit;
 }
 
 Inventory::Inventory(uint8_t capacity, uint16_t stackLimit):capacity(capacity), stackLimit(stackLimit) {
     if (capacity == 0 || stackLimit == 0) {
         throw std::invalid_argument(
-            "Capacity and limit must be greater than zero");
+            server_constants::CAPACITY_AND_LIMIT_MUST_BE_GREATER_THAN_ZERO);
     }
 }
 
@@ -56,18 +58,20 @@ uint16_t Inventory::addUpTo(const Stack& stack) {
     const auto amount = static_cast<uint16_t>(std::min<uint32_t>(
         stack.quantity, availableSpace(stack)));
     if (amount != 0) {
-        add(Stack{stack.item_id, amount, stack.qual});
+        insert(Stack{stack.item_id, amount, stack.qual});
     }
     return amount;
 }
 
 bool Inventory::add(const Stack& stack) {
-    const Stack incoming = stack;
-
-    if (!canAdd(incoming)) {
+    if (!canAdd(stack)) {
         return false;
     }
+    insert(stack);
+    return true;
+}
 
+void Inventory::insert(Stack incoming) {
     const uint16_t limit = getStackLimit(incoming.item_id);
     uint16_t remaining = incoming.quantity;
 
@@ -82,7 +86,7 @@ bool Inventory::add(const Stack& stack) {
         remaining -= amount;
 
         if (remaining == 0) {
-            return true;
+            return;
         }
     }
 
@@ -98,8 +102,6 @@ bool Inventory::add(const Stack& stack) {
         slots.emplace(slot,Stack{incoming.item_id, amount, incoming.qual});
         remaining -= amount;
     }
-
-    return true;
 }
 
 bool Inventory::remove(uint8_t slot, uint16_t quantity) {
@@ -115,6 +117,14 @@ bool Inventory::remove(uint8_t slot, uint16_t quantity) {
         slots.erase(it);
     }
 
+    return true;
+}
+
+bool Inventory::clearSlot(uint8_t slot) {
+    const auto it = slots.find(slot);
+    if (it == slots.end() || isTool(it->second.item_id))
+        return false;
+    slots.erase(it);
     return true;
 }
 
@@ -135,7 +145,10 @@ bool Inventory::transferTo(Inventory& destination, uint8_t slot, uint16_t quanti
 
 const Stack* Inventory::getSlot(uint8_t slot) const {
     const auto it = slots.find(slot);
-    return it == slots.end() ? nullptr : &it->second;
+    if (it == slots.end()) {
+        return nullptr;
+    }
+    return &it->second;
 }
 
 uint8_t Inventory::getCapacity() const {
@@ -149,7 +162,7 @@ const std::map<uint8_t, Stack>& Inventory::getItems() const {
 void Inventory::restoreSlots(const std::map<uint8_t, Stack>& saved) {
     for (const auto& [slot, stack] : saved) {
         if (slot >= capacity || !validStack(stack) || stack.quantity > getStackLimit(stack.item_id)) {
-            throw std::invalid_argument("Invalid saved inventory slot");
+            throw std::invalid_argument(server_constants::INVALID_SAVED_INVENTORY_SLOT);
         }
     }
     slots = saved;

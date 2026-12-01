@@ -10,11 +10,10 @@ target_sources(taller_server_core
         dungeon/combat/dungeon_combat.cpp
         dungeon/combat/combat_damage.cpp
         dungeon/combat/enemy_defeat.cpp
-        dungeon/combat/sword_combat.cpp
         dungeon/combat/enemy_behavior.cpp
         dungeon/combat/projectile_combat.cpp
         dungeon/combat/trap_combat.cpp
-        config/combat_toml_reader.cpp
+        config/interior_toml_reader.cpp
         network/acceptor.cpp
         network/client_handler.cpp
         network/client_sender.cpp
@@ -23,6 +22,7 @@ target_sources(taller_server_core
         player/chat/player_gifts.cpp
         chat/chat_command_parser.cpp
         chat/cheat_chat.cpp
+        community/community_manager.cpp
         community/domain/community_bundle.cpp
         community/domain/community_config.cpp
         community/domain/community_center.cpp
@@ -31,9 +31,8 @@ target_sources(taller_server_core
         community/application/community_state.cpp
         community/chat/community_chat.cpp
         community/chat/community_messages.cpp
-        persistence/community_persistence.cpp
+        persistence/community_center/community_persistence.cpp
         player/chat/player_chat_commands.cpp
-        config/community_toml_reader.cpp
         commerce/commerce_manager.cpp
         commerce/chat/merchant_chat.cpp
         commerce/market_prices.cpp
@@ -63,13 +62,16 @@ target_sources(taller_server_core
         dungeon/contracts/enemy_definition.cpp
         dungeon/rooms/dungeon_rooms.cpp
         dungeon/interactions/dungeon_interactions.cpp
-        dungeon/persistence/dungeon_persistence.cpp
         dungeon/dungeon_manager.cpp
         entities/entity_id_generator.cpp
         entities/collision_box.cpp
         entities/collision_bounds.cpp
+        entities/furniture_manager.cpp
         world/interactions/world_interactions.cpp
         world/interiors/interior.cpp
+        world/interiors/interior_player.cpp
+        world/interiors/interior_town.cpp
+        world/interiors/interior_furniture_position.cpp
         world/interiors/interior_layout.cpp
         world/interiors/interior_rooms.cpp
         world/loading/map_converter.cpp
@@ -128,31 +130,32 @@ target_sources(taller_server_core
         player/ports/movement_rules.cpp
         player/ports/player_interactions.cpp
         player/ports/zone_data_source.cpp
-        config/game_toml_reader.cpp
         config/toml_helpers.cpp
-        config/death_toml_reader.cpp
-        config/shop_toml_reader.cpp
-        config/dungeon_toml_reader.cpp
-        config/town_toml_reader.cpp
-        config/farm_toml_reader.cpp
         persistence/persistence_serializer.cpp
+        persistence/utils/serialization_utils.cpp
+        persistence/utils/deserialization_utils.cpp
+        persistence/farm/farm_serializer.cpp
+        persistence/farm/farm_deserializer.cpp
+        persistence/player/player_serializer.cpp
+        persistence/player/player_deserializer.cpp
+        persistence/community_center/community_center_serializer.cpp
+        persistence/community_center/community_center_deserializer.cpp
         persistence/persistence_deserializer.cpp
         persistence/persistence_reader.cpp
         persistence/persistence_writer.cpp
         persistence/persistence_manager.cpp
     PUBLIC
     # .h files
+        server_constants.h
         dungeon/enemies/enemy.h
         dungeon/contracts/enemy_definition.h
         dungeon/enemies/enemy_generator.h
         dungeon/enemies/enemy_navigation.h
         dungeon/combat/dungeon_combat.h
         dungeon/combat/combat_progress.h
-        dungeon/combat/room_combat.h
-        dungeon/combat/combat_context.h
+        dungeon/combat/combat_types.h
         dungeon/combat/combat_damage.h
         dungeon/combat/enemy_defeat.h
-        dungeon/combat/sword_combat.h
         dungeon/combat/enemy_behavior.h
         dungeon/combat/projectile_combat.h
         dungeon/combat/trap_combat.h
@@ -174,6 +177,7 @@ target_sources(taller_server_core
         chat/services/community_chat_service.h
         chat/chat_command_parser.h
         chat/cheat_chat.h
+        community/community_manager.h
         community/domain/community_bundle.h
         community/domain/community_config.h
         community/domain/community_progress.h
@@ -185,9 +189,8 @@ target_sources(taller_server_core
         community/application/community_state.h
         community/chat/community_chat.h
         community/chat/community_messages.h
-        persistence/community_persistence.h
-        persistence/community_save_data.h
-        config/community_toml_reader.h
+        persistence/community_center/community_persistence.h
+        persistence/community_center/community_save_data.h
         commerce/commerce_manager.h
         commerce/chat/merchant_chat.h
         commerce/catalog/merchant_catalog.h
@@ -205,53 +208,56 @@ target_sources(taller_server_core
         player/sessions/player_record.h
         player/sessions/player_roster.h
         inventory/inventory.h
+        chests/chest_types.h
         chests/chest.h
         chests/chest_manager.h
         chests/rooms/chest_room.h
-        chests/loading/chest_spawn.h
         chests/queries/chest_snapshot.h
         chests/commands/chest_commands.h
-        chests/commands/chest_action.h
         chests/interactions/chest_interactions.h
         items/ground_items.h
+        player/player_types.h
+        player/queries/player_query_types.h
         player/queries/player_snapshot.h
-        player/commands/player_action.h
         player/player.h
         player/state/player_activity.h
         player/state/player_location.h
         player/state/player_vitals.h
+        entities/entity_types.h
         entities/entity_id.h
         entities/collision_box.h
         entities/collision_bounds.h
         entities/entity_dimensions.h
+        entities/furniture_manager.h
         dungeon/dungeon_room.h
         dungeon/mining/mineral.h
         dungeon/rooms/dungeon_rooms.h
         dungeon/interactions/dungeon_interactions.h
-        dungeon/persistence/dungeon_persistence.h
         dungeon/contracts/dungeon_entrance.h
         dungeon/dungeon_manager.h
         entities/entity_id_generator.h
         dungeon/dungeon_config.h
         player/player_config.h
-        world/contracts/world_setup.h
+        world/loading/world_loading_types.h
         world/interactions/world_interactions.h
         world/interiors/interior.h
+        world/interiors/interior_player.h
+        world/interiors/interior_town.h
         world/interiors/interior_layout.h
+        world/interiors/interior_furniture_position.h
         world/interiors/interior_rooms.h
         world/loading/map_converter.h
         world/loading/world_loader.h
         world/persistence/world_persistence.h
         world/queries/world_queries.h
         world/travel/world_travel.h
-        world/world_location.h
         world/world_manager.h
         world/zone_map.h
         player/sessions/player_factory.h
         player/player_manager.h
         player/time/day_cycle.h
+        town/town_types.h
         town/town_map.h
-        player/ports/combatant.h
         player/ports/movement_rules.h
         player/ports/zone_data_source.h
         player/ports/player_interactions.h
@@ -301,16 +307,18 @@ target_sources(taller_server_core
         game/time/game_clock.h
         player/ports/player_spawn_source.h
         farm/loading/farm_layout.h
-        config/game_toml_reader.h
-        config/combat_toml_reader.h
-        config/game_config.h
+        config/config_types.h
         config/toml_helpers.h
-        config/death_toml_reader.h
-        config/shop_toml_reader.h
-        config/dungeon_toml_reader.h
-        config/town_toml_reader.h
-        config/farm_toml_reader.h
+        config/interior_toml_reader.h
         persistence/persistence_serializer.h
+        persistence/utils/serialization_utils.h
+        persistence/utils/deserialization_utils.h
+        persistence/farm/farm_serializer.h
+        persistence/farm/farm_deserializer.h
+        persistence/player/player_serializer.h
+        persistence/player/player_deserializer.h
+        persistence/community_center/community_center_serializer.h
+        persistence/community_center/community_center_deserializer.h
         persistence/persistence_deserializer.h
         persistence/persistence_reader.h
         persistence/persistence_writer.h
@@ -324,6 +332,6 @@ target_link_libraries(taller_server_core PUBLIC taller_common tomlplusplus::toml
 set_project_warnings(taller_server_core ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
 
 if(TALLER_SERVER)
-    target_sources(taller_server PRIVATE main.cpp)
+    target_sources(taller_server PRIVATE main.cpp server.cpp server.h)
     target_link_libraries(taller_server taller_server_core)
 endif()
