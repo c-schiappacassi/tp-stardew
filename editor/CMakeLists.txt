@@ -2,10 +2,10 @@ target_sources(taller_editor
     PRIVATE
     # .cpp files
     main.cpp
-    main_window.cpp
-    map_editor_screen.cpp
-    sprite_button.cpp
-    start_screen.cpp
+    screens/main_window.cpp
+    screens/map_editor_screen.cpp
+    widgets/sprite_button.cpp
+    screens/start_screen.cpp
     model/catalog.cpp
     zone/side_bar.cpp
     zone/sprites.cpp
@@ -20,10 +20,10 @@ target_sources(taller_editor
     PUBLIC
     # .h files
     editor_constants.h
-    main_window.h
-    map_editor_screen.h
-    sprite_button.h
-    start_screen.h
+    screens/main_window.h
+    screens/map_editor_screen.h
+    widgets/sprite_button.h
+    screens/start_screen.h
     model/catalog.h
     zone/side_bar.h
     zone/sprites.h

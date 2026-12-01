@@ -22,6 +22,10 @@ public:
 private:
     void selectTool(const Tool& tool);
     void onTileClicked(int x, int y);
+    void clickPaintFloor(int x, int y);
+    void clickPlaceElement(int x, int y);
+    void clickMove(int x, int y);
+    void clickErase(int x, int y);
     void onTileDragged(int x, int y);
     void onTileHovered(int x, int y);
     void showGhostAt(ElementId element, int x, int y);

@@ -38,7 +38,8 @@ void SideBar::addHeader(const QString& text) {
     item->setFlags(Qt::NoItemFlags);
 }
 
-void SideBar::addEntry(const QString& text, const QPixmap& icon, const Tool& tool) {    const QPixmap scaled = icon.scaled(ICON_SIZE, Qt::KeepAspectRatio, Qt::FastTransformation);
+void SideBar::addEntry(const QString& text, const QPixmap& icon, const Tool& tool) {
+    const QPixmap scaled = icon.scaled(ICON_SIZE, Qt::KeepAspectRatio, Qt::FastTransformation);
     QPixmap square(ICON_SIZE);
     square.fill(Qt::transparent);
     QPainter painter(&square);
@@ -62,5 +63,6 @@ void SideBar::addElements(const Sprites& sprites, const std::vector<ElementId>& 
             addHeader(header);
             headerAdded = true;
         }
-        addEntry(QString::fromStdString(ElementCatalog::infoOf(element).name), sprites.element(element), {Tool::Kind::PlaceElement, {}, element});    }
+        addEntry(QString::fromStdString(ElementCatalog::infoOf(element).name), sprites.element(element), {Tool::Kind::PlaceElement, {}, element});
+    }
 }

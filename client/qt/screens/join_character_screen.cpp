@@ -4,8 +4,8 @@
 #include <QLabel>
 #include <QVBoxLayout>
 
-#include "menu_helpers.h"
-#include "qt_constants.h"
+#include "qt/common/menu_helpers.h"
+#include "qt/qt_constants.h"
 
 namespace {
 const QSize fieldSize(400, 90);

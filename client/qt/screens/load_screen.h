@@ -6,11 +6,7 @@
 
 #include <string>
 #include "dtos/game_dtos.h"
-#include "dtos/player_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
-#include "game_time.h"
-#include "farmer_sprites.h"
+#include "qt/common/farmer_sprites.h"
 
 class QLabel;
 class QVBoxLayout;
@@ -29,6 +25,7 @@ signals:
 
 private:
     SpriteButton* makeRow(const GameInfoDTO& gameInfo);
+    void connectButtons(SpriteButton* upButton, SpriteButton* downButton, SpriteButton* backButton);
     void showRows();
     std::vector<GameInfoDTO> games;
     int firstRow = 0;

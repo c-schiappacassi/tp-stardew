@@ -4,9 +4,9 @@
 #include <string>
 
 #include "common/map/map_shapes.h"
+#include "editor_constants.h"
 
 namespace {
-const int TILE_PIXELS = 16;
 const char* const MINE = "caverns/mines_tiles.png";
 const char* const OUTDOORS = "enviroment/outdoors_spring.png";
 const char* const TOWN = "market/world/town_spring.png";

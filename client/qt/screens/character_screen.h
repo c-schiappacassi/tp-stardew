@@ -7,16 +7,16 @@
 
 #include "dtos/player_dtos.h"
 #include "protocol_types.h"
-#include "position.h"
-#include "game_time.h"
-#include "farmer_sprites.h"
-#include "menu_helpers.h"
+#include "qt/common/farmer_sprites.h"
+#include "qt/common/menu_helpers.h"
 
 class QGridLayout;
+class QHBoxLayout;
 class QLabel;
 class QLineEdit;
 class QSlider;
 class QVBoxLayout;
+class SpriteButton;
 
 class CharacterScreen : public QWidget {
     Q_OBJECT
@@ -47,6 +47,9 @@ protected:
     QLabel* errorLabel;
 
 private:
+    QHBoxLayout* makeTopRow(QVBoxLayout* rightColumn);
+    QGridLayout* makeSelectorRows();
+    SpriteButton* makeOkButton();
     QSlider* addSelectorRow(QGridLayout* layout, int row, const QString& title, const std::vector<int>& models, int& index, bool withColor);
     void updatePreview();
 

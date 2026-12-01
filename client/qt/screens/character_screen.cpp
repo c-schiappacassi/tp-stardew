@@ -4,52 +4,20 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
-#include <QList>
 #include <QPainter>
 #include <QSlider>
 #include <QVBoxLayout>
 
-#include "sprite_button.h"
-#include "menu_helpers.h"
-#include "qt_constants.h"
+#include "qt/widgets/sprite_button.h"
+#include "qt/common/color_palette.h"
+#include "qt/common/menu_helpers.h"
+#include "qt/qt_constants.h"
 
 namespace {
 const QSize panelSize(900, 840);
 
-const QList<QColor> colorStops = {
-        QColor(0, 0, 0),      QColor(60, 35, 15),  QColor(110, 70, 30),  QColor(170, 120, 60), QColor(230, 200, 120),
-        QColor(230, 120, 30), QColor(200, 30, 30), QColor(230, 100, 160), QColor(130, 50, 170), QColor(40, 80, 210),
-        QColor(40, 190, 210), QColor(50, 170, 60), QColor(255, 255, 255)};
 constexpr int defaultHairColor = SLIDER_MAX * 2 / 12;
 constexpr int defaultPantsColor = SLIDER_MAX * 9 / 12;
-
-QColor colorAt(int value) {
-    const double position = static_cast<double>(value) / SLIDER_MAX * (colorStops.size() - 1);
-    const int i = qMin(static_cast<int>(position), static_cast<int>(colorStops.size()) - 2);
-    const double t = position - i;
-    const QColor& a = colorStops[i];
-    const QColor& b = colorStops[i + 1];
-    return QColor(a.red() + (b.red() - a.red()) * t, a.green() + (b.green() - a.green()) * t,
-            a.blue() + (b.blue() - a.blue()) * t);
-}
-
-QString sliderStyle() {
-    QString stops;
-    for (int i = 0; i < colorStops.size(); ++i) {
-        stops += QString("stop:%1 %2, ").arg(static_cast<double>(i) / (colorStops.size() - 1)).arg(colorStops[i].name());
-    }
-    stops.chop(2);
-    return QString("QSlider::groove:horizontal { height: 6px; border: 3px solid #64320a;"
-           " background: qlineargradient(x1:0, y1:0, x2:1, y2:0, %1); }"
-           "QSlider::handle:horizontal { width: 16px; margin: -8px 0; background: #ffe6aa;"
-           " border: 3px solid #64320a; }")
-            .arg(stops);
-}
-
-Color toColor(const QColor& color) {
-    return Color{static_cast<uint8_t>(color.red()), static_cast<uint8_t>(color.green()),
-            static_cast<uint8_t>(color.blue())};
-}
 
 SpriteButton* makeArrowButton(const QPixmap& arrow, QWidget* parent) {
     SpriteButton* button = new SpriteButton(arrow, arrow, parent);
@@ -78,26 +46,9 @@ CharacterScreen::CharacterScreen(QWidget* parent): QWidget(parent) {
 }
 
 void CharacterScreen::buildLayout(QVBoxLayout* rightColumn, QWidget* sidePanel) {
-    QHBoxLayout* topRow = new QHBoxLayout();
-    topRow->setSpacing(40);
-    topRow->addWidget(portrait, 0, Qt::AlignTop);
-    topRow->addLayout(rightColumn);
-    topRow->addStretch(1);
-
-    QGridLayout* rowsLayout = new QGridLayout();
-    rowsLayout->setHorizontalSpacing(10);
-    rowsLayout->setVerticalSpacing(30);
-    hairColorSlider = addSelectorRow(rowsLayout, 0, "Hair", hairModels, hairIndex, true);
-    addSelectorRow(rowsLayout, 1, "Shirt", shirtModels, shirtIndex, false);
-    pantsColorSlider = addSelectorRow(rowsLayout, 2, "Pants", pantsModels, pantsIndex, true);
-    hairColorSlider->setValue(defaultHairColor);
-    pantsColorSlider->setValue(defaultPantsColor);
-    connect(hairColorSlider, &QSlider::valueChanged, this, &CharacterScreen::updatePreview);
-    connect(pantsColorSlider, &QSlider::valueChanged, this, &CharacterScreen::updatePreview);
-
-    const QPixmap cursors(MENUS_PATH + "cursors.png");
-    SpriteButton* okButton = new SpriteButton(cursors.copy(OK_RECT), cursors.copy(OK_RECT), panel);
-    okButton->setFixedSize(OK_SIZE);
+    QHBoxLayout* topRow = makeTopRow(rightColumn);
+    QGridLayout* rowsLayout = makeSelectorRows();
+    SpriteButton* okButton = makeOkButton();
 
     QVBoxLayout* panelLayout = new QVBoxLayout(panel);
     panelLayout->setContentsMargins(80, 80, 80, 80);
@@ -128,6 +79,36 @@ void CharacterScreen::buildLayout(QVBoxLayout* rightColumn, QWidget* sidePanel) 
     connect(nameInput, &QLineEdit::textChanged, this, [this]() { errorLabel->clear(); });
 
     updatePreview();
+}
+
+QHBoxLayout* CharacterScreen::makeTopRow(QVBoxLayout* rightColumn) {
+    QHBoxLayout* topRow = new QHBoxLayout();
+    topRow->setSpacing(40);
+    topRow->addWidget(portrait, 0, Qt::AlignTop);
+    topRow->addLayout(rightColumn);
+    topRow->addStretch(1);
+    return topRow;
+}
+
+QGridLayout* CharacterScreen::makeSelectorRows() {
+    QGridLayout* rowsLayout = new QGridLayout();
+    rowsLayout->setHorizontalSpacing(10);
+    rowsLayout->setVerticalSpacing(30);
+    hairColorSlider = addSelectorRow(rowsLayout, 0, "Hair", hairModels, hairIndex, true);
+    addSelectorRow(rowsLayout, 1, "Shirt", shirtModels, shirtIndex, false);
+    pantsColorSlider = addSelectorRow(rowsLayout, 2, "Pants", pantsModels, pantsIndex, true);
+    hairColorSlider->setValue(defaultHairColor);
+    pantsColorSlider->setValue(defaultPantsColor);
+    connect(hairColorSlider, &QSlider::valueChanged, this, &CharacterScreen::updatePreview);
+    connect(pantsColorSlider, &QSlider::valueChanged, this, &CharacterScreen::updatePreview);
+    return rowsLayout;
+}
+
+SpriteButton* CharacterScreen::makeOkButton() {
+    const QPixmap cursors(MENUS_PATH + "cursors.png");
+    SpriteButton* okButton = new SpriteButton(cursors.copy(OK_RECT), cursors.copy(OK_RECT), panel);
+    okButton->setFixedSize(OK_SIZE);
+    return okButton;
 }
 
 QSlider* CharacterScreen::addSelectorRow(QGridLayout* layout, int row, const QString& title, const std::vector<int>& models, int& index, bool withColor) {

@@ -6,9 +6,9 @@
 #include <QVBoxLayout>
 #include <algorithm>
 
-#include "sprite_button.h"
-#include "menu_helpers.h"
-#include "qt_constants.h"
+#include "qt/widgets/sprite_button.h"
+#include "qt/common/menu_helpers.h"
+#include "qt/qt_constants.h"
 
 namespace {
 const QRect upArrowRect(39, 75, 8, 5);
@@ -32,6 +32,28 @@ QLabel* makeLabel(const QString& text, int size, const QString& color, QWidget* 
     label->setAttribute(Qt::WA_TransparentForMouseEvents);
     return label;
 }
+
+QVBoxLayout* makeArrowsColumn(SpriteButton* upButton, SpriteButton* downButton) {
+    QVBoxLayout* arrowsLayout = new QVBoxLayout();
+    arrowsLayout->addWidget(upButton);
+    arrowsLayout->addStretch(1);
+    arrowsLayout->addWidget(downButton);
+    return arrowsLayout;
+}
+
+QVBoxLayout* makeRowLabels(const GameInfoDTO& game, QWidget* row) {
+    QLabel* farmName = makeLabel(QString::fromStdString(game.farmName), 34, TEXT_COLOR, row);
+    QLabel* mode = makeLabel(game.isMultiplayer ? "Multiplayer" : "Singleplayer", 26, LIGHTER_TEXT_COLOR, row);
+
+    QVBoxLayout* rightColumn = new QVBoxLayout();
+    rightColumn->setContentsMargins(0, 25, 0, 30);
+    rightColumn->setSpacing(0);
+    rightColumn->addStretch(1);
+    rightColumn->addWidget(farmName, 0, Qt::AlignRight);
+    rightColumn->addWidget(mode, 0, Qt::AlignRight);
+    rightColumn->addStretch(1);
+    return rightColumn;
+}
 }
 
 LoadScreen::LoadScreen(QWidget* parent): QWidget(parent), frames(MENUS_PATH + "frames.png") {
@@ -52,10 +74,7 @@ LoadScreen::LoadScreen(QWidget* parent): QWidget(parent), frames(MENUS_PATH + "f
     SpriteButton* downButton = new SpriteButton(chatBox.copy(downArrowRect), chatBox.copy(downArrowRect), this);
     downButton->setFixedSize(arrowSize);
 
-    QVBoxLayout* arrowsLayout = new QVBoxLayout();
-    arrowsLayout->addWidget(upButton);
-    arrowsLayout->addStretch(1);
-    arrowsLayout->addWidget(downButton);
+    QVBoxLayout* arrowsLayout = makeArrowsColumn(upButton, downButton);
 
     QHBoxLayout* panelRow = new QHBoxLayout();
     panelRow->addStretch(1);
@@ -73,6 +92,10 @@ LoadScreen::LoadScreen(QWidget* parent): QWidget(parent), frames(MENUS_PATH + "f
     layout->addStretch(2);
     layout->addWidget(backButton, 0, Qt::AlignRight);
 
+    connectButtons(upButton, downButton, backButton);
+}
+
+void LoadScreen::connectButtons(SpriteButton* upButton, SpriteButton* downButton, SpriteButton* backButton) {
     connect(upButton, &QAbstractButton::clicked, this, [this]() {
         firstRow = std::max(0, firstRow - 1);
         showRows();
@@ -101,16 +124,7 @@ SpriteButton* LoadScreen::makeRow(const GameInfoDTO& game) {
     farmer->setAttribute(Qt::WA_TransparentForMouseEvents);
 
     QLabel* characterName = makeLabel(QString::fromStdString(game.playerData.characterName), 36, TEXT_COLOR, row);
-    QLabel* farmName = makeLabel(QString::fromStdString(game.farmName), 34, TEXT_COLOR, row);
-    QLabel* mode = makeLabel(game.isMultiplayer ? "Multiplayer" : "Singleplayer", 26, LIGHTER_TEXT_COLOR, row);
-
-    QVBoxLayout* rightColumn = new QVBoxLayout();
-    rightColumn->setContentsMargins(0, 25, 0, 30);
-    rightColumn->setSpacing(0);
-    rightColumn->addStretch(1);
-    rightColumn->addWidget(farmName, 0, Qt::AlignRight);
-    rightColumn->addWidget(mode, 0, Qt::AlignRight);
-    rightColumn->addStretch(1);
+    QVBoxLayout* rightColumn = makeRowLabels(game, row);
 
     QHBoxLayout* rowLayout = new QHBoxLayout(row);
     rowLayout->setContentsMargins(70, 0, 60, 0);

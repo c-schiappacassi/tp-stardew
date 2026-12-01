@@ -3,7 +3,7 @@
 #include <QImage>
 #include <QPainter>
 
-#include "qt_constants.h"
+#include "qt/qt_constants.h"
 
 namespace {
 struct SheetLayout {
@@ -37,19 +37,23 @@ QPixmap tinted(const QPixmap& sprite, const QColor& color) {
     return QPixmap::fromImage(image);
 }
 
+bool isEmptyCell(const QImage& cell) {
+    for (int y = 0; y < cell.height(); ++y) {
+        for (int x = 0; x < cell.width(); ++x) {
+            if (qAlpha(cell.pixel(x, y)) != 0) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 // descarto los tipos de peloo vacios
 std::vector<int> validModels(const QPixmap& sheet, const SheetLayout& layout) {
     const QImage image = sheet.toImage();
     std::vector<int> models;
     for (int model = 0; layout.cell(model).bottom() < image.height(); ++model) {
-        const QImage cell = image.copy(layout.cell(model));
-        bool empty = true;
-        for (int y = 0; y < cell.height() && empty; ++y) {
-            for (int x = 0; x < cell.width() && empty; ++x) {
-                empty = qAlpha(cell.pixel(x, y)) == 0;
-            }
-        }
-        if (!empty) {
+        if (!isEmptyCell(image.copy(layout.cell(model)))) {
             models.push_back(model);
         }
     }
