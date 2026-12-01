@@ -1,12 +1,12 @@
 #include "animal_movement.h"
 
-#include "server_constants.h"
-
 #include <limits>
 #include <stdexcept>
 
+#include "server_constants.h"
+
 AnimalMovement::AnimalMovement(const Position& position, const AnimalMovementConfig& config):
-    position(position), config(config) {
+        position(position), config(config) {
     config.validate();
     if (position.getX() < 0 || position.getY() < 0) {
         throw std::invalid_argument(server_constants::INVALID_ANIMAL_POSITION);
@@ -20,7 +20,7 @@ Direction AnimalMovement::getDirection() const { return direction; }
 bool AnimalMovement::isWalking() const { return walking; }
 
 std::optional<Position> AnimalMovement::findDestination(EntityId id,
-    const Placement& placement) const {
+                                                        const Placement& placement) const {
     int dx = 0;
     int dy = 0;
 
@@ -89,7 +89,7 @@ void AnimalMovement::tick(EntityId id, Placement& placement, std::mt19937& rando
 
     if (ticksUntilDecision == 0) {
         constexpr Direction choices[]{Direction::None, Direction::Up, Direction::Down,
-            Direction::Left, Direction::Right};
+                                      Direction::Left, Direction::Right};
 
         std::uniform_int_distribution<int> choice{0, 4};
 

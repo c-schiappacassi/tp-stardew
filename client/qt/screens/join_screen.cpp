@@ -4,20 +4,20 @@
 #include <QLineEdit>
 #include <QVBoxLayout>
 
-#include "qt/widgets/sprite_button.h"
 #include "qt/common/menu_helpers.h"
 #include "qt/qt_constants.h"
+#include "qt/widgets/sprite_button.h"
 
 namespace {
 const QSize panelSize(768, 380);
 const QSize fieldSize(480, 120);
 const QSize errorSize(640, 80);
-}
+}  // namespace
 
 JoinScreen::JoinScreen(QWidget* parent): QWidget(parent), input(new QLineEdit(this)) {
     const MenuHelpers menu;
 
-    QLabel* panel = menu.makePanel(POST_PANEL_RECT, panelSize, this );
+    QLabel* panel = menu.makePanel(POST_PANEL_RECT, panelSize, this);
 
     QLabel* title = new QLabel("Enter invite code", panel);
     title->setAlignment(Qt::AlignCenter);
@@ -25,8 +25,9 @@ JoinScreen::JoinScreen(QWidget* parent): QWidget(parent), input(new QLineEdit(th
 
     input->setAlignment(Qt::AlignCenter);
     input->setMaxLength(16);
-    input->setStyleSheet(QString("QLineEdit { background: transparent; border: none; font: bold 38px; color: %1; }")
-            .arg(TEXT_COLOR));
+    input->setStyleSheet(QString("QLineEdit { background: transparent; border: none; font: bold "
+                                 "38px; color: %1; }")
+                                 .arg(TEXT_COLOR));
 
     QLabel* field = menu.makeInputFrame(input, FIELD_RECT, fieldSize, panel);
 
@@ -69,6 +70,4 @@ void JoinScreen::confirm() {
     }
 }
 
-void JoinScreen::showError(const QString& message) {
-    errorLabel->setText(message);
-}
+void JoinScreen::showError(const QString& message) { errorLabel->setText(message); }

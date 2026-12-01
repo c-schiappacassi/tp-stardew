@@ -1,15 +1,15 @@
 #include "player_vitals.h"
 
-#include "server_constants.h"
-
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
 
 #include "dtos/player_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
+
 #include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
+#include "server_constants.h"
 
 uint16_t PlayerVitals::improvedMaximum(uint16_t value) {
     const uint32_t improved = static_cast<uint32_t>(value) * 5 / 4;
@@ -20,7 +20,8 @@ uint16_t PlayerVitals::improvedMaximum(uint16_t value) {
 PlayerVitals::PlayerVitals(uint16_t maxHealth, uint16_t maxEnergy):
         health(maxHealth), maxHealth(maxHealth), energy(maxEnergy), maxEnergy(maxEnergy) {
     if (maxHealth == 0 || maxEnergy == 0) {
-        throw std::invalid_argument(server_constants::MAXIMUM_HEALTH_AND_ENERGY_MUST_BE_GREATER_THAN_ZERO);
+        throw std::invalid_argument(
+                server_constants::MAXIMUM_HEALTH_AND_ENERGY_MUST_BE_GREATER_THAN_ZERO);
     }
 }
 
@@ -59,7 +60,8 @@ void PlayerVitals::consumeEnergy(uint16_t cost) {
     }
 }
 
-uint16_t PlayerVitals::receiveDamage(uint16_t damage, std::chrono::steady_clock::time_point now,std::chrono::milliseconds grace) {
+uint16_t PlayerVitals::receiveDamage(uint16_t damage, std::chrono::steady_clock::time_point now,
+                                     std::chrono::milliseconds grace) {
     if (damage == 0 || now < nextDamageTime)
         return 0;
     const uint16_t applied = std::min(health, damage);

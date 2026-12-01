@@ -59,10 +59,12 @@ const char* const SOCKET_CONNECT_FAILED_MSG = "socket construction failed (conne
 const char* const SOCKET_LISTEN_FAILED_MSG = "socket construction failed (listen on %s)";
 const char* const SOCKET_PARTIAL_RECV_MSG = "socket received only %d of %d bytes";
 const char* const SOCKET_PARTIAL_SEND_MSG = "socket sent only %d of %d bytes";
-const char* const RESOLUTION_FAILED_MSG = "Name resolution failed for hostname '%s' y servname '%s'";
+const char* const RESOLUTION_FAILED_MSG =
+        "Name resolution failed for hostname '%s' y servname '%s'";
 const char* const MAP_INVALID_FIELD_MSG = "Invalid map field: ";
 const char* const MAP_SHAPE_EMPTY_MSG = "Shape: empty";
-const char* const MAP_SHAPE_ROWS_MUST_ALL_HAVE_THE_SAME_LENGTH_MSG = "Shape: rows must all have the same length";
+const char* const MAP_SHAPE_ROWS_MUST_ALL_HAVE_THE_SAME_LENGTH_MSG =
+        "Shape: rows must all have the same length";
 const char* const MAP_SHAPE_NEEDS_AT_LEAST_ONE_DOOR_D_MSG = "Shape: needs at least one door 'D'";
 const char* const MAP_SHAPE_DOOR_OUTSIDE_THE_SHAPE_MSG = "Shape: door outside the shape";
 const char* const MAP_BUILDING_WITHOUT_A_SHAPE_MSG = "building without a shape";
@@ -71,7 +73,8 @@ const char* const MAP_PORTAL_WITHOUT_A_SHAPE_MSG = "portal without a shape";
 const char* const PROTOCOL_INVALID_GROUND_ITEM_MSG = "Invalid ground item";
 const char* const PROTOCOL_UNKNOWN_ZONE_MSG = "Unknown zone";
 const char* const PROTOCOL_UNKNOWN_INTERIOR_MSG = "Unknown interior";
-const char* const PROTOCOL_OPEN_CHEST_DOES_NOT_BELONG_TO_THE_PLAYER_ZONE_MSG = "Open chest does not belong to the player zone";
+const char* const PROTOCOL_OPEN_CHEST_DOES_NOT_BELONG_TO_THE_PLAYER_ZONE_MSG =
+        "Open chest does not belong to the player zone";
 const char* const PROTOCOL_INVALID_FURNITURE_MSG = "Invalid furniture";
 const char* const PROTOCOL_DUPLICATE_FURNITURE_IDENTIFIER_MSG = "Duplicate furniture identifier";
 const char* const PROTOCOL_UNKNOWN_ZONEDATA_MSG = "Unknown ZoneData";

@@ -1,7 +1,5 @@
 #include "enemy.h"
 
-#include "server_constants.h"
-
 #include <algorithm>
 #include <stdexcept>
 #include <utility>
@@ -9,9 +7,11 @@
 #include "world/zone_map.h"
 
 #include "enemy_navigation.h"
+#include "server_constants.h"
 
-Enemy::Enemy(uint32_t id, EnemyType type, const Position& pos, const EnemyDefinition& definition, uint32_t group, uint32_t pair):
-    definition(definition), groupId(group), pairId(pair) {
+Enemy::Enemy(uint32_t id, EnemyType type, const Position& pos, const EnemyDefinition& definition,
+             uint32_t group, uint32_t pair):
+        definition(definition), groupId(group), pairId(pair) {
     if (id == 0 || type > EnemyType::Skull || definition.health == 0) {
         throw std::invalid_argument(server_constants::INVALID_ENEMY);
     }
@@ -35,7 +35,8 @@ uint16_t Enemy::getRange() const { return definition.range; }
 bool Enemy::alive() const { return data.health > 0; }
 
 void Enemy::setState(EnemyState state) {
-    const bool flying = data.type == EnemyType::VampireMale || data.type == EnemyType::VampireFemale;
+    const bool flying =
+            data.type == EnemyType::VampireMale || data.type == EnemyType::VampireFemale;
     if (!alive()) {
         data.state = EnemyState::Dead;
     } else if (flying) {
@@ -121,7 +122,9 @@ void Enemy::receiveBlood(CombatTime now, const EnemyConfig& config) {
         reviveAt = now + CombatTime{config.vampireReviveMs};
 }
 
-void Enemy::setPairSurvivor(bool partnerDead) { data.frenzied = alive() && pairId != 0 && partnerDead; }
+void Enemy::setPairSurvivor(bool partnerDead) {
+    data.frenzied = alive() && pairId != 0 && partnerDead;
+}
 
 bool Enemy::startAttack(CombatTime now) {
     if (now < nextAttack)
@@ -164,7 +167,8 @@ int Enemy::movementSteps(CombatTime elapsed) {
 }
 
 bool Enemy::needsWaypoint(const ZoneMap& map, const Position& target) const {
-    return !waypoint || enemy_navigation::squaredDistance(data.pos, *waypoint) < 1 || map.sameBaseCell(data.pos, target);
+    return !waypoint || enemy_navigation::squaredDistance(data.pos, *waypoint) < 1 ||
+           map.sameBaseCell(data.pos, target);
 }
 
 const std::optional<Position>& Enemy::getWaypoint() const { return waypoint; }

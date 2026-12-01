@@ -1,13 +1,14 @@
 #include "player.h"
 
-#include "server_constants.h"
-
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
 #include <utility>
 
-Player::Player(const PlayerData& initialData, uint8_t inventoryCapacity, uint16_t maxHealth,uint16_t maxEnergy, uint32_t initialGold, const PlayerConfig& config):
+#include "server_constants.h"
+
+Player::Player(const PlayerData& initialData, uint8_t inventoryCapacity, uint16_t maxHealth,
+               uint16_t maxEnergy, uint32_t initialGold, const PlayerConfig& config):
         characterName(initialData.characterName),
         location(initialData),
         activity(initialData),
@@ -64,11 +65,13 @@ const std::optional<InteriorLocation>& Player::getInterior() const {
     return location.getInterior();
 }
 
-bool Player::changeLocation(Zone destination, uint8_t level, const Position& target,std::optional<InteriorLocation> inside) {
+bool Player::changeLocation(Zone destination, uint8_t level, const Position& target,
+                            std::optional<InteriorLocation> inside) {
     return canAct() && restoreLocation(destination, level, target, inside);
 }
 
-bool Player::restoreLocation(Zone destination, uint8_t level, const Position& target,std::optional<InteriorLocation> inside) {
+bool Player::restoreLocation(Zone destination, uint8_t level, const Position& target,
+                             std::optional<InteriorLocation> inside) {
     if (!location.relocate(destination, level, target, inside))
         return false;
     activity.stopMovementAfterRelocation();
@@ -136,7 +139,8 @@ bool Player::canPerformAction(std::chrono::steady_clock::time_point now) const {
     return canAct() && activity.cooldownEnded(now);
 }
 
-bool Player::performAction(uint16_t energyCost, std::chrono::milliseconds interval,std::chrono::steady_clock::time_point now) {
+bool Player::performAction(uint16_t energyCost, std::chrono::milliseconds interval,
+                           std::chrono::steady_clock::time_point now) {
     if (!canPerformAction(now) || interval.count() < 0)
         return false;
     vitals.consumeEnergy(energyCost);
@@ -257,7 +261,8 @@ bool Player::transferItemsTo(Inventory& destination, uint8_t slot, uint16_t quan
 }
 
 bool Player::transferItemsTo(Player& destination, uint8_t slot, uint16_t quantity) {
-    return canAct() && destination.canAct() && inventory.transferTo(destination.inventory, slot, quantity);
+    return canAct() && destination.canAct() &&
+           inventory.transferTo(destination.inventory, slot, quantity);
 }
 
 bool Player::transferItemsFrom(Inventory& source, uint8_t slot, uint16_t quantity) {
@@ -266,7 +271,8 @@ bool Player::transferItemsFrom(Inventory& source, uint8_t slot, uint16_t quantit
 
 bool Player::openChest(uint32_t id) {
     const bool validZone = getZone() == Zone::Farm || getZone() == Zone::Dungeon ||
-        (getZone() == Zone::InsideHouse && getInterior() && getInterior()->interior_id == InteriorId::PlayerHouse);
+                           (getZone() == Zone::InsideHouse && getInterior() &&
+                            getInterior()->interior_id == InteriorId::PlayerHouse);
     if (id == 0 || !validZone || !canAct())
         return false;
     activity.openChest(id);

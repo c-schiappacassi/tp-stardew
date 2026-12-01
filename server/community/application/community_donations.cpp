@@ -8,10 +8,12 @@
 CommunityDonations::CommunityDonations(CommunityCenter& center): center(center) {}
 
 bool CommunityDonations::isInsideCenter(const PlayerSnapshot& player) {
-    return player.getZone() == Zone::InsideHouse && player.getInterior() && player.getInterior()->interior_id == InteriorId::ComunityCenter;
+    return player.getZone() == Zone::InsideHouse && player.getInterior() &&
+           player.getInterior()->interior_id == InteriorId::ComunityCenter;
 }
 
-CommunityDonationError CommunityDonations::validate(const PlayerSnapshot& player, uint32_t amount, bool actionsBlocked) {
+CommunityDonationError CommunityDonations::validate(const PlayerSnapshot& player, uint32_t amount,
+                                                    bool actionsBlocked) {
     if (amount == 0)
         return CommunityDonationError::InvalidAmount;
     if (actionsBlocked || !player.canAct())
@@ -21,7 +23,9 @@ CommunityDonationError CommunityDonations::validate(const PlayerSnapshot& player
     return CommunityDonationError::None;
 }
 
-CommunityDonationResult CommunityDonations::donateItem(PlayerManager& players, uint16_t playerId, ItemId item, uint32_t amount, bool actionsBlocked) {
+CommunityDonationResult CommunityDonations::donateItem(PlayerManager& players, uint16_t playerId,
+                                                       ItemId item, uint32_t amount,
+                                                       bool actionsBlocked) {
     const auto player = players.snapshot(playerId);
     const auto items = players.inventory(playerId);
     const auto error = validate(player, amount, actionsBlocked);
@@ -53,7 +57,8 @@ CommunityDonationResult CommunityDonations::donateItem(PlayerManager& players, u
     return {CommunityDonationError::None, accepted};
 }
 
-CommunityDonationResult CommunityDonations::donateCoins(PlayerManager& players, uint16_t playerId, uint32_t amount, bool actionsBlocked) {
+CommunityDonationResult CommunityDonations::donateCoins(PlayerManager& players, uint16_t playerId,
+                                                        uint32_t amount, bool actionsBlocked) {
     const auto player = players.snapshot(playerId);
     const auto error = validate(player, amount, actionsBlocked);
     if (error != CommunityDonationError::None)
@@ -67,7 +72,9 @@ CommunityDonationResult CommunityDonations::donateCoins(PlayerManager& players, 
     return {CommunityDonationError::None, accepted};
 }
 
-CommunityDonationResult CommunityDonations::donateSlot(PlayerManager& players, uint16_t playerId, uint8_t slot, uint32_t amount, bool actionsBlocked) {
+CommunityDonationResult CommunityDonations::donateSlot(PlayerManager& players, uint16_t playerId,
+                                                       uint8_t slot, uint32_t amount,
+                                                       bool actionsBlocked) {
     const auto player = players.snapshot(playerId);
     const auto items = players.inventory(playerId);
     const auto error = validate(player, amount, actionsBlocked);
@@ -86,7 +93,9 @@ CommunityDonationResult CommunityDonations::donateSlot(PlayerManager& players, u
         return {CommunityDonationError::MissingItems, 0};
     }
     const auto item = stack.item_id;
-    if (!players.apply(playerId, player_action::RemoveItems{{{slot, static_cast<uint16_t>(accepted)}}}).applied) {
+    if (!players.apply(playerId,
+                       player_action::RemoveItems{{{slot, static_cast<uint16_t>(accepted)}}})
+                 .applied) {
         return {CommunityDonationError::InventoryChanged, 0};
     }
     center.donate(item, accepted);

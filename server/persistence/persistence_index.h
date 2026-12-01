@@ -7,9 +7,10 @@
 #include <vector>
 
 #include "dtos/player_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
+
 #include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
 
 struct GameIndexPlayerDTO {
     std::string characterName;

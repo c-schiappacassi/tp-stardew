@@ -1,16 +1,20 @@
 #include "player_roster.h"
 
-#include "server_constants.h"
-
 #include <algorithm>
 #include <set>
 #include <stdexcept>
 #include <utility>
 
-PlayerRoster::PlayerRoster(const PlayerConfig& config, const MovementRules& movement,const PlayerSpawnSource& spawns, uint8_t maxPlayers):
+#include "server_constants.h"
+
+PlayerRoster::PlayerRoster(const PlayerConfig& config, const MovementRules& movement,
+                           const PlayerSpawnSource& spawns, uint8_t maxPlayers):
         maxPlayers(maxPlayers), factory(config), movement(movement), spawns(spawns) {}
 
-PlayerRoster::Admission PlayerRoster::addPlayer(const std::string& name,const PlayerData& appearance,const std::shared_ptr<OutQueue>& output, const PlayerRegistration& registerPlayer) {
+PlayerRoster::Admission PlayerRoster::addPlayer(const std::string& name,
+                                                const PlayerData& appearance,
+                                                const std::shared_ptr<OutQueue>& output,
+                                                const PlayerRegistration& registerPlayer) {
     if (name.empty() || !output)
         return {nullptr, server_constants::COULD_NOT_REGISTER_THE_PLAYER};
     if (findByName(name))
@@ -23,10 +27,13 @@ PlayerRoster::Admission PlayerRoster::addPlayer(const std::string& name,const Pl
         return {nullptr, server_constants::THE_GAME_IS_FULL};
     auto player = factory.create(appearance);
     const auto spawn = spawns.spawnFor(player.snapshot());
-    if (!spawn ||!player.restoreLocation(spawn->zone, spawn->level, spawn->position, spawn->interior))
+    if (!spawn ||
+        !player.restoreLocation(spawn->zone, spawn->level, spawn->position, spawn->interior))
         return {nullptr, server_constants::NO_POSITION_IS_AVAILABLE_FOR_THE_PLAYER};
 
-    const auto it = players.emplace(nextPlayerId,PlayerRecord{nextPlayerId, name, std::move(player), output}).first;
+    const auto it = players.emplace(nextPlayerId,
+                                    PlayerRecord{nextPlayerId, name, std::move(player), output})
+                            .first;
     try {
         if (registerPlayer) {
             registerPlayer(it->second.getPlayer().getLocalData());
@@ -39,7 +46,8 @@ PlayerRoster::Admission PlayerRoster::addPlayer(const std::string& name,const Pl
     return {&it->second, {}};
 }
 
-PlayerRoster::Admission PlayerRoster::resumePlayer(const std::string& name,const std::shared_ptr<OutQueue>& output) {
+PlayerRoster::Admission PlayerRoster::resumePlayer(const std::string& name,
+                                                   const std::shared_ptr<OutQueue>& output) {
     auto* record = findByName(name);
     if (!record)
         return {nullptr, server_constants::YOU_DO_NOT_HAVE_A_PLAYER_IN_THIS_GAME};
@@ -47,13 +55,16 @@ PlayerRoster::Admission PlayerRoster::resumePlayer(const std::string& name,const
         return {nullptr, server_constants::YOU_ARE_ALREADY_CONNECTED_TO_THIS_GAME};
 
     auto& player = record->getPlayer();
-    const bool returningToEmptyMine = player.getZone() == Zone::Dungeon &&
-        std::none_of(players.begin(), players.end(), [](const auto& entry) {
-            return entry.second.isConnected() && entry.second.getPlayer().getZone() == Zone::Dungeon;
-        });
+    const bool returningToEmptyMine =
+            player.getZone() == Zone::Dungeon &&
+            std::none_of(players.begin(), players.end(), [](const auto& entry) {
+                return entry.second.isConnected() &&
+                       entry.second.getPlayer().getZone() == Zone::Dungeon;
+            });
     if (returningToEmptyMine || !movement.canMove(player.snapshot(), player.getPosition())) {
         const auto spawn = spawns.spawnFor(player.snapshot());
-        if (!spawn ||!player.restoreLocation(spawn->zone, spawn->level, spawn->position, spawn->interior))
+        if (!spawn ||
+            !player.restoreLocation(spawn->zone, spawn->level, spawn->position, spawn->interior))
             return {nullptr, server_constants::NO_POSITION_IS_AVAILABLE_TO_RESUME_THE_GAME};
     }
 
@@ -61,7 +72,8 @@ PlayerRoster::Admission PlayerRoster::resumePlayer(const std::string& name,const
     return {record, {}};
 }
 
-void PlayerRoster::restorePlayers(const std::map<std::string, PlayerDataLocal>& saved, std::vector<std::string> names) {
+void PlayerRoster::restorePlayers(const std::map<std::string, PlayerDataLocal>& saved,
+                                  std::vector<std::string> names) {
     if (!players.empty() || saved.size() > maxPlayers || saved.size() > UINT16_MAX)
         throw std::runtime_error(server_constants::CANNOT_RESTORE_PLAYER_ROSTER);
 
@@ -69,12 +81,11 @@ void PlayerRoster::restorePlayers(const std::map<std::string, PlayerDataLocal>& 
     std::set<std::string> characterNames;
     uint16_t id = 1;
     if (names.empty()) {
-        for (const auto& [username, data] : saved)
-            names.push_back(username);
+        for (const auto& [username, data]: saved) names.push_back(username);
     }
     if (names.size() != saved.size())
         throw std::runtime_error(server_constants::CANNOT_RESTORE_PLAYER_ROSTER);
-    for (const auto& username : names) {
+    for (const auto& username: names) {
         const auto& data = saved.at(username);
         if (username.empty())
             throw std::runtime_error(server_constants::EMPTY_USERNAME_IN_SAVE);
@@ -114,7 +125,8 @@ std::optional<PlayerData> PlayerRoster::dataFor(const std::string& name) const {
 bool PlayerRoster::isMultiplayer() const { return players.size() > 1; }
 
 bool PlayerRoster::hasConnectedPlayers() const {
-    return std::any_of(players.begin(), players.end(),[](const auto& entry) { return entry.second.isConnected(); });
+    return std::any_of(players.begin(), players.end(),
+                       [](const auto& entry) { return entry.second.isConnected(); });
 }
 
 std::vector<CollisionBounds> PlayerRoster::getCollisionBounds(Zone zone) const {
@@ -164,9 +176,7 @@ std::vector<Combatant> PlayerRoster::combatants() const {
     return result;
 }
 
-bool PlayerRoster::hasAvailableSlot() const {
-    return players.size() < maxPlayers;
-}
+bool PlayerRoster::hasAvailableSlot() const { return players.size() < maxPlayers; }
 
 const PlayerRecord& PlayerRoster::require(uint16_t id) const {
     const auto* record = find(id);

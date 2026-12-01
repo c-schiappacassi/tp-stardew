@@ -12,5 +12,6 @@ class EntityIdGenerator;
 class FarmLoader {
 public:
     bool load(const FarmLayout& layout, FarmTerrain& terrain, CropManager& crops,
-        AnimalManager& animals, DecorationManager& decorations, ChestManager& chests, EntityIdGenerator& ids) const;
+              AnimalManager& animals, DecorationManager& decorations, ChestManager& chests,
+              EntityIdGenerator& ids) const;
 };

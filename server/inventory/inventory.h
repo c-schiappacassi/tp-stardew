@@ -2,15 +2,15 @@
 
 #include <cstdint>
 #include <map>
+#include <stdexcept>
+#include <utility>
+
+#include "dtos/inventory_dtos.h"
 
 #include "constants.h"
-
-#include <utility>
-#include <stdexcept>
-#include "dtos/inventory_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
 #include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
 
 class Inventory {
 private:

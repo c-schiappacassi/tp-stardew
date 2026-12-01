@@ -1,4 +1,3 @@
-#include "constants.h"
 #include "common/map/map_loader.h"
 
 #include <cstdint>
@@ -8,6 +7,8 @@
 #include <utility>
 
 #include <toml++/toml.hpp>
+
+#include "constants.h"
 
 std::runtime_error MapLoader::invalidField(const std::string& field) {
     return std::runtime_error(MAP_INVALID_FIELD_MSG + field);
@@ -31,7 +32,8 @@ const toml::array& MapLoader::requireArray(const toml::node* node, const std::st
 
 int MapLoader::requireInt(const toml::node* node, const std::string& field) {
     const std::optional<std::int64_t> value = node ? node->value<std::int64_t>() : std::nullopt;
-    if (!value || *value < std::numeric_limits<int>::min() || *value > std::numeric_limits<int>::max()) {
+    if (!value || *value < std::numeric_limits<int>::min() ||
+        *value > std::numeric_limits<int>::max()) {
         throw invalidField(field);
     }
     return static_cast<int>(*value);
@@ -41,7 +43,8 @@ const toml::node* MapLoader::at(const toml::array& array, std::size_t index) {
     return array.get(index);
 }
 
-void MapLoader::requireSize(const toml::array& array, std::size_t expected, const std::string& field) {
+void MapLoader::requireSize(const toml::array& array, std::size_t expected,
+                            const std::string& field) {
     if (array.size() != expected) {
         throw invalidField(field);
     }
@@ -52,7 +55,8 @@ TilePosition MapLoader::readPosition(const toml::array& array, const std::string
     return {requireInt(at(array, 0), field), requireInt(at(array, 1), field)};
 }
 
-std::optional<TilePosition> MapLoader::readDoor(const toml::table& table, const char* key, const std::string& zone) {
+std::optional<TilePosition> MapLoader::readDoor(const toml::table& table, const char* key,
+                                                const std::string& zone) {
     const toml::node* node = table.get(key);
     if (!node) {
         return std::nullopt;
@@ -60,7 +64,8 @@ std::optional<TilePosition> MapLoader::readDoor(const toml::table& table, const 
     return readPosition(requireArray(node, zone + "." + key), zone + "." + key);
 }
 
-std::vector<FloorTile> MapLoader::readBackground(const toml::table& table, const std::string& zone) {
+std::vector<FloorTile> MapLoader::readBackground(const toml::table& table,
+                                                 const std::string& zone) {
     const std::string field = zone + ".background";
     const toml::array& entries = requireArray(table.get("background"), field);
     std::vector<FloorTile> result;
@@ -78,7 +83,8 @@ std::vector<FloorTile> MapLoader::readBackground(const toml::table& table, const
     return result;
 }
 
-std::vector<MapElement> MapLoader::readElements(const toml::table& table, const char* key, const std::string& zone) {
+std::vector<MapElement> MapLoader::readElements(const toml::table& table, const char* key,
+                                                const std::string& zone) {
     const std::string field = zone + "." + key;
     const toml::node* node = table.get(key);
     if (!node) {
@@ -96,7 +102,8 @@ std::vector<MapElement> MapLoader::readElements(const toml::table& table, const 
     return result;
 }
 
-std::vector<EditorBuildingData> MapLoader::readBuildings(const toml::table& table, const std::string& zone) {
+std::vector<EditorBuildingData> MapLoader::readBuildings(const toml::table& table,
+                                                         const std::string& zone) {
     const std::string field = zone + ".buildings";
     const toml::node* node = table.get("buildings");
     if (!node) {
@@ -108,14 +115,16 @@ std::vector<EditorBuildingData> MapLoader::readBuildings(const toml::table& tabl
     for (const toml::node& item: entries) {
         const toml::array& entry = requireArray(&item, field);
         requireSize(entry, 5, field);
-        result.push_back({requireInt(at(entry, 0), field), requireInt(at(entry, 1), field),
+        result.push_back({requireInt(at(entry, 0), field),
+                          requireInt(at(entry, 1), field),
                           requireInt(at(entry, 2), field),
                           {requireInt(at(entry, 3), field), requireInt(at(entry, 4), field)}});
     }
     return result;
 }
 
-std::vector<TilePosition> MapLoader::readLockedTiles(const toml::table& table, const std::string& zone) {
+std::vector<TilePosition> MapLoader::readLockedTiles(const toml::table& table,
+                                                     const std::string& zone) {
     const std::string field = zone + ".locked";
     const toml::node* node = table.get("locked");
     if (!node) {

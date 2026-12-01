@@ -1,7 +1,5 @@
 #include "server_protocol.h"
 
-#include "server_constants.h"
-
 #include <algorithm>
 #include <cstdint>
 #include <limits>
@@ -11,9 +9,11 @@
 #include "constants.h"
 #include "furniture_utils.h"
 #include "protocol_errors.h"
+#include "server_constants.h"
 
 void ServerProtocol::requireCommunity(bool condition, const char* message) {
-    if (!condition) throw ProtocolError(message);
+    if (!condition)
+        throw ProtocolError(message);
 }
 
 void ServerProtocol::validateDonationKind(DonationKind kind) {
@@ -41,11 +41,13 @@ void ServerProtocol::validatePosition(const Position& pos) {
 }
 
 void ServerProtocol::validateOpenChest(const OpenChestData& chest, const ZoneData& zone) {
-    if (!hasChest(zone, chest.id) || chest.capacity != CHEST_INVENTORY_CAPACITY || chest.items.size() > chest.capacity) {
+    if (!hasChest(zone, chest.id) || chest.capacity != CHEST_INVENTORY_CAPACITY ||
+        chest.items.size() > chest.capacity) {
         throw ProtocolError(server_constants::INVALID_OPEN_CHEST);
     }
     for (const auto& [slot, stack]: chest.items) {
-        if (slot >= chest.capacity || stack.quantity == 0 || stack.quantity > INVENTORY_STACK_LIMIT || stack.qual > Quality::Perfect) {
+        if (slot >= chest.capacity || stack.quantity == 0 ||
+            stack.quantity > INVENTORY_STACK_LIMIT || stack.qual > Quality::Perfect) {
             throw ProtocolError(server_constants::INVALID_CHEST_SLOT);
         }
     }
@@ -98,8 +100,7 @@ bool ServerProtocol::hasMatchingZoneData(const PlayerDataLocal& data) {
             return std::holds_alternative<std::monostate>(data.zoneData);
         case Zone::InsideHouse: {
             const auto* inside = std::get_if<InteriorData>(&data.zoneData);
-            return inside && data.interior &&
-                   inside->interior_id == data.interior->interior_id &&
+            return inside && data.interior && inside->interior_id == data.interior->interior_id &&
                    inside->house_index == data.interior->house_index;
         }
     }
@@ -128,7 +129,8 @@ void ServerProtocol::validateStatus(const ServerStatus& status) {
     }
     const auto* mine = std::get_if<MineData>(&local.zoneData);
     if (mine) {
-        validateCount(mine->current_level_data.minerals.size(), MAX_U16, server_constants::MINERALS);
+        validateCount(mine->current_level_data.minerals.size(), MAX_U16,
+                      server_constants::MINERALS);
         validateCombat(mine->current_level_data.combat);
     }
     const auto* furniture = zoneFurniture(local.zoneData);
@@ -144,7 +146,7 @@ void ServerProtocol::validateStatus(const ServerStatus& status) {
         validateLoot(inside->loot);
 }
 
-ServerProtocol::ServerProtocol(Socket&& socket) : base(std::move(socket)) {}
+ServerProtocol::ServerProtocol(Socket&& socket): base(std::move(socket)) {}
 
 void ServerProtocol::shutdown() { base.shutdown(); }
 
@@ -332,27 +334,27 @@ void ServerProtocol::writeFurnitureData(MessageBuffer& out, const FurnitureData&
 
 void ServerProtocol::writeFarmData(MessageBuffer& out, const FarmData& farm) {
     out.putUint16(static_cast<uint16_t>(farm.crops.size()));
-    for (const auto& crop : farm.crops) {
+    for (const auto& crop: farm.crops) {
         writeCropData(out, crop);
     }
     out.putUint16(static_cast<uint16_t>(farm.animals.size()));
-    for (const auto& animal : farm.animals) {
+    for (const auto& animal: farm.animals) {
         writeAnimalData(out, animal);
     }
     out.putUint16(static_cast<uint16_t>(farm.tilledSoil.size()));
-    for (const auto& position : farm.tilledSoil) {
+    for (const auto& position: farm.tilledSoil) {
         writePosition(out, position);
     }
     out.putUint16(static_cast<uint16_t>(farm.furniture.size()));
-    for (const auto& furniture : farm.furniture) {
+    for (const auto& furniture: farm.furniture) {
         writeFurnitureData(out, furniture);
     }
     writeLootData(out, farm.loot);
 }
 
 void ServerProtocol::writeBackgroundData(MessageBuffer& out, const BackgroundData& bg) {
-    validateCount(bg.decor.size(),     MAX_U16, server_constants::DECOR);
-    validateCount(bg.frame.size(),     MAX_U16, server_constants::FRAME_PIECES);
+    validateCount(bg.decor.size(), MAX_U16, server_constants::DECOR);
+    validateCount(bg.frame.size(), MAX_U16, server_constants::FRAME_PIECES);
     validateCount(bg.buildings.size(), MAX_U16, server_constants::BUILDINGS);
     validateCount(bg.furniture.size(), MAX_U16, server_constants::STATIC_FURNITURE);
     validateCount(bg.portals.size(), MAX_U16, server_constants::PORTALS);
@@ -364,17 +366,17 @@ void ServerProtocol::writeBackgroundData(MessageBuffer& out, const BackgroundDat
     }
 
     out.putUint32(static_cast<uint32_t>(bg.floor.size()));
-    for (const auto& t : bg.floor) {
+    for (const auto& t: bg.floor) {
         writePosition(out, t.pos);
         out.putUint8(static_cast<uint8_t>(t.id));
     }
     out.putUint16(static_cast<uint16_t>(bg.decor.size()));
-    for (const auto& d : bg.decor) {
+    for (const auto& d: bg.decor) {
         writePosition(out, d.pos);
         out.putUint8(static_cast<uint8_t>(d.id));
     }
     out.putUint16(static_cast<uint16_t>(bg.frame.size()));
-    for (const auto& piece : bg.frame) {
+    for (const auto& piece: bg.frame) {
         validatePosition(piece.pos);
         if (piece.id > FramePieceId::DungeonTopWallEndLeft) {
             throw ProtocolError(server_constants::UNKNOWN_FRAME_PIECE);
@@ -383,12 +385,12 @@ void ServerProtocol::writeBackgroundData(MessageBuffer& out, const BackgroundDat
         out.putUint8(static_cast<uint8_t>(piece.id));
     }
     out.putUint16(static_cast<uint16_t>(bg.buildings.size()));
-    for (const auto& b : bg.buildings) {
+    for (const auto& b: bg.buildings) {
         writePosition(out, b.pos);
         out.putUint8(static_cast<uint8_t>(b.id));
     }
     out.putUint16(static_cast<uint16_t>(bg.furniture.size()));
-    for (const auto& f : bg.furniture) {
+    for (const auto& f: bg.furniture) {
         writePosition(out, f.pos);
         out.putUint8(static_cast<uint8_t>(f.id));
         out.putUint8(static_cast<uint8_t>(f.dir));
@@ -415,15 +417,15 @@ void ServerProtocol::writeBackgroundData(MessageBuffer& out, const BackgroundDat
 }
 
 void ServerProtocol::sendConstMap(const ConstMapData& map) {
-    validateCount(map.levels.size(),      MAX_U8, server_constants::LEVELS);
+    validateCount(map.levels.size(), MAX_U8, server_constants::LEVELS);
     validateCount(map.farm_houses.size(), MAX_U8, server_constants::HOUSES);
 
     MessageBuffer out(1 << 20);
     writeBackgroundData(out, map.farm);
     out.putUint8(static_cast<uint8_t>(map.levels.size()));
-    for (const auto& l : map.levels) writeBackgroundData(out, l);
+    for (const auto& l: map.levels) writeBackgroundData(out, l);
     out.putUint8(static_cast<uint8_t>(map.farm_houses.size()));
-    for (const auto& h : map.farm_houses) writeBackgroundData(out, h);
+    for (const auto& h: map.farm_houses) writeBackgroundData(out, h);
     writeBackgroundData(out, map.pierres);
     writeBackgroundData(out, map.robins);
     writeBackgroundData(out, map.clints);
@@ -433,7 +435,7 @@ void ServerProtocol::sendConstMap(const ConstMapData& map) {
     base.send(out);
 }
 
-void ServerProtocol::writeZoneData(MessageBuffer& out, Zone currentZone,const ZoneData& zoneData) {
+void ServerProtocol::writeZoneData(MessageBuffer& out, Zone currentZone, const ZoneData& zoneData) {
     switch (currentZone) {
         case Zone::Farm: {
             const auto* farm = std::get_if<FarmData>(&zoneData);
@@ -449,7 +451,8 @@ void ServerProtocol::writeZoneData(MessageBuffer& out, Zone currentZone,const Zo
             return;
         case Zone::InsideHouse: {
             const auto* inside = std::get_if<InteriorData>(&zoneData);
-            if (!inside) throw ProtocolError(server_constants::MISSING_INTERIOR_DATA);
+            if (!inside)
+                throw ProtocolError(server_constants::MISSING_INTERIOR_DATA);
             validateCount(inside->furniture.size(), MAX_U16, server_constants::INTERIOR_FURNITURE);
             out.putUint8(static_cast<uint8_t>(inside->interior_id));
             out.putUint8(inside->house_index);
@@ -465,7 +468,7 @@ void ServerProtocol::writePlayerDataLocal(MessageBuffer& out, const PlayerDataLo
     writePlayerData(out, localData);
 
     out.putUint8(static_cast<uint8_t>(localData.items.size()));
-    for (const auto& [slot, stack] : localData.items) {
+    for (const auto& [slot, stack]: localData.items) {
         out.putUint8(slot);
         writeStack(out, stack);
     }
@@ -481,7 +484,7 @@ void ServerProtocol::writePlayerDataLocal(MessageBuffer& out, const PlayerDataLo
     out.putUint8(localData.combatProgress.orcs ? 1 : 0);
     out.putUint8(localData.combatProgress.skull ? 1 : 0);
     out.putUint16(static_cast<uint16_t>(localData.newMessages.size()));
-    for (const auto& message : localData.newMessages) {
+    for (const auto& message: localData.newMessages) {
         out.putString(message.sender);
         out.putString(message.text);
     }
@@ -601,13 +604,9 @@ RequestMultiplayerCodeDTO ServerProtocol::receiveRequestMultiplayerCode() {
     return RequestMultiplayerCodeDTO(base.receiveString());
 }
 
-DisconnectDTO ServerProtocol::receiveDisconnect() { 
-    return DisconnectDTO(base.receiveString()); 
-}
+DisconnectDTO ServerProtocol::receiveDisconnect() { return DisconnectDTO(base.receiveString()); }
 
-ListGamesDTO ServerProtocol::receiveListGames() {
-     return ListGamesDTO(base.receiveString()); 
-    }
+ListGamesDTO ServerProtocol::receiveListGames() { return ListGamesDTO(base.receiveString()); }
 
 CheckCodeDTO ServerProtocol::receiveCheckCode() {
     CheckCodeDTO dto(base.receiveString());
@@ -629,7 +628,7 @@ void ServerProtocol::sendStatus(const ServerStatus& status) {
     out.putUint8(status.worldId);
 
     out.putUint16(static_cast<uint16_t>(status.players.size()));
-    for (const auto& [name, data] : status.players) {
+    for (const auto& [name, data]: status.players) {
         out.putString(name);
         writePlayerData(out, data);
     }
@@ -639,7 +638,8 @@ void ServerProtocol::sendStatus(const ServerStatus& status) {
     out.putUint8(status.dayConfirmationRequired ? 1 : 0);
     out.putUint16(status.timeOfDayMinutes);
     out.putUint8(status.gameCompleted ? 1 : 0);
-    requireCommunity(status.completedBundles <= BUNDLE_COUNT, server_constants::TOO_MANY_COMMUNITY_BUNDLES);
+    requireCommunity(status.completedBundles <= BUNDLE_COUNT,
+                     server_constants::TOO_MANY_COMMUNITY_BUNDLES);
     out.putUint8(status.completedBundles);
     base.send(out);
 }
@@ -653,9 +653,8 @@ void ServerProtocol::sendQtStatus(const qtStatus& status) {
     out.putString(status.successMsg);
 
     out.putUint16(static_cast<uint16_t>(status.games.size()));
-    for (const GameInfoDTO& info : status.games) {
+    for (const GameInfoDTO& info: status.games) {
         writeGameInfo(out, info);
     }
     base.send(out);
 }
-

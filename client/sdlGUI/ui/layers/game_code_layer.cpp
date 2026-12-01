@@ -5,7 +5,7 @@
 #include "../../render_info.h"
 
 namespace {
-    const std::set<Key> CLOSE_KEYS{Key::C, Key::Escape, Key::Enter};
+const std::set<Key> CLOSE_KEYS{Key::C, Key::Escape, Key::Enter};
 }
 
 GameCodeLayer::GameCodeLayer(const std::string& game_id):

@@ -7,6 +7,7 @@
 
 #include "entities/collision_bounds.h"
 #include "entities/collision_box.h"
+
 #include "position.h"
 #include "protocol_types.h"
 
@@ -15,7 +16,9 @@ private:
     std::vector<std::vector<bool>> walkableTiles;
     int cellSize = 0;
 
-    std::vector<std::vector<bool>> reachableCells(std::pair<int, int> start,std::optional<std::pair<int, int>> goal = std::nullopt) const;
+    std::vector<std::vector<bool>> reachableCells(
+            std::pair<int, int> start,
+            std::optional<std::pair<int, int>> goal = std::nullopt) const;
 
 public:
     using Cell = std::pair<int, int>;
@@ -45,6 +48,10 @@ public:
     ZoneMap reachableFromBase(const Position& from) const;
     std::vector<Position> walkableBasePositions() const;
     bool hasClearPath(const Position& origin, const Position& target) const;
-    bool canReach(const Position& origin, const Position& target, Direction direction, uint16_t range) const;
-    std::optional<Position> findAdjacentPosition(const Position& origin, Direction direction, const CollisionBounds& actorBounds,const CollisionBox& collision, uint16_t range = 32) const;
+    bool canReach(const Position& origin, const Position& target, Direction direction,
+                  uint16_t range) const;
+    std::optional<Position> findAdjacentPosition(const Position& origin, Direction direction,
+                                                 const CollisionBounds& actorBounds,
+                                                 const CollisionBox& collision,
+                                                 uint16_t range = 32) const;
 };

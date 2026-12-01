@@ -28,11 +28,13 @@ void EnemyView::update(const EnemySnapshot& data) {
 }
 
 std::optional<float> EnemyView::depth(const RenderInfo& ctx) const {
-    return depth_if_visible(ctx, pos, ctx.assets.get_height(type) );
+    return depth_if_visible(ctx, pos, ctx.assets.get_height(type));
 }
 
 void EnemyView::draw(const RenderInfo& ctx) {
     sfx.flush(ctx);
 
-    clip_player.draw_at(ctx, ClipId{ctx.assets.get_sprite_id(type, frenzied), Action{state}, facing}, pos,{.tint = vfx.tint(ctx), .world_dy = type == EnemyType::Skull ? bob_offset(ctx) : 0});
+    clip_player.draw_at(
+            ctx, ClipId{ctx.assets.get_sprite_id(type, frenzied), Action{state}, facing}, pos,
+            {.tint = vfx.tint(ctx), .world_dy = type == EnemyType::Skull ? bob_offset(ctx) : 0});
 }

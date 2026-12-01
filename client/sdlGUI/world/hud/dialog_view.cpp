@@ -13,9 +13,11 @@ void DialogView::draw(const RenderInfo& ctx, const Spec& spec, Hitboxes& hits) {
     const int line_h = pixel_font::height(TEXT.size) + LINE_GAP;
 
     int inner_w = std::max(MIN_TEXT_W, stack(buttons, BUTTON, BUTTON_GAP));
-    for (const auto& line : spec.lines) inner_w = std::max(inner_w, pixel_font::width(line, TEXT.size));
+    for (const auto& line: spec.lines)
+        inner_w = std::max(inner_w, pixel_font::width(line, TEXT.size));
     const int top_gap = lines > 0 && buttons > 0 ? spec.button_top_gap : 0;
-    const int inner_h = stack(lines, line_h - LINE_GAP, LINE_GAP) + top_gap + (buttons > 0 ? BUTTON : 0);
+    const int inner_h =
+            stack(lines, line_h - LINE_GAP, LINE_GAP) + top_gap + (buttons > 0 ? BUTTON : 0);
 
     const UiBox box = screen.place(inner_w + 2 * PAD_X, inner_h + 2 * PAD_Y);
     box.frame(UiSpriteId::DialogBox, CORNER);
@@ -28,6 +30,7 @@ void DialogView::draw(const RenderInfo& ctx, const Spec& spec, Hitboxes& hits) {
     const UiBox row = inner.place(stack(buttons, BUTTON, BUTTON_GAP), BUTTON, Anchor::Bottom);
     for (int i = 0; i < buttons; ++i) {
         const UiBox button = row.sub(i * (BUTTON + BUTTON_GAP), 0, BUTTON, BUTTON);
-        (hits.add(button.get_rect()) ? button.inset(-HOVER_GROW, -HOVER_GROW) : button).blit(spec.buttons[i]);
+        (hits.add(button.get_rect()) ? button.inset(-HOVER_GROW, -HOVER_GROW) : button)
+                .blit(spec.buttons[i]);
     }
 }

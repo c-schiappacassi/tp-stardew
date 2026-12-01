@@ -6,9 +6,9 @@
 #include <QVBoxLayout>
 #include <algorithm>
 
-#include "qt/widgets/sprite_button.h"
 #include "qt/common/menu_helpers.h"
 #include "qt/qt_constants.h"
+#include "qt/widgets/sprite_button.h"
 
 namespace {
 const QRect upArrowRect(39, 75, 8, 5);
@@ -21,8 +21,10 @@ const QSize farmerSize(48, 96);
 constexpr int rowsPerPage = 3;
 
 QPixmap makeFarmer(const FarmerSprites& sprites, const PlayerData& data) {
-    const QPixmap farmer = sprites.drawCharacter(data.hairModel, QColor(data.hairColor.r, data.hairColor.g, data.hairColor.b),
-            data.shirtModel, data.pantsModel, QColor(data.pantsColor.r, data.pantsColor.g, data.pantsColor.b));
+    const QPixmap farmer = sprites.drawCharacter(
+            data.hairModel, QColor(data.hairColor.r, data.hairColor.g, data.hairColor.b),
+            data.shirtModel, data.pantsModel,
+            QColor(data.pantsColor.r, data.pantsColor.g, data.pantsColor.b));
     return farmer.scaled(farmerSize, Qt::IgnoreAspectRatio, Qt::FastTransformation);
 }
 
@@ -43,7 +45,8 @@ QVBoxLayout* makeArrowsColumn(SpriteButton* upButton, SpriteButton* downButton) 
 
 QVBoxLayout* makeRowLabels(const GameInfoDTO& game, QWidget* row) {
     QLabel* farmName = makeLabel(QString::fromStdString(game.farmName), 34, TEXT_COLOR, row);
-    QLabel* mode = makeLabel(game.isMultiplayer ? "Multiplayer" : "Singleplayer", 26, LIGHTER_TEXT_COLOR, row);
+    QLabel* mode = makeLabel(game.isMultiplayer ? "Multiplayer" : "Singleplayer", 26,
+                             LIGHTER_TEXT_COLOR, row);
 
     QVBoxLayout* rightColumn = new QVBoxLayout();
     rightColumn->setContentsMargins(0, 25, 0, 30);
@@ -54,7 +57,7 @@ QVBoxLayout* makeRowLabels(const GameInfoDTO& game, QWidget* row) {
     rightColumn->addStretch(1);
     return rightColumn;
 }
-}
+}  // namespace
 
 LoadScreen::LoadScreen(QWidget* parent): QWidget(parent), frames(MENUS_PATH + "frames.png") {
     const MenuHelpers menu;
@@ -69,9 +72,11 @@ LoadScreen::LoadScreen(QWidget* parent): QWidget(parent), frames(MENUS_PATH + "f
     panelLayout->addLayout(rowsLayout);
 
     const QPixmap chatBox(MENUS_PATH + "chat_box.png");
-    SpriteButton* upButton = new SpriteButton(chatBox.copy(upArrowRect), chatBox.copy(upArrowRect), this);
+    SpriteButton* upButton =
+            new SpriteButton(chatBox.copy(upArrowRect), chatBox.copy(upArrowRect), this);
     upButton->setFixedSize(arrowSize);
-    SpriteButton* downButton = new SpriteButton(chatBox.copy(downArrowRect), chatBox.copy(downArrowRect), this);
+    SpriteButton* downButton =
+            new SpriteButton(chatBox.copy(downArrowRect), chatBox.copy(downArrowRect), this);
     downButton->setFixedSize(arrowSize);
 
     QVBoxLayout* arrowsLayout = makeArrowsColumn(upButton, downButton);
@@ -95,7 +100,8 @@ LoadScreen::LoadScreen(QWidget* parent): QWidget(parent), frames(MENUS_PATH + "f
     connectButtons(upButton, downButton, backButton);
 }
 
-void LoadScreen::connectButtons(SpriteButton* upButton, SpriteButton* downButton, SpriteButton* backButton) {
+void LoadScreen::connectButtons(SpriteButton* upButton, SpriteButton* downButton,
+                                SpriteButton* backButton) {
     connect(upButton, &QAbstractButton::clicked, this, [this]() {
         firstRow = std::max(0, firstRow - 1);
         showRows();
@@ -116,14 +122,16 @@ void LoadScreen::setGames(const std::vector<GameInfoDTO>& newGames) {
 }
 
 SpriteButton* LoadScreen::makeRow(const GameInfoDTO& game) {
-    SpriteButton* row = new SpriteButton(frames.copy(FIELD_RECT), frames.copy(ROW_HOVER_RECT), this);
+    SpriteButton* row =
+            new SpriteButton(frames.copy(FIELD_RECT), frames.copy(ROW_HOVER_RECT), this);
     row->setFixedSize(rowSize);
 
     QLabel* farmer = new QLabel(row);
     farmer->setPixmap(makeFarmer(sprites, game.playerData));
     farmer->setAttribute(Qt::WA_TransparentForMouseEvents);
 
-    QLabel* characterName = makeLabel(QString::fromStdString(game.playerData.characterName), 36, TEXT_COLOR, row);
+    QLabel* characterName =
+            makeLabel(QString::fromStdString(game.playerData.characterName), 36, TEXT_COLOR, row);
     QVBoxLayout* rightColumn = makeRowLabels(game, row);
 
     QHBoxLayout* rowLayout = new QHBoxLayout(row);

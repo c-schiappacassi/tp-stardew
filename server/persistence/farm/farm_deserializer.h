@@ -10,7 +10,8 @@ public:
 
 private:
     static int tileCoordinateInPixels(const toml::table& coordinates, const char* key);
-    static Position furnitureBase(const toml::table& coordinates, FurnitureId type, Direction direction);
+    static Position furnitureBase(const toml::table& coordinates, FurnitureId type,
+                                  Direction direction);
     static FurnitureData furniture(const toml::table& table, bool decorationsInTiles = false);
     static LootData loot(const toml::table& table);
     static CropData crop(const toml::table& table);

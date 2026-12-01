@@ -6,7 +6,6 @@
 #include <QGraphicsScene>
 #include <QMouseEvent>
 #include <QPainter>
-
 #include <algorithm>
 #include <optional>
 
@@ -20,13 +19,17 @@ const qreal GHOST_OPACITY = 0.6;
 const qreal GHOST_Z = 10000;
 
 QRect ghostRect(const ElementInfo& info, int x, int y) {
-    return QRect(x * TILE_PIXELS, y * TILE_PIXELS, info.tilesWidth * TILE_PIXELS, info.tilesHeight * TILE_PIXELS);
+    return QRect(x * TILE_PIXELS, y * TILE_PIXELS, info.tilesWidth * TILE_PIXELS,
+                 info.tilesHeight * TILE_PIXELS);
 }
-}
+}  // namespace
 
 ZoneCanvas::ZoneCanvas(const ZoneMap& zone, const Sprites& sprites, QWidget* parent):
-        QGraphicsView(parent), zone(zone), sprites(sprites),
-        scene(new QGraphicsScene(this)), floorLayer(zone.getWidth() * TILE_PIXELS, zone.getHeight() * TILE_PIXELS) {
+        QGraphicsView(parent),
+        zone(zone),
+        sprites(sprites),
+        scene(new QGraphicsScene(this)),
+        floorLayer(zone.getWidth() * TILE_PIXELS, zone.getHeight() * TILE_PIXELS) {
     paintFloorLayer();
 
     mapItem = scene->addPixmap(QPixmap());
@@ -56,7 +59,8 @@ void ZoneCanvas::paintFloorLayer() {
 }
 
 void ZoneCanvas::drawTile(QPainter& painter, int x, int y) const {
-    painter.drawPixmap(x * TILE_PIXELS, y * TILE_PIXELS, sprites.floorTile(zone.getFloor(x, y), x, y));
+    painter.drawPixmap(x * TILE_PIXELS, y * TILE_PIXELS,
+                       sprites.floorTile(zone.getFloor(x, y), x, y));
 }
 
 void ZoneCanvas::refreshTile(int x, int y) {
@@ -67,28 +71,28 @@ void ZoneCanvas::refreshTile(int x, int y) {
     redrawMap();
 }
 
-void ZoneCanvas::refreshElements() {
-    redrawMap();
-}
+void ZoneCanvas::refreshElements() { redrawMap(); }
 
 void ZoneCanvas::redrawMap() {
     std::vector<PlacedElement> ordered = zone.getElements();
-    std::stable_sort(ordered.begin(), ordered.end(), [](const PlacedElement& a, const PlacedElement& b) {
-        const ElementInfo& infoA = ElementCatalog::infoOf(a.element);
-        const ElementInfo& infoB = ElementCatalog::infoOf(b.element);
-        if (infoA.onWall != infoB.onWall) {
-            return infoB.onWall;
-        }
-        return a.y + infoA.tilesHeight < b.y + infoB.tilesHeight;
-    });
+    std::stable_sort(ordered.begin(), ordered.end(),
+                     [](const PlacedElement& a, const PlacedElement& b) {
+                         const ElementInfo& infoA = ElementCatalog::infoOf(a.element);
+                         const ElementInfo& infoB = ElementCatalog::infoOf(b.element);
+                         if (infoA.onWall != infoB.onWall) {
+                             return infoB.onWall;
+                         }
+                         return a.y + infoA.tilesHeight < b.y + infoB.tilesHeight;
+                     });
 
     QPixmap map = floorLayer;
     QPainter painter(&map);
     for (const PlacedElement& placed: ordered) {
         const ElementInfo& info = ElementCatalog::infoOf(placed.element);
         const QPixmap& sprite = sprites.element(placed.element);
-        painter.drawPixmap(placed.x * TILE_PIXELS + (info.tilesWidth * TILE_PIXELS - sprite.width()) / 2,
-                           placed.y * TILE_PIXELS + info.tilesHeight * TILE_PIXELS - sprite.height(), sprite);
+        painter.drawPixmap(
+                placed.x * TILE_PIXELS + (info.tilesWidth * TILE_PIXELS - sprite.width()) / 2,
+                placed.y * TILE_PIXELS + info.tilesHeight * TILE_PIXELS - sprite.height(), sprite);
     }
     painter.end();
     mapItem->setPixmap(map);
@@ -104,7 +108,8 @@ void ZoneCanvas::showGhost(ElementId element, int x, int y, bool canPlace) {
     ghostArea->show();
 
     ghostSprite->setPixmap(sprite);
-    ghostSprite->setPos(area.x() + (area.width() - sprite.width()) / 2, area.y() + area.height() - sprite.height());
+    ghostSprite->setPos(area.x() + (area.width() - sprite.width()) / 2,
+                        area.y() + area.height() - sprite.height());
     ghostSprite->setVisible(sceneRect().toRect().contains(area));
 }
 

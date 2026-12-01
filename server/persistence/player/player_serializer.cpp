@@ -1,9 +1,11 @@
 #include "player_serializer.h"
 
-#include "server_constants.h"
-#include "persistence/utils/serialization_utils.h"
 #include <stdexcept>
 #include <utility>
+
+#include "persistence/utils/serialization_utils.h"
+
+#include "server_constants.h"
 
 toml::table PlayerSerializer::player(const PlayerDataLocal& value) {
     toml::table result;
@@ -16,13 +18,14 @@ toml::table PlayerSerializer::player(const PlayerDataLocal& value) {
     result.insert(server_constants::POS, SerializationUtils::position(value.pos));
     result.insert(server_constants::CURRENTZONE, static_cast<int64_t>(value.currentZone));
     if (value.interior) {
-        result.insert(server_constants::INTERIOR, toml::table{
-            {server_constants::INTERIORID, static_cast<int64_t>(value.interior->interior_id)},
-            {server_constants::HOUSEINDEX, static_cast<int64_t>(value.interior->house_index)}
-        });
+        result.insert(server_constants::INTERIOR,
+                      toml::table{{server_constants::INTERIORID,
+                                   static_cast<int64_t>(value.interior->interior_id)},
+                                  {server_constants::HOUSEINDEX,
+                                   static_cast<int64_t>(value.interior->house_index)}});
     }
     toml::table items;
-    for (const auto& [slot, item] : value.items) {
+    for (const auto& [slot, item]: value.items) {
         items.insert(std::to_string(slot), SerializationUtils::stack(item));
     }
     result.insert(server_constants::ITEMS, std::move(items));
@@ -50,7 +53,7 @@ toml::table PlayerSerializer::indexPlayer(const GameIndexPlayerDTO& value) {
 
 void PlayerSerializer::serialize(toml::table& result, const PersistenceDTO& dto) {
     toml::table players;
-    for (const auto& [username, data] : dto.players) {
+    for (const auto& [username, data]: dto.players) {
         players.insert(username, player(data));
     }
     result.insert(server_constants::PLAYERS, std::move(players));

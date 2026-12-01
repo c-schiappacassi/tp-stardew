@@ -46,7 +46,8 @@ void fillElements(const ZoneMap& zone, EditorZoneData& data) {
     for (const PlacedElement& placed: zone.getElements()) {
         switch (placed.element.kind) {
             case ElementKind::Building: {
-                const map_rules::Shape& shape = map_rules::shapeOf(static_cast<BuildingId>(placed.element.id));
+                const map_rules::Shape& shape =
+                        map_rules::shapeOf(static_cast<BuildingId>(placed.element.id));
                 data.buildings.push_back({placed.x, placed.y, placed.element.id,
                                           map_rules::doorOf(shape, placed.x, placed.y)});
                 break;
@@ -98,7 +99,7 @@ EditorZoneData toZoneData(const ZoneMap& zone) {
     return data;
 }
 
-}
+}  // namespace
 
 std::vector<bool> bakedWalkability(const ZoneMap& zone) {
     const std::vector<bool> blocked = blockedTiles(zone);
@@ -107,7 +108,8 @@ std::vector<bool> bakedWalkability(const ZoneMap& zone) {
         for (int x = 0; x < zone.getWidth(); ++x) {
             const auto index = static_cast<std::size_t>(y * zone.getWidth() + x);
             const bool border = zone.isLocked(x, y) && zone.getFloor(x, y) == TileTextureId::Grass;
-            walkable[index] = FloorCatalog::infoOf(zone.getFloor(x, y)).walkable && !blocked[index] && !border;
+            walkable[index] = FloorCatalog::infoOf(zone.getFloor(x, y)).walkable &&
+                              !blocked[index] && !border;
         }
     }
     return walkable;
@@ -132,4 +134,6 @@ MapData toMapData(const WorldMap& map) {
     return data;
 }
 
-bool writeMap(const WorldMap& map, const std::string& path) { return MapWriter().save(toMapData(map), path); }
+bool writeMap(const WorldMap& map, const std::string& path) {
+    return MapWriter().save(toMapData(map), path);
+}

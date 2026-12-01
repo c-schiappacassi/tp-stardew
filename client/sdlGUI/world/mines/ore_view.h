@@ -3,11 +3,11 @@
 #include <optional>
 
 #include "../../utils.h"
-#include "../entity_view.h"
 #include "../effects/sounds/ore_hit_sound.h"
 #include "../effects/triggers/health_trigger.h"
-
+#include "../entity_view.h"
 #include "dtos/mine_dtos.h"
+
 #include "game_time.h"
 #include "position.h"
 #include "protocol_types.h"

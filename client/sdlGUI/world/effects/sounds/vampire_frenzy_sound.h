@@ -1,11 +1,11 @@
 #pragma once
 
-#include "../listeners/frenzy_listener.h"
 #include "../../../audio/sound_emitter.h"
+#include "../listeners/frenzy_listener.h"
 
 #include "protocol_types.h"
 
-class VampireFrenzySound : public FrenzyListener {
+class VampireFrenzySound: public FrenzyListener {
     SoundEmitter& sfx;
 
 public:

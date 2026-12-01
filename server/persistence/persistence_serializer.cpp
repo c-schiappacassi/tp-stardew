@@ -1,13 +1,14 @@
 #include "persistence_serializer.h"
 
-#include "server_constants.h"
-#include "farm/farm_serializer.h"
-#include "player/player_serializer.h"
-#include "community_center/community_center_serializer.h"
-#include "utils/serialization_utils.h"
-
 #include <stdexcept>
 #include <utility>
+
+#include "community_center/community_center_serializer.h"
+#include "farm/farm_serializer.h"
+#include "player/player_serializer.h"
+#include "utils/serialization_utils.h"
+
+#include "server_constants.h"
 
 toml::table PersistenceSerializer::serialize(const GameIndexDTO& dto) {
     toml::table result;
@@ -18,7 +19,7 @@ toml::table PersistenceSerializer::serialize(const GameIndexDTO& dto) {
     result.insert(server_constants::ISMULTIPLAYER, dto.isMultiplayer);
 
     toml::table previews;
-    for (const auto& [userName, player] : dto.playerPreviews) {
+    for (const auto& [userName, player]: dto.playerPreviews) {
         previews.insert(userName, PlayerSerializer::indexPlayer(player));
     }
     result.insert(server_constants::PLAYERPREVIEWS, std::move(previews));

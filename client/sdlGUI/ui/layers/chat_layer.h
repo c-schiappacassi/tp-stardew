@@ -6,9 +6,10 @@
 
 #include "../../world/hud/chat_view.h"
 #include "../ui_layer.h"
+
 #include "chat_prompt.h"
 
-class ChatLayer : public UiLayer {
+class ChatLayer: public UiLayer {
 private:
     using Clock = std::chrono::steady_clock;
 

@@ -1,8 +1,8 @@
 #include "player_config.h"
 
-#include "server_constants.h"
-
 #include <stdexcept>
+
+#include "server_constants.h"
 
 void PlayerConfig::validate() const {
     const auto sword = tools.find(ItemId::Sword);

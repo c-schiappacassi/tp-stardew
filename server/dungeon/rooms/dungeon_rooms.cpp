@@ -1,6 +1,7 @@
 #include "dungeon_rooms.h"
 
 #include <algorithm>
+
 #include "dungeon/dungeon_config.h"
 #include "player/queries/player_snapshot.h"
 
@@ -56,7 +57,8 @@ bool DungeonRooms::canWalk(uint8_t number, const CollisionBounds& bounds) const 
     return room && room->canWalk(bounds);
 }
 
-std::optional<MineData> DungeonRooms::getMineData(uint8_t number, uint32_t visit, bool includeBroken) const {
+std::optional<MineData> DungeonRooms::getMineData(uint8_t number, uint32_t visit,
+                                                  bool includeBroken) const {
     const auto* room = find(number);
     if (!room) {
         return std::nullopt;

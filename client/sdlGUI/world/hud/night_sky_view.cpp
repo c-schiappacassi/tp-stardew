@@ -9,5 +9,6 @@ void NightSkyView::update(const bool& active) {
 }
 
 void NightSkyView::draw(const RenderInfo& ctx) const {
-    UiBox::screen(ctx).cover(ctx.assets.get_sprite(UiSpriteId::NightSky), {.alpha = static_cast<Uint8>(alpha)});
+    UiBox::screen(ctx).cover(ctx.assets.get_sprite(UiSpriteId::NightSky),
+                             {.alpha = static_cast<Uint8>(alpha)});
 }

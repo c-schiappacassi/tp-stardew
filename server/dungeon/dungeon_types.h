@@ -6,13 +6,13 @@
 #include <vector>
 
 #include "chests/chest_types.h"
-
 #include "dtos/combat_dtos.h"
 #include "dtos/inventory_dtos.h"
+#include "world/zone_map.h"
+
 #include "game_time.h"
 #include "position.h"
 #include "protocol_types.h"
-#include "world/zone_map.h"
 
 // Mining
 struct MiningResult {
@@ -30,8 +30,12 @@ struct EnemyDefinition {
 };
 
 struct EnemyConfig {
-    std::map<EnemyType, EnemyDefinition> definitions{{EnemyType::Skeleton, {40, 8, 32, 20, 1000}}, {EnemyType::Orc, {70, 12, 36, 20, 1200}},
-        {EnemyType::VampireMale, {100, 18, 40, 22, 1000}}, {EnemyType::VampireFemale, {90, 12, 60, 22, 900}}, {EnemyType::Skull, {1, 10, 0, 160, 1500}}};
+    std::map<EnemyType, EnemyDefinition> definitions{
+            {EnemyType::Skeleton, {40, 8, 32, 20, 1000}},
+            {EnemyType::Orc, {70, 12, 36, 20, 1200}},
+            {EnemyType::VampireMale, {100, 18, 40, 22, 1000}},
+            {EnemyType::VampireFemale, {90, 12, 60, 22, 900}},
+            {EnemyType::Skull, {1, 10, 0, 160, 1500}}};
     uint32_t skeletonReviveMs = 7000;
     uint32_t vampireReviveMs = 3000;
     uint16_t bloodRadius = 80;
@@ -98,9 +102,11 @@ struct MineralDefinition {
 
 struct DungeonConfig {
     EnemyConfig enemies;
-    std::vector<MineralDefinition> minerals{{ResourceType::CoalRock, 2, 60, 1, {ItemId::Coal, 1, Quality::None}, 100},
-        {ResourceType::LapisRock, 4, 25, 1, {ItemId::Lapis, 1, Quality::None}, 85}, {ResourceType::SilverRock, 6, 10, 1, {ItemId::Silver, 1, Quality::None}, 100},
-        {ResourceType::GoldRock, 8, 5, 5, {ItemId::Gold, 1, Quality::None}, 100}};
+    std::vector<MineralDefinition> minerals{
+            {ResourceType::CoalRock, 2, 60, 1, {ItemId::Coal, 1, Quality::None}, 100},
+            {ResourceType::LapisRock, 4, 25, 1, {ItemId::Lapis, 1, Quality::None}, 85},
+            {ResourceType::SilverRock, 6, 10, 1, {ItemId::Silver, 1, Quality::None}, 100},
+            {ResourceType::GoldRock, 8, 5, 5, {ItemId::Gold, 1, Quality::None}, 100}};
     uint16_t miningRange = 64;
     uint8_t mineralDensityPercent = 10;
     std::map<uint8_t, uint8_t> mineralDensityByRoom;

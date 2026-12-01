@@ -1,20 +1,20 @@
 #pragma once
 
 #include <optional>
-
-#include "../../utils.h"
-#include "../../asset_handling/sprite_defs.h"
-#include "flat_rules.h"
-#include "tile_view.h"
-#include "static_sprite_view.h"
-
 #include <vector>
-#include "dtos/map_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
-#include "game_time.h"
-#include "sdlGUI/world/drawable.h"
+
+#include "../../asset_handling/sprite_defs.h"
+#include "../../utils.h"
 #include "common/map/map_shapes.h"
+#include "dtos/map_dtos.h"
+#include "sdlGUI/world/drawable.h"
+
+#include "flat_rules.h"
+#include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
+#include "static_sprite_view.h"
+#include "tile_view.h"
 
 class Background {
 private:

@@ -12,7 +12,8 @@ public:
     std::vector<int> hairModels() const;
     std::vector<int> shirtModels() const;
     std::vector<int> pantsModels() const;
-    QPixmap drawCharacter(int hairModel, const QColor& hairColor, int shirtModel, int pantsModel, const QColor& pantsColor) const;
+    QPixmap drawCharacter(int hairModel, const QColor& hairColor, int shirtModel, int pantsModel,
+                          const QColor& pantsColor) const;
 
 private:
     QPixmap body;

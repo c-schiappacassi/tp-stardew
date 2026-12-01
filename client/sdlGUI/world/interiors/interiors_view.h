@@ -1,8 +1,9 @@
 #pragma once
 #include "../zone_view.h"
+
 #include "interior_view.h"
 
-class InteriorsView : public ZoneView {
+class InteriorsView: public ZoneView {
     std::map<uint8_t, InteriorView> houses;
     std::map<InteriorId, InteriorView> shops;
     InteriorView* current = nullptr;

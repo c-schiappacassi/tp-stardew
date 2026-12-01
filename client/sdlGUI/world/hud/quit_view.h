@@ -3,7 +3,7 @@
 
 class QuitView {
 private:
-    inline static const std::string QUIT    = "Quit the game?";
+    inline static const std::string QUIT = "Quit the game?";
     DialogView dialog;
 
 public:

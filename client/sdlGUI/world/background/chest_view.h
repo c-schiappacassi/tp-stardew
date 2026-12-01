@@ -2,19 +2,18 @@
 #include <cstdint>
 #include <optional>
 
-#include "../../utils.h"
 #include "../../clip_player.h"
-#include "../entity_view.h"
-#include "../../render_info.h"
 #include "../../draw_helpers.h"
+#include "../../render_info.h"
+#include "../../utils.h"
 #include "../effects/sounds/chest_sound.h"
 #include "../effects/triggers/chest_trigger.h"
+#include "../entity_view.h"
+#include "dtos/furniture_dtos.h"
 
+#include "game_time.h"
 #include "position.h"
 #include "protocol_types.h"
-
-#include "dtos/furniture_dtos.h"
-#include "game_time.h"
 
 class ChestView: public EntityView {
 private:

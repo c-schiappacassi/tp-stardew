@@ -23,8 +23,8 @@ void writeBackground(std::ostream& out, const EditorZoneData& zone) {
 void writeBuildings(std::ostream& out, const EditorZoneData& zone) {
     out << "buildings = [\n";
     for (const EditorBuildingData& building: zone.buildings) {
-        out << "  [" << building.x << ", " << building.y << ", " << building.id << ", " << building.door.x << ", "
-            << building.door.y << "],\n";
+        out << "  [" << building.x << ", " << building.y << ", " << building.id << ", "
+            << building.door.x << ", " << building.door.y << "],\n";
     }
     out << "]\n";
 }
@@ -45,7 +45,7 @@ void writeLocked(std::ostream& out, const EditorZoneData& zone) {
     out << "]\n";
 }
 
-}
+}  // namespace
 
 void MapWriter::writeZone(std::ostream& out, const EditorZoneData& zone, bool withBuildings) {
     out << "width = " << zone.width << "\n";

@@ -2,13 +2,14 @@
 
 #include "../../render_info.h"
 #include "../../state.h"
+
 #include "ready_to_sleep_layer.h"
 
 namespace {
-    bool out_for_the_day(PlayerState s) {
-        return s == PlayerState::Unconscious || s == PlayerState::Sleeping;
-    }
+bool out_for_the_day(PlayerState s) {
+    return s == PlayerState::Unconscious || s == PlayerState::Sleeping;
 }
+}  // namespace
 
 void NightSkyLayer::watch(const ReadyToSleepLayer& layer) { sleep_layer = &layer; }
 

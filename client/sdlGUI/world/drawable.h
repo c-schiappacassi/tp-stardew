@@ -3,15 +3,14 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <variant>
 #include <vector>
-#include <tuple>
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "protocol_types.h"
-
 #include "entity_view.h"
+#include "protocol_types.h"
 
 struct Drawable {
     float depth;

@@ -4,14 +4,15 @@
 #include <unordered_map>
 #include <vector>
 
-#include "background.h"
-#include "item_view.h"
-#include "../zone_view.h"
 #include "../../sync_views.h"
+#include "../zone_view.h"
 #include "sdlGUI/world/drawable.h"
 
+#include "background.h"
+#include "item_view.h"
 
-class BackgroundZoneView : public ZoneView {
+
+class BackgroundZoneView: public ZoneView {
 private:
     Background back;
     std::unordered_map<uint32_t, ItemView> loot;
@@ -19,7 +20,8 @@ private:
 protected:
     BackgroundZoneView(const BackgroundData& data, AssetManager& assets);
 
-    virtual void collect_entities(const RenderInfo& ctx, std::vector<Drawable>& out, uint64_t& tie) = 0;
+    virtual void collect_entities(const RenderInfo& ctx, std::vector<Drawable>& out,
+                                  uint64_t& tie) = 0;
     virtual void draw_floor_overlay(const RenderInfo&){};
 
     void update_loot(const std::vector<LootData>& data);

@@ -2,11 +2,11 @@
 
 #include "animal.h"
 
-class Chicken final : public Animal {
+class Chicken final: public Animal {
 public:
     Chicken(EntityId id, const Position& position, AnimalType type,
-        std::chrono::milliseconds productionInterval,
-        const AnimalMovementConfig& movementConfig = {});
+            std::chrono::milliseconds productionInterval,
+            const AnimalMovementConfig& movementConfig = {});
 
     AnimalSpecies getSpecies() const override;
     ItemId getProduct() const override;

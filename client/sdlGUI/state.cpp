@@ -3,7 +3,8 @@
 #include <variant>
 
 State::State() {
-    // todo esto es para los alerts, abril dijo que en realidad se hace con el concepto de "Subscriber", pero que acá es overkill
+    // todo esto es para los alerts, abril dijo que en realidad se hace con el concepto de
+    // "Subscriber", pero que acá es overkill
     crop_to_item.emplace(CropType::Potato, ItemId::Potato);
     crop_to_item.emplace(CropType::Pumpkin, ItemId::Pumpkin);
     crop_to_item.emplace(CropType::Scallion, ItemId::Scallion);
@@ -16,7 +17,7 @@ void State::refresh_alerts() {
     if (!farm) {
         return;
     }
-    for (const CropData& crop : farm->crops) {
+    for (const CropData& crop: farm->crops) {
         if (crop.state != CropState::Ready) {
             continue;
         }
@@ -33,11 +34,8 @@ void State::update(const ServerStatus& s) {
     completed = completed || s.gameCompleted;
     local_time = s.timeOfDayMinutes;
     completed_bundles = s.completedBundles;
-    chat_session_history.insert(
-        chat_session_history.end(),
-        s.localPlayer.newMessages.begin(),
-        s.localPlayer.newMessages.end()
-    );
+    chat_session_history.insert(chat_session_history.end(), s.localPlayer.newMessages.begin(),
+                                s.localPlayer.newMessages.end());
     refresh_alerts();
 }
 

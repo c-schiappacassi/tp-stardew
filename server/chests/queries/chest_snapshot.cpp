@@ -3,7 +3,8 @@
 #include "chests/chest.h"
 
 ChestSnapshot::ChestSnapshot(const Chest& chest):
-    data{chest.id, chest.position, FurnitureId::Chest, Direction::Down}, contents{chest.id, chest.inventory.getCapacity(), chest.inventory.getItems()} {}
+        data{chest.id, chest.position, FurnitureId::Chest, Direction::Down},
+        contents{chest.id, chest.inventory.getCapacity(), chest.inventory.getItems()} {}
 
 uint32_t ChestSnapshot::getId() const { return data.id; }
 const Position& ChestSnapshot::getPosition() const { return data.pos; }

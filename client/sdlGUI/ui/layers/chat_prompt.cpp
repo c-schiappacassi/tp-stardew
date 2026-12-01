@@ -3,24 +3,24 @@
 #include <algorithm>
 
 namespace {
-    constexpr std::size_t MAX_LENGTH = 100;
-    constexpr std::size_t MAX_HISTORY = 20;
-    constexpr char FIRST_PRINTABLE = 32;
-    constexpr char LAST_PRINTABLE = 126;
+constexpr std::size_t MAX_LENGTH = 100;
+constexpr std::size_t MAX_HISTORY = 20;
+constexpr char FIRST_PRINTABLE = 32;
+constexpr char LAST_PRINTABLE = 126;
 
-    bool is_line_break(char c) { return c == '\n' || c == '\r' || c == '\t'; }
+bool is_line_break(char c) { return c == '\n' || c == '\r' || c == '\t'; }
 
-    bool is_printable(char c) { return c >= FIRST_PRINTABLE && c <= LAST_PRINTABLE; }
+bool is_printable(char c) { return c >= FIRST_PRINTABLE && c <= LAST_PRINTABLE; }
 
-    std::string trim(const std::string& s) {
-        const auto first = s.find_first_not_of(' ');
-        if (first == std::string::npos) {
-            return {};
-        }
-        const auto last = s.find_last_not_of(' ');
-        return s.substr(first, last - first + 1);
+std::string trim(const std::string& s) {
+    const auto first = s.find_first_not_of(' ');
+    if (first == std::string::npos) {
+        return {};
     }
+    const auto last = s.find_last_not_of(' ');
+    return s.substr(first, last - first + 1);
 }
+}  // namespace
 
 void ChatPrompt::reset() {
     current.clear();

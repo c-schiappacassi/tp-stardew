@@ -1,15 +1,15 @@
 #include "sprites.h"
 
+#include <QPainter>
 #include <stdexcept>
 #include <vector>
-
-#include <QPainter>
 
 #include "editor_constants.h"
 
 namespace {
-std::vector<QPixmap> cutFloorTiles(const FloorInfo& info, const QPixmap& whole, const QPixmap& under) {
-    //se corta en pedazos de 16x16, fila por fila
+std::vector<QPixmap> cutFloorTiles(const FloorInfo& info, const QPixmap& whole,
+                                   const QPixmap& under) {
+    // se corta en pedazos de 16x16, fila por fila
     std::vector<QPixmap> tiles;
     for (int y = 0; y < info.spriteHeight; y += TILE_PIXELS) {
         for (int x = 0; x < info.spriteWidth; x += TILE_PIXELS) {
@@ -26,18 +26,24 @@ std::vector<QPixmap> cutFloorTiles(const FloorInfo& info, const QPixmap& whole, 
     }
     return tiles;
 }
-}
+}  // namespace
 
 Sprites::Sprites() {
     const FloorInfo& dungeonFloor = FloorCatalog::infoOf(TileTextureId::DungeonFloor);
-    const QPixmap under = sheet(dungeonFloor.sheet).copy(dungeonFloor.spriteX, dungeonFloor.spriteY, TILE_PIXELS, TILE_PIXELS);
+    const QPixmap under =
+            sheet(dungeonFloor.sheet)
+                    .copy(dungeonFloor.spriteX, dungeonFloor.spriteY, TILE_PIXELS, TILE_PIXELS);
     for (const FloorInfo& info: FloorCatalog::all()) {
-        const QPixmap whole = sheet(info.sheet).copy(info.spriteX, info.spriteY, info.spriteWidth, info.spriteHeight);
+        const QPixmap whole =
+                sheet(info.sheet)
+                        .copy(info.spriteX, info.spriteY, info.spriteWidth, info.spriteHeight);
         floors[info.floor] = whole;
         floorTiles[info.floor] = cutFloorTiles(info, whole, under);
     }
     for (const ElementInfo& info: ElementCatalog::all()) {
-        const QPixmap sprite = sheet(info.sheet).copy(info.spriteX, info.spriteY, info.spriteWidth, info.spriteHeight);
+        const QPixmap sprite =
+                sheet(info.sheet)
+                        .copy(info.spriteX, info.spriteY, info.spriteWidth, info.spriteHeight);
         elements.emplace_back(info.element, sprite);
     }
     moveCursor = sheet("menus/cursors.png").copy(0, 0, TILE_PIXELS, TILE_PIXELS);
@@ -62,13 +68,9 @@ const QPixmap& Sprites::element(ElementId element) const {
     throw std::out_of_range("elemento sin sprite");
 }
 
-const QPixmap& Sprites::moveIcon() const {
-    return moveCursor;
-}
+const QPixmap& Sprites::moveIcon() const { return moveCursor; }
 
-const QPixmap& Sprites::eraseIcon() const {
-    return eraseCross;
-}
+const QPixmap& Sprites::eraseIcon() const { return eraseCross; }
 
 const QPixmap& Sprites::sheet(const std::string& path) {
     auto found = sheets.find(path);

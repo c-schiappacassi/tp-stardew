@@ -32,4 +32,4 @@ const int LABEL_WIDTH = 110;
 const int COUNTER_WIDTH = 130;
 const int SLIDER_MAX = 1000;
 
-#endif // QTCONSTANTS_H
+#endif  // QTCONSTANTS_H

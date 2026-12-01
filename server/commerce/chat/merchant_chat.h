@@ -7,15 +7,14 @@
 
 #include "chat/chat_command_context.h"
 #include "chat/commands/trade_command.h"
-
+#include "commerce/commerce_types.h"
 #include "dtos/interior_dtos.h"
 #include "dtos/map_dtos.h"
 #include "dtos/player_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
-#include "game_time.h"
 
-#include "commerce/commerce_types.h"
+#include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
 
 class MerchantCatalog;
 class MerchantTrade;
@@ -37,8 +36,10 @@ class MerchantChat {
 public:
     MerchantChat(WorldManager& world, const MerchantCatalog& catalog, const MerchantTrade& trade);
 
-    std::optional<std::vector<ChatMessageData>> interact(const ChatCommandContext& context, Direction direction);
-    std::vector<ChatMessageData> execute(const ChatCommandContext& context, const TradeCommand& command);
+    std::optional<std::vector<ChatMessageData>> interact(const ChatCommandContext& context,
+                                                         Direction direction);
+    std::vector<ChatMessageData> execute(const ChatCommandContext& context,
+                                         const TradeCommand& command);
     void onDisconnect(uint16_t playerId) noexcept;
     void clearConversations() noexcept;
 };

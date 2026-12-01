@@ -2,13 +2,13 @@
 
 #include <optional>
 
-#include "../listeners/zone_listener.h"
 #include "../../../asset_handling/asset_manager.h"
 #include "../../../audio/audio.h"
+#include "../listeners/zone_listener.h"
 
 #include "protocol_types.h"
 
-class AmbienceMusic : public ZoneListener {
+class AmbienceMusic: public ZoneListener {
     static constexpr int FADE_MS = 1500;
 
     Audio& audio;

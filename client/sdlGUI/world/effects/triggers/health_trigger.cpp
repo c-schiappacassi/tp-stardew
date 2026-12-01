@@ -6,7 +6,8 @@ void HealthTrigger::observe(uint16_t health, const Position& pos) {
         notify([&](HealthListener& l) {
             if (change.delta() < 0) {
                 l.on_damage(change);
-                if (health == 0) l.on_death(change);
+                if (health == 0)
+                    l.on_death(change);
             } else {
                 l.on_heal(change);
             }

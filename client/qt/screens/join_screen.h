@@ -6,7 +6,7 @@
 class QLineEdit;
 class QLabel;
 
-class JoinScreen : public QWidget {
+class JoinScreen: public QWidget {
     Q_OBJECT
 
 public:

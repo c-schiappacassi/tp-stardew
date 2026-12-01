@@ -1,29 +1,27 @@
-#include "constants.h"
-#include <stdio.h>
-#include <assert.h>
-#include <string.h>
-#include <errno.h>
-
-#include <sys/socket.h>
-#include <sys/types.h>
-#include <arpa/inet.h>
-#include <netdb.h>
-#include <unistd.h>
-
 #include "socket.h"
-#include "resolver.h"
-#include "liberror.h"
 
 #include <stdexcept>
+
+#include <arpa/inet.h>
+#include <assert.h>
+#include <errno.h>
+#include <netdb.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <sys/types.h>
+#include <unistd.h>
+
+#include "constants.h"
+#include "liberror.h"
+#include "resolver.h"
 
 #define STREAM_SEND_CLOSED 0x01
 #define STREAM_RECV_CLOSED 0x02
 #define STREAM_BOTH_CLOSED 0x03
 #define STREAM_BOTH_OPEN 0x00
 
-Socket::Socket(
-        const char *hostname,
-        const char *servname) {
+Socket::Socket(const char* hostname, const char* servname) {
     Resolver resolver(hostname, servname, false);
 
     int s = -1;
@@ -41,7 +39,7 @@ Socket::Socket(
      * una que funcione.
      * */
     while (resolver.has_next()) {
-        struct addrinfo *addr = resolver.next();
+        struct addrinfo* addr = resolver.next();
 
         /* Cerramos el socket si nos quedo abierto de la iteración
          * anterior
@@ -95,14 +93,11 @@ Socket::Socket(
     if (skt != -1)
         ::close(skt);
 
-    throw LibError(
-            saved_errno,
-            SOCKET_CONNECT_FAILED_MSG,
-            (hostname ? hostname : ""),
-            (servname ? servname : ""));
+    throw LibError(saved_errno, SOCKET_CONNECT_FAILED_MSG, (hostname ? hostname : ""),
+                   (servname ? servname : ""));
 }
 
-Socket::Socket(const char *servname) {
+Socket::Socket(const char* servname) {
     Resolver resolver(nullptr, servname, true);
 
     int s = -1;
@@ -110,7 +105,7 @@ Socket::Socket(const char *servname) {
     this->closed = true;
     this->stream_status = STREAM_BOTH_CLOSED;
     while (resolver.has_next()) {
-        struct addrinfo *addr = resolver.next();
+        struct addrinfo* addr = resolver.next();
 
         if (skt != -1)
             ::close(skt);
@@ -197,10 +192,7 @@ Socket::Socket(const char *servname) {
     if (skt != -1)
         ::close(skt);
 
-    throw LibError(
-            saved_errno,
-            SOCKET_LISTEN_FAILED_MSG,
-            (servname ? servname : ""));
+    throw LibError(saved_errno, SOCKET_LISTEN_FAILED_MSG, (servname ? servname : ""));
 }
 
 Socket::Socket(Socket&& other) {
@@ -254,10 +246,7 @@ Socket& Socket::operator=(Socket&& other) {
     return *this;
 }
 
-int Socket::recvsome(
-        void *data,
-        unsigned int sz
-    ) {
+int Socket::recvsome(void* data, unsigned int sz) {
     chk_skt_or_fail();
     int s = recv(this->skt, (char*)data, sz, 0);
     if (s == 0) {
@@ -279,10 +268,7 @@ int Socket::recvsome(
     }
 }
 
-int Socket::sendsome(
-        const void *data,
-        unsigned int sz
-    ) {
+int Socket::sendsome(const void* data, unsigned int sz) {
     chk_skt_or_fail();
     /*
      * Cuando se hace un send, el sistema operativo puede aceptar
@@ -333,16 +319,11 @@ int Socket::sendsome(
     }
 }
 
-int Socket::recvall(
-        void *data,
-        unsigned int sz
-    ) {
+int Socket::recvall(void* data, unsigned int sz) {
     unsigned int received = 0;
 
     while (received < sz) {
-        int s = recvsome(
-                (char*)data + received,
-                sz - received);
+        int s = recvsome((char*)data + received, sz - received);
 
         if (s <= 0) {
             /*
@@ -357,11 +338,7 @@ int Socket::recvall(
              * */
             assert(s == 0);
             if (received)
-                throw LibError(
-                        EPIPE,
-                        SOCKET_PARTIAL_RECV_MSG,
-                        received,
-                        sz);
+                throw LibError(EPIPE, SOCKET_PARTIAL_RECV_MSG, received, sz);
             else
                 return 0;
         } else {
@@ -377,26 +354,17 @@ int Socket::recvall(
 }
 
 
-int Socket::sendall(
-        const void *data,
-        unsigned int sz
-    ) {
+int Socket::sendall(const void* data, unsigned int sz) {
     unsigned int sent = 0;
 
     while (sent < sz) {
-        int s = sendsome(
-                (char*)data + sent,
-                sz - sent);
+        int s = sendsome((char*)data + sent, sz - sent);
 
         /* Véase los comentarios de `Socket::recvall` */
         if (s <= 0) {
             assert(s == 0);
             if (sent)
-                throw LibError(
-                        EPIPE,
-                        SOCKET_PARTIAL_SEND_MSG,
-                        sent,
-                        sz);
+                throw LibError(EPIPE, SOCKET_PARTIAL_SEND_MSG, sent, sz);
             else
                 return 0;
         } else {
@@ -462,13 +430,9 @@ void Socket::shutdown(int how) {
     }
 }
 
-bool Socket::is_stream_send_closed() const {
-    return stream_status & STREAM_SEND_CLOSED;
-}
+bool Socket::is_stream_send_closed() const { return stream_status & STREAM_SEND_CLOSED; }
 
-bool Socket::is_stream_recv_closed() const {
-    return stream_status & STREAM_RECV_CLOSED;
-}
+bool Socket::is_stream_recv_closed() const { return stream_status & STREAM_RECV_CLOSED; }
 
 int Socket::close() {
     chk_skt_or_fail();
@@ -486,10 +450,8 @@ Socket::~Socket() {
 
 void Socket::chk_skt_or_fail() const {
     if (skt == -1) {
-        throw std::runtime_error(
-                "socket with invalid file descriptor (-1), "
-                "perhaps you are using a *previously moved* "
-                "socket (and therefore invalid)."
-                );
+        throw std::runtime_error("socket with invalid file descriptor (-1), "
+                                 "perhaps you are using a *previously moved* "
+                                 "socket (and therefore invalid).");
     }
 }

@@ -24,4 +24,5 @@ public:
     std::optional<SDL_Color> tint(const RenderInfo& ctx);
 };
 
-std::optional<SDL_Color> combine_tint(const std::optional<SDL_Color>& a, const std::optional<SDL_Color>& b);
+std::optional<SDL_Color> combine_tint(const std::optional<SDL_Color>& a,
+                                      const std::optional<SDL_Color>& b);

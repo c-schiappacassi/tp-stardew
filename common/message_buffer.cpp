@@ -1,8 +1,8 @@
-#include "constants.h"
 #include "message_buffer.h"
 
 #include <limits>
 
+#include "constants.h"
 #include "protocol_errors.h"
 
 MessageBuffer::MessageBuffer(std::size_t reserveBytes) { data.reserve(reserveBytes); }
@@ -16,7 +16,8 @@ void MessageBuffer::putUint16(const uint16_t value) {
 
 void MessageBuffer::putUint32(const uint32_t value) {
     data.push_back(static_cast<uint8_t>(value >> (3 * PROTOCOL_BITS_PER_BYTE)));
-    data.push_back(static_cast<uint8_t>((value >> (2 * PROTOCOL_BITS_PER_BYTE)) & PROTOCOL_BYTE_MASK));
+    data.push_back(
+            static_cast<uint8_t>((value >> (2 * PROTOCOL_BITS_PER_BYTE)) & PROTOCOL_BYTE_MASK));
     data.push_back(static_cast<uint8_t>((value >> PROTOCOL_BITS_PER_BYTE) & PROTOCOL_BYTE_MASK));
     data.push_back(static_cast<uint8_t>(value & PROTOCOL_BYTE_MASK));
 }

@@ -22,4 +22,4 @@ std::vector<std::string> validateMap(const MapData& map);
 
 std::string joinErrors(const std::vector<std::string>& errors);
 
-}
+}  // namespace map_rules

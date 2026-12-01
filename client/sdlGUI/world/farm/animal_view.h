@@ -1,25 +1,25 @@
 #pragma once
 #include <optional>
 
-#include "../../utils.h"
-#include "../entity_view.h"
-#include "../../render_info.h"
-#include "../../draw_helpers.h"
-#include "../../clip_player.h"
 #include "../../audio/sound_emitter.h"
-#include "../effects/triggers/animal_call_trigger.h"
+#include "../../clip_player.h"
+#include "../../draw_helpers.h"
+#include "../../render_info.h"
+#include "../../utils.h"
 #include "../effects/sounds/animal_call_sound.h"
+#include "../effects/triggers/animal_call_trigger.h"
+#include "../entity_view.h"
+#include "dtos/farm_dtos.h"
+
+#include "constants.h"
+#include "game_time.h"
 #include "position.h"
 #include "protocol_types.h"
-#include "constants.h"
-
-#include "dtos/farm_dtos.h"
-#include "game_time.h"
 
 namespace dimentions {
-    constexpr int COW_H = 32;
-    constexpr int CHICKEN_H = 16;
-}
+constexpr int COW_H = 32;
+constexpr int CHICKEN_H = 16;
+}  // namespace dimentions
 
 class AnimalView: public EntityView {
 private:
@@ -30,8 +30,9 @@ private:
     AnimalState state;
     SoundEmitter sfx;
     AnimalCallTrigger call_trigger;
-    
+
     ClipPlayer clip_player;
+
 public:
     explicit AnimalView(const AnimalData& data);
 

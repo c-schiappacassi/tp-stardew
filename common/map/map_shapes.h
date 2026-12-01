@@ -44,4 +44,4 @@ std::vector<TilePosition> doorsOf(const Shape& shape, int originX, int originY);
 
 TilePosition returnTileOf(const TilePosition& door);
 
-}
+}  // namespace map_rules

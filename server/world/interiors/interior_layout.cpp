@@ -24,8 +24,8 @@ InteriorLayout makePlayerHouseInterior(uint8_t houseIndex) {
     house.entry = house.terrain.baseAt({16, 3}).value();
     house.exit = house.terrain.baseAt({16, 3}).value();
     house.beds = {house.terrain.baseAt({5, 12}).value()};
-    house.background.interior = InteriorBackgroundData{
-        Position{0, 0}, InteriorId::PlayerHouse, std::nullopt};
+    house.background.interior =
+            InteriorBackgroundData{Position{0, 0}, InteriorId::PlayerHouse, std::nullopt};
     return house;
 }
 
@@ -41,12 +41,9 @@ InteriorLayout makeTownInterior(InteriorId interiorId) {
     interior.outside.zone = Zone::Town;
     interior.entry = interior.terrain.baseAt({16, 3}).value();
     interior.exit = interior.terrain.baseAt({16, 3}).value();
-    interior.background.interior = InteriorBackgroundData{
-        Position{0, 0}, interiorId, std::nullopt};
+    interior.background.interior = InteriorBackgroundData{Position{0, 0}, interiorId, std::nullopt};
     if (const auto npc = shop_products::merchantForInterior(interiorId)) {
-        interior.background.interior->npc = NpcData{
-            interior.terrain.baseAt({6, 8}).value(), *npc};
+        interior.background.interior->npc = NpcData{interior.terrain.baseAt({6, 8}).value(), *npc};
     }
     return interior;
 }
-

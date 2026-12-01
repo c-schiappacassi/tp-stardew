@@ -1,23 +1,24 @@
 #ifndef ZONE_TAB_H
 #define ZONE_TAB_H
 
-#include <vector>
-#include <optional>
-
 #include <QWidget>
+#include <optional>
+#include <vector>
 
 #include "../model/catalog.h"
-#include "sprites.h"
 #include "../model/zone_map.h"
+
+#include "sprites.h"
 #include "tool.h"
 
 class ZoneCanvas;
 
-class ZoneTab : public QWidget {
+class ZoneTab: public QWidget {
     Q_OBJECT
 
 public:
-    ZoneTab(ZoneMap& zone, const Sprites& sprites, const std::vector<TileTextureId>& floors, const std::vector<ElementId>& elements, QWidget* parent = nullptr);
+    ZoneTab(ZoneMap& zone, const Sprites& sprites, const std::vector<TileTextureId>& floors,
+            const std::vector<ElementId>& elements, QWidget* parent = nullptr);
 
 private:
     void selectTool(const Tool& tool);

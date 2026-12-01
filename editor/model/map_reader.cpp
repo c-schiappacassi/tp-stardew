@@ -18,20 +18,22 @@ void placeBuilding(ZoneMap& zone, const EditorBuildingData& building, const std:
         errors.push_back(zoneName + ": unknown building " + std::to_string(building.id));
         return;
     }
-    if (!zone.place(buildingElement(static_cast<BuildingId>(building.id)), building.x, building.y)) {
+    if (!zone.place(buildingElement(static_cast<BuildingId>(building.id)), building.x,
+                    building.y)) {
         errors.push_back(zoneName + ": the building " + std::to_string(building.id) + " at " +
                          at(building.x, building.y) + " can't be placed");
     }
 }
 
-void placePortal(ZoneMap& zone, const std::optional<TilePosition>& door, PortalId portal, const std::string& zoneName,
-                 std::vector<std::string>& errors) {
+void placePortal(ZoneMap& zone, const std::optional<TilePosition>& door, PortalId portal,
+                 const std::string& zoneName, std::vector<std::string>& errors) {
     if (!door) {
         return;
     }
     const TilePosition origin = map_rules::originOf(map_rules::shapeOf(portal), *door);
     if (!zone.place(portalElement(portal), origin.x, origin.y)) {
-        errors.push_back(zoneName + ": the portal with its door at " + at(door->x, door->y) + " can't be placed");
+        errors.push_back(zoneName + ": the portal with its door at " + at(door->x, door->y) +
+                         " can't be placed");
     }
 }
 
@@ -50,7 +52,8 @@ void setDoor(ZoneMap& zone, const std::string& key, const std::optional<TilePosi
     }
 }
 
-ZoneMap toZone(const EditorZoneData& data, const std::string& zoneName, std::vector<std::string>& errors) {
+ZoneMap toZone(const EditorZoneData& data, const std::string& zoneName,
+               std::vector<std::string>& errors) {
     ZoneMap zone(data.width, data.height, TileTextureId::Grass);
 
     for (const FloorTile& tile: data.background) {
@@ -72,7 +75,7 @@ ZoneMap toZone(const EditorZoneData& data, const std::string& zoneName, std::vec
     return zone;
 }
 
-}
+}  // namespace
 
 WorldMap toWorldMap(const MapData& data) {
     std::vector<std::string> errors;

@@ -1,7 +1,5 @@
 #include "day_cycle.h"
 
-#include "server_constants.h"
-
 #include <algorithm>
 #include <stdexcept>
 #include <utility>
@@ -11,6 +9,7 @@
 #include "player/ports/player_spawn_source.h"
 
 #include "game_time.h"
+#include "server_constants.h"
 
 DayCycle::DayCycle(std::chrono::milliseconds duration): duration(duration) {
     if (duration.count() <= 0) {
@@ -28,8 +27,10 @@ uint16_t DayCycle::timeOfDayMinutes() const {
     return static_cast<uint16_t>(minutes % game_time::MINUTES_PER_24_HOURS);
 }
 
-bool DayCycle::requiresConfirmation(uint16_t playerId, const Player& player,bool multiplayer) const {
-    return (player.isSleeping() || (!multiplayer && ended && player.isResting())) &&!confirmations.contains(playerId);
+bool DayCycle::requiresConfirmation(uint16_t playerId, const Player& player,
+                                    bool multiplayer) const {
+    return (player.isSleeping() || (!multiplayer && ended && player.isResting())) &&
+           !confirmations.contains(playerId);
 }
 
 void DayCycle::acknowledge(uint16_t playerId, const Player& player, bool multiplayer) {
@@ -44,7 +45,8 @@ bool DayCycle::cancel(uint16_t playerId, Player& player, const PlayerSpawnSource
     const auto destination = spawns.recoveryFor(player.snapshot(), playerId);
     auto prepared = player;
     if (!destination || !prepared.cancelSleep() ||
-        !prepared.restoreLocation(destination->zone, destination->level, destination->position, destination->interior))
+        !prepared.restoreLocation(destination->zone, destination->level, destination->position,
+                                  destination->interior))
         return false;
     player = std::move(prepared);
     return true;
@@ -62,7 +64,9 @@ bool DayCycle::advance(std::chrono::milliseconds time, std::span<const Participa
     for (const auto& participant: players) {
         if (participant.connected) {
             connected = true;
-            allIncapacitated &=participant.player.isResting() &&(!participant.player.isSleeping() || confirmations.contains(participant.id));
+            allIncapacitated &=
+                    participant.player.isResting() &&
+                    (!participant.player.isSleeping() || confirmations.contains(participant.id));
         }
     }
     if (!connected) {
@@ -93,8 +97,10 @@ bool DayCycle::advance(std::chrono::milliseconds time, std::span<const Participa
         prepared.push_back(participant.player);
         const auto destination = spawns.recoveryFor(participant.player.snapshot(), participant.id);
         prepared.back().wakeUp();
-        
-        if (!destination ||!prepared.back().restoreLocation(destination->zone, destination->level,destination->position, destination->interior)) {
+
+        if (!destination ||
+            !prepared.back().restoreLocation(destination->zone, destination->level,
+                                             destination->position, destination->interior)) {
             return false;
         }
     }

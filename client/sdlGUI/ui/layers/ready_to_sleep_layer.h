@@ -5,7 +5,7 @@
 
 #include "modal_layer.h"
 
-class ReadyToSleepLayer : public ModalLayer {
+class ReadyToSleepLayer: public ModalLayer {
 private:
     std::string player_name;
     bool open = false;

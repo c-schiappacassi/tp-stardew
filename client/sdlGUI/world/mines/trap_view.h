@@ -1,23 +1,22 @@
 #pragma once
 #include <optional>
 
-#include "../../utils.h"
-#include "../entity_view.h"
 #include "../../clip_player.h"
+#include "../../utils.h"
 #include "../effects/sounds/trap_sound.h"
 #include "../effects/triggers/trap_trigger.h"
+#include "../entity_view.h"
+#include "dtos/combat_dtos.h"
 
+#include "game_time.h"
 #include "position.h"
 #include "protocol_types.h"
-
-#include "dtos/combat_dtos.h"
-#include "game_time.h"
 
 class TrapView: public EntityView {
 private:
     Position pos{0, 0};
     TrapType type;
-       
+
     Direction facing = Direction::Down;
     TrapState state;
 

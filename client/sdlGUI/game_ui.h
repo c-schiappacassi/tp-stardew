@@ -10,17 +10,18 @@
 #include "dtos/command_dtos.h"
 #include "dtos/map_dtos.h"
 #include "dtos/player_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
-#include "game_time.h"
 #include "sdlGUI/asset_handling/asset_manager.h"
 #include "sdlGUI/audio/audio.h"
 #include "sdlGUI/camera.h"
-#include "sdlGUI/world/world_view.h"
-#include "state.h"
+#include "sdlGUI/render_info.h"
 #include "sdlGUI/ui/sdl_input.h"
 #include "sdlGUI/ui/ui_manager.h"
-#include "sdlGUI/render_info.h"
+#include "sdlGUI/world/world_view.h"
+
+#include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
+#include "state.h"
 
 class GameUI {
 private:
@@ -37,8 +38,10 @@ private:
     UiManager ui;
 
     void update_camera(const State& state);
+
 public:
-    GameUI(const std::string& local_player, const std::string& gameId, const ConstMapData& map_data);
+    GameUI(const std::string& local_player, const std::string& gameId,
+           const ConstMapData& map_data);
 
     GameUI(const GameUI&) = delete;
     GameUI& operator=(const GameUI&) = delete;

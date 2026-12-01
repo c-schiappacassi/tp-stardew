@@ -1,13 +1,15 @@
 #include "commerce_manager.h"
 
 CommerceManager::CommerceManager(WorldManager& world, const MarketConfig& config, uint32_t seed):
-    catalog(config, prices, seed), trade(world, prices, catalog), chat(world, catalog, trade) {}
+        catalog(config, prices, seed), trade(world, prices, catalog), chat(world, catalog, trade) {}
 
-std::optional<std::vector<ChatMessageData>> CommerceManager::interact(const ChatCommandContext& context, Direction direction) {
+std::optional<std::vector<ChatMessageData>> CommerceManager::interact(
+        const ChatCommandContext& context, Direction direction) {
     return chat.interact(context, direction);
 }
 
-std::vector<ChatMessageData> CommerceManager::execute(const ChatCommandContext& context, const TradeCommand& command) {
+std::vector<ChatMessageData> CommerceManager::execute(const ChatCommandContext& context,
+                                                      const TradeCommand& command) {
     return chat.execute(context, command);
 }
 

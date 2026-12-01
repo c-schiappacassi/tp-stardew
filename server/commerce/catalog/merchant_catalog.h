@@ -2,16 +2,16 @@
 
 #include <optional>
 #include <random>
+#include <stdexcept>
+#include <string>
 #include <vector>
 
 #include "commerce/shop_config.h"
-
-#include <string>
-#include <stdexcept>
 #include "dtos/player_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
+
 #include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
 
 class MarketPrices;
 struct FarmPrices;

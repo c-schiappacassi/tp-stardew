@@ -4,8 +4,9 @@
 #include <optional>
 #include <vector>
 
-#include "protocol_types.h"
 #include "world/zone_map.h"
+
+#include "protocol_types.h"
 
 struct TownConfig;
 

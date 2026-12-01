@@ -29,10 +29,13 @@ private:
     uint32_t farmSeed;
     std::optional<uint8_t> loadedWorld;
 
-    bool validTownDoor(const TownMap& candidate, const Position& door, const Position& returnPosition, const std::vector<Position>& registered) const;
+    bool validTownDoor(const TownMap& candidate, const Position& door,
+                       const Position& returnPosition,
+                       const std::vector<Position>& registered) const;
 
 public:
-    WorldLoader(DungeonManager& dungeon, FarmManager& farm, TownMap& town, InteriorRooms& interiors, EntityIdGenerator& ids, WorldTravel& travel, uint32_t seed);
+    WorldLoader(DungeonManager& dungeon, FarmManager& farm, TownMap& town, InteriorRooms& interiors,
+                EntityIdGenerator& ids, WorldTravel& travel, uint32_t seed);
     bool loadFarm(uint8_t worldId, const FarmLayout& layout);
     bool loadDungeon(uint8_t worldId, const std::map<uint8_t, DungeonRoomLayout>& layout);
     bool loadTown(const TownConfig& config);

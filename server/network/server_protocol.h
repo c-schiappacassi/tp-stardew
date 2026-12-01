@@ -3,12 +3,12 @@
 
 #include <cstddef>
 #include <limits>
-
-#include <utility>
-#include <vector>
-#include <variant>
-#include <string>
 #include <optional>
+#include <string>
+#include <utility>
+#include <variant>
+#include <vector>
+
 #include "dtos/combat_dtos.h"
 #include "dtos/command_dtos.h"
 #include "dtos/farm_dtos.h"
@@ -22,8 +22,9 @@
 #include "dtos/player_dtos.h"
 #include "dtos/response_dtos.h"
 #include "dtos/zone_dtos.h"
-#include "position.h"
+
 #include "game_time.h"
+#include "position.h"
 #include "protocol_base.h"
 #include "protocol_types.h"
 #include "socket.h"

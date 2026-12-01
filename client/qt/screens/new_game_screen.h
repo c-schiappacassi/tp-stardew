@@ -1,13 +1,14 @@
 #ifndef NEWGAMESCREEN_H
 #define NEWGAMESCREEN_H
 
-#include "character_screen.h"
 #include <string>
+
+#include "character_screen.h"
 
 class QLineEdit;
 class MapSelector;
 
-class NewGameScreen : public CharacterScreen {
+class NewGameScreen: public CharacterScreen {
     Q_OBJECT
 
 public:

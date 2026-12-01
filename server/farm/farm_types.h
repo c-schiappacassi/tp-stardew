@@ -9,18 +9,18 @@
 #include <vector>
 
 #include "chests/chest_types.h"
-
 #include "dtos/farm_dtos.h"
 #include "dtos/inventory_dtos.h"
-#include "game_time.h"
 #include "entities/collision_box.h"
 #include "entities/entity_id.h"
 #include "farm/animals/animal_movement_config.h"
 #include "farm/animals/animal_species.h"
-#include "position.h"
-#include "protocol_types.h"
 #include "world/world_types.h"
 #include "world/zone_map.h"
+
+#include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
 
 // Products
 struct FarmProduct {

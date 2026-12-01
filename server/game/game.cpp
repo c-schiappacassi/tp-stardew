@@ -1,7 +1,5 @@
 #include "game.h"
 
-#include "server_constants.h"
-
 #include <algorithm>
 #include <iostream>
 #include <random>
@@ -10,9 +8,11 @@
 #include <utility>
 
 #include "chat/cheat_chat.h"
-#include "constants.h"
 #include "loading/game_loader.h"
 #include "time/game_clock.h"
+
+#include "constants.h"
+#include "server_constants.h"
 
 uint32_t Game::selectWorldSeed(std::optional<uint32_t> savedSeed) {
     if (savedSeed) {
@@ -34,16 +34,19 @@ ChatServices Game::completeChatServices(ChatServices services) {
     return services;
 }
 
-Game::Game(const std::string& id, const std::string& name, uint8_t worldId, PreparedWorld prepared, const GameConfig& config, ChatServices chatServices, std::optional<uint32_t> savedSeed):
-    id(id), name(name), worldId(worldId),
-    input(server_constants::COMMAND_QUEUE_SIZE),
-    worldSeed(selectWorldSeed(savedSeed)),
-    world(config.dungeon, worldSeed, config.farm),
-    commerce(std::make_shared<CommerceManager>(world, config.market)),
-    community(config.community, world, *commerce),
-    playerManager(config.player, world, world, world, world, prepared.setup.farm.playerHouses,
-        completeChatServices(std::move(chatServices))),
-    sessions(this->id, this->worldId, playerManager, world, std::move(prepared.visuals)) {
+Game::Game(const std::string& id, const std::string& name, uint8_t worldId, PreparedWorld prepared,
+           const GameConfig& config, ChatServices chatServices, std::optional<uint32_t> savedSeed):
+        id(id),
+        name(name),
+        worldId(worldId),
+        input(server_constants::COMMAND_QUEUE_SIZE),
+        worldSeed(selectWorldSeed(savedSeed)),
+        world(config.dungeon, worldSeed, config.farm),
+        commerce(std::make_shared<CommerceManager>(world, config.market)),
+        community(config.community, world, *commerce),
+        playerManager(config.player, world, world, world, world, prepared.setup.farm.playerHouses,
+                      completeChatServices(std::move(chatServices))),
+        sessions(this->id, this->worldId, playerManager, world, std::move(prepared.visuals)) {
     GameLoader::initialize(world, prepared.setup);
 }
 
@@ -63,7 +66,8 @@ GameSession Game::createGame(const CreateGameDTO& dto, const std::shared_ptr<Out
     return session;
 }
 
-GameSession Game::joinGame(const JoinGameDTO& dto, const std::shared_ptr<OutQueue>& output, const PlayerRegistration& registerPlayer) {
+GameSession Game::joinGame(const JoinGameDTO& dto, const std::shared_ptr<OutQueue>& output,
+                           const PlayerRegistration& registerPlayer) {
     std::lock_guard<std::mutex> lock(mtx);
     if (community.finished()) {
         return GameSessions::failure(server_constants::THE_GAME_HAS_ALREADY_ENDED);
@@ -90,8 +94,7 @@ GameSession Game::resumeGame(const ResumeGameDTO& dto, const std::shared_ptr<Out
 CommandSubmission Game::enqueueCommand(uint16_t playerId, std::shared_ptr<CommandDTO> command) {
     try {
         PlayerCommand entry{playerId, std::move(command)};
-        while (!input.try_push(entry))
-            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        while (!input.try_push(entry)) std::this_thread::sleep_for(std::chrono::milliseconds(1));
         return CommandSubmission::Enqueued;
     } catch (const ClosedQueue&) {
         return CommandSubmission::GameClosed;
@@ -125,7 +128,8 @@ PersistenceDTO Game::buildPersistenceData() const {
 void Game::restorePersistenceData(const PersistenceDTO& saved) {
     std::lock_guard<std::mutex> lock(mtx);
     if (configured || saved.id != id || saved.mapId != worldId || saved.currentDay == 0)
-        throw std::runtime_error(server_constants::CANNOT_RESTORE_GAME_WITH_MISMATCHED_IDENTITY_OR_STATE);
+        throw std::runtime_error(
+                server_constants::CANNOT_RESTORE_GAME_WITH_MISMATCHED_IDENTITY_OR_STATE);
     world.restoreFarm(saved);
     community.restore(saved.communityCenterActionProgress);
     playerManager.restorePlayers(saved.players, saved.users);
@@ -151,7 +155,8 @@ void Game::savePendingDay() {
         if (pendingSave == snapshot)
             pendingSave.reset();
     } catch (const std::exception& error) {
-        std::cerr << server_constants::ERROR_SAVING_GAME_PREFIX << id << server_constants::COLON_SPACE << error.what() << '\n';
+        std::cerr << server_constants::ERROR_SAVING_GAME_PREFIX << id
+                  << server_constants::COLON_SPACE << error.what() << '\n';
     }
 }
 
@@ -234,7 +239,8 @@ bool Game::disconnectAndShouldStop(uint16_t playerId) {
             advanceWorld(std::chrono::milliseconds{0});
         } catch (const std::exception& error) {
             stop();
-            std::cerr << server_constants::ERROR_IN_GAME_PREFIX << id << server_constants::COLON_SPACE << error.what() << '\n';
+            std::cerr << server_constants::ERROR_IN_GAME_PREFIX << id
+                      << server_constants::COLON_SPACE << error.what() << '\n';
         } catch (...) {
             stop();
             std::cerr << server_constants::UNKNOWN_ERROR_IN_GAME_PREFIX;
@@ -269,7 +275,8 @@ qtStatus Game::checkJoin(const CheckCodeDTO& dto) const {
 }
 
 void Game::run() {
-    const auto rate = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::duration<float, std::milli>{TICK_MS});
+    const auto rate = std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::duration<float, std::milli>{TICK_MS});
     GameClock clock;
     try {
         auto nextTick = std::chrono::steady_clock::now();
@@ -303,7 +310,8 @@ void Game::run() {
         // La entrada se cerro durante la detencion de la partida.
     } catch (const std::exception& error) {
         stop();
-        std::cerr << server_constants::ERROR_IN_GAME_PREFIX << id << server_constants::COLON_SPACE << error.what() << '\n';
+        std::cerr << server_constants::ERROR_IN_GAME_PREFIX << id << server_constants::COLON_SPACE
+                  << error.what() << '\n';
     } catch (...) {
         stop();
         std::cerr << server_constants::UNKNOWN_ERROR_IN_GAME_PREFIX;

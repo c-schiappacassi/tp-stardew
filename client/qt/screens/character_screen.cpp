@@ -8,10 +8,10 @@
 #include <QSlider>
 #include <QVBoxLayout>
 
-#include "qt/widgets/sprite_button.h"
 #include "qt/common/color_palette.h"
 #include "qt/common/menu_helpers.h"
 #include "qt/qt_constants.h"
+#include "qt/widgets/sprite_button.h"
 
 namespace {
 const QSize panelSize(900, 840);
@@ -24,7 +24,7 @@ SpriteButton* makeArrowButton(const QPixmap& arrow, QWidget* parent) {
     button->setFixedSize(ARROW_SIZE);
     return button;
 }
-}
+}  // namespace
 
 CharacterScreen::CharacterScreen(QWidget* parent): QWidget(parent) {
     panel = menu.makePanel(PANEL_RECT, panelSize, this);
@@ -36,8 +36,9 @@ CharacterScreen::CharacterScreen(QWidget* parent): QWidget(parent) {
 
     nameInput = new QLineEdit(panel);
     nameInput->setMaxLength(16);
-    nameInput->setStyleSheet(QString("QLineEdit { background: transparent; border: none; font: bold 32px; color: %1; }")
-        .arg(TEXT_COLOR));
+    nameInput->setStyleSheet(QString("QLineEdit { background: transparent; border: none; font: "
+                                     "bold 32px; color: %1; }")
+                                     .arg(TEXT_COLOR));
     errorLabel = new QLabel(panel);
     errorLabel->setStyleSheet(QString("font: bold 26px; color: %1;").arg(ERROR_COLOR));
 
@@ -111,7 +112,9 @@ SpriteButton* CharacterScreen::makeOkButton() {
     return okButton;
 }
 
-QSlider* CharacterScreen::addSelectorRow(QGridLayout* layout, int row, const QString& title, const std::vector<int>& models, int& index, bool withColor) {
+QSlider* CharacterScreen::addSelectorRow(QGridLayout* layout, int row, const QString& title,
+                                         const std::vector<int>& models, int& index,
+                                         bool withColor) {
     const QPixmap cursors(MENUS_PATH + "cursors.png");
     SpriteButton* leftButton = makeArrowButton(cursors.copy(LEFT_ARROW_RECT), this);
     SpriteButton* rightButton = makeArrowButton(cursors.copy(RIGHT_ARROW_RECT), this);
@@ -156,8 +159,9 @@ QSlider* CharacterScreen::addSelectorRow(QGridLayout* layout, int row, const QSt
 }
 
 void CharacterScreen::updatePreview() {
-    QPixmap character = sprites.drawCharacter(hairModels[hairIndex], colorAt(hairColorSlider->value()),
-            shirtModels[shirtIndex], pantsModels[pantsIndex], colorAt(pantsColorSlider->value()));
+    QPixmap character = sprites.drawCharacter(
+            hairModels[hairIndex], colorAt(hairColorSlider->value()), shirtModels[shirtIndex],
+            pantsModels[pantsIndex], colorAt(pantsColorSlider->value()));
 
     QPixmap canvas(PORTRAIT_SIZE);
     canvas.fill(Qt::transparent);
@@ -175,30 +179,16 @@ QLabel* CharacterScreen::makeLabel(const QString& text, QWidget* parent) {
     return label;
 }
 
-void CharacterScreen::showError(const QString& message) {
-    errorLabel->setText(message);
-}
+void CharacterScreen::showError(const QString& message) { errorLabel->setText(message); }
 
-QString CharacterScreen::characterName() const {
-    return nameInput->text().trimmed();
-}
+QString CharacterScreen::characterName() const { return nameInput->text().trimmed(); }
 
-uint16_t CharacterScreen::hairModel() const {
-    return hairModels[hairIndex];
-}
+uint16_t CharacterScreen::hairModel() const { return hairModels[hairIndex]; }
 
-uint16_t CharacterScreen::shirtModel() const {
-    return shirtModels[shirtIndex];
-}
+uint16_t CharacterScreen::shirtModel() const { return shirtModels[shirtIndex]; }
 
-uint16_t CharacterScreen::pantsModel() const {
-    return pantsModels[pantsIndex];
-}
+uint16_t CharacterScreen::pantsModel() const { return pantsModels[pantsIndex]; }
 
-Color CharacterScreen::hairColor() const {
-    return toColor(colorAt(hairColorSlider->value()));
-}
+Color CharacterScreen::hairColor() const { return toColor(colorAt(hairColorSlider->value())); }
 
-Color CharacterScreen::pantsColor() const {
-    return toColor(colorAt(pantsColorSlider->value()));
-}
+Color CharacterScreen::pantsColor() const { return toColor(colorAt(pantsColorSlider->value())); }

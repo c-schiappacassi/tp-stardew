@@ -4,22 +4,23 @@
 #include <map>
 #include <stdexcept>
 #include <utility>
-
-#include <SDL2pp/SDL2pp.hh>
 #include <vector>
 
-#include "sprite_defs.h"
-#include "protocol_types.h"
+#include <SDL2pp/SDL2pp.hh>
+
 #include "../utils.h"
 
+#include "protocol_types.h"
+#include "sprite_defs.h"
+
 namespace placeholders {
-    constexpr SpriteId PLACEHOLDER_SPRITE_ID = SpriteId::PlaceHolder;
-    constexpr Sprite PLACEHOLDER_SPRITE = {PLACEHOLDER_SPRITE_ID , 0 , 0, 16, 16 };
-    constexpr FlippableSprite PLACEHOLDER_FLIPPABLESPRITE = {PLACEHOLDER_SPRITE, false};
-    constexpr ToolFrame PLACEHOLDER_TOOLFRAME = {PLACEHOLDER_SPRITE, 0, SDL2pp::Point{0,0}};
-    inline const Clip PLACEHOLDER_CLIP = { { { {PLACEHOLDER_SPRITE, false, {}}, 100 } }, false };
-    inline const Sound PLACEHOLDER_SOUND{};
-}
+constexpr SpriteId PLACEHOLDER_SPRITE_ID = SpriteId::PlaceHolder;
+constexpr Sprite PLACEHOLDER_SPRITE = {PLACEHOLDER_SPRITE_ID, 0, 0, 16, 16};
+constexpr FlippableSprite PLACEHOLDER_FLIPPABLESPRITE = {PLACEHOLDER_SPRITE, false};
+constexpr ToolFrame PLACEHOLDER_TOOLFRAME = {PLACEHOLDER_SPRITE, 0, SDL2pp::Point{0, 0}};
+inline const Clip PLACEHOLDER_CLIP = {{{{PLACEHOLDER_SPRITE, false, {}}, 100}}, false};
+inline const Sound PLACEHOLDER_SOUND{};
+}  // namespace placeholders
 
 class AssetManager {
 private:
@@ -52,7 +53,7 @@ public:
     const Sprite& get_sprite(DecorId id) const;
     const Sprite& get_sprite(BuildingId id) const;
     const Sprite& get_sprite(FramePieceId id) const;
- 
+
     const Sprite& get_tile_sprite(TileTextureId id, int tile_x, int tile_y) const;
     const Sprite& get_sprite(EmoteId id) const;
     const Sprite& get_sprite(CropType type, CropState state) const;

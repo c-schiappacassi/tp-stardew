@@ -1,6 +1,7 @@
 #include "mineral_generator.h"
 
-MineralGenerator::MineralGenerator(const DungeonConfig& config, uint32_t seed): definitions(config.minerals), engine(seed) {}
+MineralGenerator::MineralGenerator(const DungeonConfig& config, uint32_t seed):
+        definitions(config.minerals), engine(seed) {}
 
 const MineralDefinition* MineralGenerator::choose(uint8_t roomNumber) {
     std::vector<double> weights;
@@ -24,7 +25,8 @@ const MineralDefinition* MineralGenerator::choose(uint8_t roomNumber) {
     return &definitions[distribution(engine)];
 }
 
-std::optional<Mineral> MineralGenerator::create(EntityId id, uint8_t roomNumber, const Position& position) {
+std::optional<Mineral> MineralGenerator::create(EntityId id, uint8_t roomNumber,
+                                                const Position& position) {
     if (id == 0) {
         return std::nullopt;
     }

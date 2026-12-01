@@ -1,17 +1,17 @@
-#include "constants.h"
 #include "protocol_base.h"
-
-#include <arpa/inet.h>
-#include <sys/socket.h>
 
 #include <cstdint>
 #include <limits>
 #include <string>
 #include <utility>
 
+#include <arpa/inet.h>
+#include <sys/socket.h>
+
+#include "constants.h"
 #include "protocol_errors.h"
 
-ProtocolBase::ProtocolBase(Socket&& socket) : socket(std::move(socket)) {}
+ProtocolBase::ProtocolBase(Socket&& socket): socket(std::move(socket)) {}
 
 void ProtocolBase::send(const MessageBuffer& message) {
     if (message.size() == 0) {

@@ -1,10 +1,8 @@
 #include "animal_view.h"
 
 namespace {
-    bool is_cow(AnimalType t) {
-        return t == AnimalType::BrownCow || t == AnimalType::WhiteCow;
-    }
-}
+bool is_cow(AnimalType t) { return t == AnimalType::BrownCow || t == AnimalType::WhiteCow; }
+}  // namespace
 
 std::optional<float> AnimalView::depth(const RenderInfo& ctx) const {
     const int height = is_cow(type) ? dimentions::COW_H : dimentions::CHICKEN_H;
@@ -36,8 +34,9 @@ void AnimalView::draw(const RenderInfo& ctx) {
         return;
     }
 
-    if (this->needs_interaction){
-        SDL2pp::Point origin_emote = ctx.cam.world_to_screen(pos.getX() , pos.getY() - (frame->get_sprite().get_height() * 0.75));
+    if (this->needs_interaction) {
+        SDL2pp::Point origin_emote = ctx.cam.world_to_screen(
+                pos.getX(), pos.getY() - (frame->get_sprite().get_height() * 0.75));
         const Sprite& emote = ctx.assets.get_sprite(EmoteId::Alert);
         emote.draw(ctx, origin_emote);
     }

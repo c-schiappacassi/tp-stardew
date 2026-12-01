@@ -57,7 +57,7 @@ UiManager::~UiManager() = default;
 void UiManager::route_to_focused(const InputEvent& e, Out& out) {
     if (e.type == InputEvent::Type::Text && swallow != 0) {
         const bool is_opener = e.text.size() == 1 &&
-                std::tolower(static_cast<unsigned char>(e.text[0])) == swallow;
+                               std::tolower(static_cast<unsigned char>(e.text[0])) == swallow;
         swallow = 0;
         if (is_opener) {
             return;
@@ -97,9 +97,14 @@ void UiManager::release(UiLayer& layer) {
 
 void UiManager::dispatch(const InputEvent& e, Out& out) {
     switch (e.type) {
-        case InputEvent::Type::Quit: quit = true; return;
-        case InputEvent::Type::FocusLost: world.release_all(); return;
-        default: break;
+        case InputEvent::Type::Quit:
+            quit = true;
+            return;
+        case InputEvent::Type::FocusLost:
+            world.release_all();
+            return;
+        default:
+            break;
     }
 
     if (focused != nullptr) {
@@ -136,16 +141,21 @@ bool UiManager::input_captured() const { return focused != nullptr; }
 
 bool UiManager::quit_requested() const {
     return quit || std::any_of(layers.begin(), layers.end(),
-            [](const auto& layer) { return layer->wants_quit(); });
+                               [](const auto& layer) { return layer->wants_quit(); });
 }
 
 void UiManager::update(const State& state) {
     for (auto& layer: layers) {
         layer->update(state);
         switch (layer->focus_wish()) {
-            case FocusWish::Acquire: focus(*layer); break;
-            case FocusWish::Release: release(*layer); break;
-            case FocusWish::None: break;
+            case FocusWish::Acquire:
+                focus(*layer);
+                break;
+            case FocusWish::Release:
+                release(*layer);
+                break;
+            case FocusWish::None:
+                break;
         }
     }
 }

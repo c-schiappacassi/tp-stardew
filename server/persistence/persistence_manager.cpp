@@ -1,10 +1,10 @@
 #include "persistence_manager.h"
 
-#include "server_constants.h"
-
 #include <algorithm>
 #include <stdexcept>
 #include <utility>
+
+#include "server_constants.h"
 
 GameIndexPlayerDTO PersistenceManager::previewFor(const PlayerDataLocal& player) {
     GameIndexPlayerDTO preview;
@@ -17,23 +17,23 @@ GameIndexPlayerDTO PersistenceManager::previewFor(const PlayerDataLocal& player)
     return preview;
 }
 
-PersistenceManager::PersistenceManager(const std::filesystem::path& directory)
-    : reader(directory), writer(directory), games(reader.readIndex()) {
+PersistenceManager::PersistenceManager(const std::filesystem::path& directory):
+        reader(directory), writer(directory), games(reader.readIndex()) {
     for (size_t i = 0; i < games.size(); ++i) {
         for (size_t j = i + 1; j < games.size(); ++j) {
             if (games[i].id == games[j].id) {
-                throw std::runtime_error(server_constants::DUPLICATE_GAME_ID_IN_PERSISTENCE_INDEX_PREFIX + games[i].id);
+                throw std::runtime_error(
+                        server_constants::DUPLICATE_GAME_ID_IN_PERSISTENCE_INDEX_PREFIX +
+                        games[i].id);
             }
         }
     }
 }
 
-std::vector<GameIndexDTO> PersistenceManager::getGames() const {
-    return games;
-}
+std::vector<GameIndexDTO> PersistenceManager::getGames() const { return games; }
 
 bool PersistenceManager::gameExists(const std::string& gameId) const {
-    for (const GameIndexDTO& game : games) {
+    for (const GameIndexDTO& game: games) {
         if (game.id == gameId) {
             return true;
         }
@@ -42,15 +42,14 @@ bool PersistenceManager::gameExists(const std::string& gameId) const {
 }
 
 std::string PersistenceManager::mapPathFor(const std::string& gameId) const {
-    for (const GameIndexDTO& entry : games) {
-        if (entry.id == gameId) return entry.mapPath;
+    for (const GameIndexDTO& entry: games) {
+        if (entry.id == gameId)
+            return entry.mapPath;
     }
     throw std::runtime_error(server_constants::GAME_IS_NOT_REGISTERED_PREFIX + gameId);
 }
 
-void PersistenceManager::saveIndex() const {
-    writer.writeIndex(games);
-}
+void PersistenceManager::saveIndex() const { writer.writeIndex(games); }
 
 
 GameIndexDTO PersistenceManager::indexFromGame(const PersistenceDTO& game) {
@@ -59,7 +58,7 @@ GameIndexDTO PersistenceManager::indexFromGame(const PersistenceDTO& game) {
     entry.farmName = game.farmName;
     entry.users = game.users;
     entry.isMultiplayer = game.users.size() > 1;
-    for (const auto& [userName, player] : game.players) {
+    for (const auto& [userName, player]: game.players) {
         entry.playerPreviews.emplace(userName, previewFor(player));
     }
     return entry;
@@ -67,13 +66,14 @@ GameIndexDTO PersistenceManager::indexFromGame(const PersistenceDTO& game) {
 
 std::vector<GameInfoDTO> PersistenceManager::listGamesFor(const std::string& userName) const {
     std::vector<GameInfoDTO> result;
-    for (const GameIndexDTO& game : games) {
+    for (const GameIndexDTO& game: games) {
         if (std::find(game.users.begin(), game.users.end(), userName) == game.users.end()) {
             continue;
         }
         auto it = game.playerPreviews.find(userName);
         if (it == game.playerPreviews.end()) {
-            throw std::runtime_error(server_constants::MISSING_PLAYER_PREVIEW_FOR_PREFIX + userName);
+            throw std::runtime_error(server_constants::MISSING_PLAYER_PREVIEW_FOR_PREFIX +
+                                     userName);
         }
         PlayerData player{};
         player.characterName = it->second.characterName;
@@ -89,7 +89,7 @@ std::vector<GameInfoDTO> PersistenceManager::listGamesFor(const std::string& use
 
 void PersistenceManager::registerPlayer(const std::string& gameId, const std::string& userName,
                                         const PlayerDataLocal& initial) {
-    for (const auto& game : games) {
+    for (const auto& game: games) {
         if (game.id != gameId)
             continue;
         if (game.playerPreviews.contains(userName))
@@ -120,7 +120,7 @@ void PersistenceManager::registerGame(const GameIndexDTO& game) {
 }
 
 void PersistenceManager::updateGameIndex(const GameIndexDTO& game) {
-    for (GameIndexDTO& entry : games) {
+    for (GameIndexDTO& entry: games) {
         if (entry.id == game.id) {
             GameIndexDTO previous = entry;
             entry = game;
@@ -159,13 +159,14 @@ void PersistenceManager::createGame(const PersistenceDTO& game, const std::strin
 }
 
 PersistenceDTO PersistenceManager::loadGame(const std::string& gameId) const {
-    for (const auto& entry : games) {
+    for (const auto& entry: games) {
         if (entry.id != gameId)
             continue;
         auto saved = reader.readGame(gameId);
-        for (const auto& name : entry.users) {
+        for (const auto& name: entry.users) {
             const auto& preview = entry.playerPreviews.at(name);
-            if (preview.initialPlayer && saved.players.try_emplace(name, *preview.initialPlayer).second)
+            if (preview.initialPlayer &&
+                saved.players.try_emplace(name, *preview.initialPlayer).second)
                 saved.users.push_back(name);
         }
         return saved;
@@ -174,13 +175,13 @@ PersistenceDTO PersistenceManager::loadGame(const std::string& gameId) const {
 }
 
 void PersistenceManager::saveGame(const PersistenceDTO& game) {
-    for (GameIndexDTO& entry : games) {
+    for (GameIndexDTO& entry: games) {
         if (entry.id == game.id) {
             writer.writeGame(game);
             GameIndexDTO updated = indexFromGame(game);
             updated.mapPath = entry.mapPath;
             // A player can register after the end-of-day snapshot was taken.
-            for (const auto& name : entry.users) {
+            for (const auto& name: entry.users) {
                 const auto& preview = entry.playerPreviews.at(name);
                 if (preview.initialPlayer && updated.playerPreviews.emplace(name, preview).second)
                     updated.users.push_back(name);

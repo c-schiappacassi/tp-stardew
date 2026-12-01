@@ -3,12 +3,13 @@
 #include <chrono>
 #include <optional>
 
-#include "trigger.h"
 #include "../listeners/step_listener.h"
+
 #include "position.h"
 #include "protocol_types.h"
+#include "trigger.h"
 
-class StepTrigger : public Trigger<StepListener> {
+class StepTrigger: public Trigger<StepListener> {
     using Clock = std::chrono::steady_clock;
     static constexpr std::chrono::milliseconds INTERVAL{400};
 

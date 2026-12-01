@@ -6,15 +6,15 @@
 /*
  * Clase que encapsula un "gai" error. Vease getaddrinfo()
  * */
-class ResolverError : public std::exception {
-    private:
+class ResolverError: public std::exception {
+private:
     int gai_errno;
 
-    public:
+public:
     explicit ResolverError(int gai_errno);
 
     const char* what() const noexcept override;
-    
+
     /*
      * Siempre que heredemos debemos hacer a nuestros
      * destructores polimórficos (`virtual`)

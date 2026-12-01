@@ -7,14 +7,15 @@
 #include <utility>
 #include <vector>
 
+#include "community_center/community_save_data.h"
 #include "dtos/farm_dtos.h"
 #include "dtos/interior_dtos.h"
 #include "dtos/inventory_dtos.h"
 #include "dtos/player_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
+
 #include "game_time.h"
-#include "community_center/community_save_data.h"
+#include "position.h"
+#include "protocol_types.h"
 
 struct PersistenceDTO {
     std::string id;

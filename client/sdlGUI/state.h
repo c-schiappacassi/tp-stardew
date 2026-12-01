@@ -11,9 +11,10 @@
 #include "dtos/player_dtos.h"
 #include "dtos/response_dtos.h"
 #include "dtos/zone_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
+
 #include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
 
 class State {
 private:

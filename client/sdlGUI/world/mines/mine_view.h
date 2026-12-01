@@ -3,12 +3,13 @@
 #include <cstdint>
 #include <map>
 
-#include "../zone_view.h"
 #include "../lighting.h"
+#include "../zone_view.h"
+
 #include "level_view.h"
 
 
-class MinesView : public ZoneView {
+class MinesView: public ZoneView {
 private:
     std::map<uint8_t, LevelView> levels;
     uint8_t current_level = 0;

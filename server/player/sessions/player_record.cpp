@@ -1,14 +1,15 @@
 #include "player_record.h"
 
-#include "server_constants.h"
-
 #include <algorithm>
 #include <cstddef>
 #include <limits>
 #include <stdexcept>
 #include <utility>
 
-PlayerRecord::PlayerRecord(uint16_t id, std::string name, Player player,std::shared_ptr<OutQueue> output):
+#include "server_constants.h"
+
+PlayerRecord::PlayerRecord(uint16_t id, std::string name, Player player,
+                           std::shared_ptr<OutQueue> output):
         id(id), name(std::move(name)), output(std::move(output)), player(std::move(player)) {}
 
 uint16_t PlayerRecord::getId() const { return id; }
@@ -42,9 +43,7 @@ void PlayerRecord::closeOutput() {
         return;
     try {
         output->close();
-    } catch (const std::runtime_error&) {
-
-    }
+    } catch (const std::runtime_error&) {}
 }
 
 void PlayerRecord::enqueueMessage(const ChatMessageData& message) {
@@ -77,7 +76,5 @@ void PlayerRecord::publishStatus(ServerStatus& status) {
     try {
         if (output->try_push(status))
             chatMessages.erase(chatMessages.begin(), messagesEnd);
-    } catch (const ClosedQueue&) {
-
-    }
+    } catch (const ClosedQueue&) {}
 }

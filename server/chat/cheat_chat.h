@@ -20,10 +20,12 @@ class CheatChat final: public CheatChatService {
     static std::optional<ItemId> itemNamed(const std::string& name);
     static std::vector<ChatMessageData> listGiveItems();
 
-    std::string giveItem(PlayerManager& players, uint16_t playerId, const CheatCommand& command) const;
+    std::string giveItem(PlayerManager& players, uint16_t playerId,
+                         const CheatCommand& command) const;
     std::string warp(const ChatCommandContext& context, const CheatCommand& command) const;
 
 public:
     explicit CheatChat(WorldManager& world, std::function<void()> endDay = {});
-    std::vector<ChatMessageData> execute(const ChatCommandContext& context, const CheatCommand& command) override;
+    std::vector<ChatMessageData> execute(const ChatCommandContext& context,
+                                         const CheatCommand& command) override;
 };

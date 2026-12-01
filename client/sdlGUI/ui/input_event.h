@@ -12,20 +12,48 @@ enum class Key : int32_t {
     Escape = 27,
     Space = 32,
 
-    Num1 = '1', Num2 = '2', Num3 = '3', Num4 = '4', Num5 = '5',
-    Num6 = '6', Num7 = '7', Num8 = '8', Num9 = '9',
+    Num1 = '1',
+    Num2 = '2',
+    Num3 = '3',
+    Num4 = '4',
+    Num5 = '5',
+    Num6 = '6',
+    Num7 = '7',
+    Num8 = '8',
+    Num9 = '9',
 
-    A = 'a', C = 'c', D = 'd', M = 'm', S = 's', T = 't', V = 'v', W = 'w',
+    A = 'a',
+    C = 'c',
+    D = 'd',
+    M = 'm',
+    S = 's',
+    T = 't',
+    V = 'v',
+    W = 'w',
 
-    Minus = '-', Plus = '+',
+    Minus = '-',
+    Plus = '+',
 
-    Up = 0x100, Down, Left, Right,
+    Up = 0x100,
+    Down,
+    Left,
+    Right,
 };
 
 enum class MouseButton : uint8_t { Left, Middle, Right, Other };
 
 struct InputEvent {
-    enum class Type : uint8_t { KeyDown, KeyUp, Text, MouseDown, MouseUp, MouseWheel, FocusLost, Quit, Paste };
+    enum class Type : uint8_t {
+        KeyDown,
+        KeyUp,
+        Text,
+        MouseDown,
+        MouseUp,
+        MouseWheel,
+        FocusLost,
+        Quit,
+        Paste
+    };
 
     Type type = Type::Quit;
     Key key = Key::Unknown;

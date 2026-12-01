@@ -3,9 +3,10 @@
 #include <cmath>
 #include <vector>
 
-#include "audio.h"
 #include "sdlGUI/render_info.h"
 #include "sdlGUI/utils.h"
+
+#include "audio.h"
 #include "position.h"
 
 class SoundEmitter {

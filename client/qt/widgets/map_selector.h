@@ -9,7 +9,7 @@ class MenuHelpers;
 class QButtonGroup;
 class QLabel;
 
-class MapSelector : public QWidget {
+class MapSelector: public QWidget {
     Q_OBJECT
 
 public:

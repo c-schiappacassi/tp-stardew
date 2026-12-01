@@ -3,7 +3,7 @@
 
 #include <QWidget>
 
-class StartMenuScreen : public QWidget {
+class StartMenuScreen: public QWidget {
     Q_OBJECT
 
 public:
@@ -16,4 +16,4 @@ signals:
     void exitRequested();
 };
 
-#endif // STARTMENUSCREEN_H
+#endif  // STARTMENUSCREEN_H

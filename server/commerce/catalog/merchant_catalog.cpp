@@ -1,7 +1,5 @@
 #include "merchant_catalog.h"
 
-#include "server_constants.h"
-
 #include <algorithm>
 #include <set>
 #include <stdexcept>
@@ -11,7 +9,10 @@
 #include "farm/decorations/decoration_items.h"
 #include "farm/queries/farm_prices.h"
 
-std::optional<uint32_t> MerchantCatalog::priceOf(const std::vector<ShopItemPrice>& prices, ItemId item) {
+#include "server_constants.h"
+
+std::optional<uint32_t> MerchantCatalog::priceOf(const std::vector<ShopItemPrice>& prices,
+                                                 ItemId item) {
     for (const auto& entry: prices) {
         if (entry.item == item)
             return entry.price;
@@ -19,7 +20,9 @@ std::optional<uint32_t> MerchantCatalog::priceOf(const std::vector<ShopItemPrice
     return std::nullopt;
 }
 
-MerchantCatalog::MerchantCatalog(const MarketConfig& config, const MarketPrices& prices, uint32_t seed): config(config), prices(prices), random(seed) {
+MerchantCatalog::MerchantCatalog(const MarketConfig& config, const MarketPrices& prices,
+                                 uint32_t seed):
+        config(config), prices(prices), random(seed) {
     std::set<ItemId> registered;
     std::size_t rotating = 0;
     for (const auto& product: config.robin.products) {
@@ -47,7 +50,8 @@ void MerchantCatalog::advanceDay() {
             robinCatalog.push_back(product);
     }
     std::shuffle(rotating.begin(), rotating.end(), random);
-    robinCatalog.insert(robinCatalog.end(), rotating.begin(), rotating.begin() + config.robin.dailyRotationCount);
+    robinCatalog.insert(robinCatalog.end(), rotating.begin(),
+                        rotating.begin() + config.robin.dailyRotationCount);
 }
 
 std::optional<uint32_t> MerchantCatalog::buyingBasePrice(NpcId merchant, ItemId item) const {
@@ -62,13 +66,19 @@ std::optional<uint32_t> MerchantCatalog::buyingBasePrice(NpcId merchant, ItemId 
     return std::nullopt;
 }
 
-std::optional<uint32_t> MerchantCatalog::mineralBasePrice(ItemId item) const { return priceOf(config.minerals, item); }
+std::optional<uint32_t> MerchantCatalog::mineralBasePrice(ItemId item) const {
+    return priceOf(config.minerals, item);
+}
 
-std::vector<ChatMessageData> MerchantCatalog::messages(NpcId merchant, const FarmPrices& farmPrices) const {
+std::vector<ChatMessageData> MerchantCatalog::messages(NpcId merchant,
+                                                       const FarmPrices& farmPrices) const {
     const std::string name{shop_products::merchantName(merchant)};
     std::vector<ChatMessageData> messages{{name, server_constants::CATALOG_UNIT_PRICES_IN_GOLD}};
     if (prices.hasDiscount())
-        messages.push_back({name, server_constants::COMMUNITY_REWARD_ACTIVE_TODAY_BUY_AT_HALF_PRICE_AND_SELL_FOR_DOUBLE});
+        messages.push_back(
+                {name,
+                 server_constants::
+                         COMMUNITY_REWARD_ACTIVE_TODAY_BUY_AT_HALF_PRICE_AND_SELL_FOR_DOUBLE});
     const auto add = [&](std::string_view product, uint32_t price, bool buys) {
         auto prefix = server_constants::SELLING_PREFIX;
         uint64_t unitPrice;
@@ -79,14 +89,18 @@ std::vector<ChatMessageData> MerchantCatalog::messages(NpcId merchant, const Far
             unitPrice = prices.buyingPrice(price);
         }
         messages.push_back({name, std::string(prefix) + std::string(product) +
-            server_constants::COLON_SPACE + std::to_string(unitPrice)});
+                                          server_constants::COLON_SPACE +
+                                          std::to_string(unitPrice)});
     };
     if (merchant == NpcId::Robin) {
-        for (const auto& entry: robinCatalog) add(shop_products::name(entry.item), entry.price, false);
+        for (const auto& entry: robinCatalog)
+            add(shop_products::name(entry.item), entry.price, false);
     } else if (merchant == NpcId::Clint) {
-        for (const auto& entry: config.minerals) add(shop_products::name(entry.item), entry.price, true);
+        for (const auto& entry: config.minerals)
+            add(shop_products::name(entry.item), entry.price, true);
     } else if (merchant == NpcId::Pierre) {
-        for (const auto& entry: config.seeds) add(shop_products::name(entry.item), entry.price, false);
+        for (const auto& entry: config.seeds)
+            add(shop_products::name(entry.item), entry.price, false);
         for (const auto& product: farmPrices.products)
             add(shop_products::name(product.item), product.basePrice, true);
     } else if (merchant == NpcId::Marnie) {
@@ -100,7 +114,10 @@ std::vector<ChatMessageData> MerchantCatalog::messages(NpcId merchant, const Far
         }
     }
     if (merchant == NpcId::Pierre || merchant == NpcId::Clint) {
-        messages.push_back({name, server_constants::BUYING_PRICES_ARE_FOR_BASE_QUALITY_ITEM_QUALITY_GOOD_X1_25_EXCELLENT});
+        messages.push_back(
+                {name,
+                 server_constants::
+                         BUYING_PRICES_ARE_FOR_BASE_QUALITY_ITEM_QUALITY_GOOD_X1_25_EXCELLENT});
     }
     return messages;
 }

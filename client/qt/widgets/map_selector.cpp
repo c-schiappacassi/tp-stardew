@@ -12,6 +12,7 @@
 
 #include "qt/common/menu_helpers.h"
 #include "qt/qt_constants.h"
+
 #include "sprite_button.h"
 
 namespace {
@@ -38,10 +39,10 @@ int readPlayerCount(const QString& mapFile) {
     std::string word;
     while (file >> word && word != "player_houses") {}
     int players = 0;
-    file >> word >> players; //saltea el =
+    file >> word >> players;  // saltea el =
     return players;
 }
-}
+}  // namespace
 
 MapSelector::MapSelector(const MenuHelpers& menu, QWidget* parent):
         QWidget(parent), defaults(new QButtonGroup(this)), customLabel(nullptr) {
@@ -70,12 +71,13 @@ MapSelector::MapSelector(const MenuHelpers& menu, QWidget* parent):
 
 QLabel* MapSelector::makeSelectionBox(const MenuHelpers& menu) {
     QLabel* box = menu.makePanel(VERTICAL_PANEL_RECT, boxSize, this);
-    box->setStyleSheet(QString(
-        "QPushButton { background: transparent; border: 4px solid transparent; padding: 2px; }"
-        "QPushButton:hover { border-color: rgba(216, 48, 28, 110); }"
-        "QPushButton:checked { border-color: %1; }"
-        "QToolTip { background: #f6d7a0; color: %2; border: 2px solid %1; font: bold 20px; }")
-        .arg(SELECTED_COLOR, TEXT_COLOR));
+    box->setStyleSheet(QString("QPushButton { background: transparent; border: 4px solid "
+                               "transparent; padding: 2px; }"
+                               "QPushButton:hover { border-color: rgba(216, 48, 28, 110); }"
+                               "QPushButton:checked { border-color: %1; }"
+                               "QToolTip { background: #f6d7a0; color: %2; border: 2px solid %1; "
+                               "font: bold 20px; }")
+                               .arg(SELECTED_COLOR, TEXT_COLOR));
 
     QVBoxLayout* boxLayout = new QVBoxLayout(box);
     boxLayout->setContentsMargins(0, 30, 0, 30);
@@ -99,12 +101,15 @@ void MapSelector::chooseCustomMap() {
         return;
     }
     bool ok = false;
-    const QString chosen = QInputDialog::getItem(this, "My maps", "Choose one of your maps:", maps, 0, false, &ok);
+    const QString chosen =
+            QInputDialog::getItem(this, "My maps", "Choose one of your maps:", maps, 0, false, &ok);
     if (!ok) {
         return;
     }
     customMap = chosen;
-    customLabel->setText(QString("%1\n%2 player map").arg(QFileInfo(chosen).completeBaseName()).arg(readPlayerCount(chosen)));
+    customLabel->setText(QString("%1\n%2 player map")
+                                 .arg(QFileInfo(chosen).completeBaseName())
+                                 .arg(readPlayerCount(chosen)));
     clearDefaultSelection();
 }
 

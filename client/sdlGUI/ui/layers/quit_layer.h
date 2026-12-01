@@ -5,7 +5,7 @@
 
 #include "modal_layer.h"
 
-class QuitLayer : public ModalLayer {
+class QuitLayer: public ModalLayer {
 private:
     std::string player_name;
     bool confirmed = false;

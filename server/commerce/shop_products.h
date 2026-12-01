@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "farm/animals/animal_species.h"
+
 #include "protocol_types.h"
 
 namespace shop_products {
@@ -19,4 +20,4 @@ std::string_view merchantName(NpcId merchant);
 std::optional<NpcId> merchantForInterior(InteriorId interior);
 std::optional<uint64_t> salePrice(uint32_t basePrice, Quality quality);
 std::optional<uint64_t> salePriceQuarters(uint32_t basePrice, Quality quality);
-}
+}  // namespace shop_products

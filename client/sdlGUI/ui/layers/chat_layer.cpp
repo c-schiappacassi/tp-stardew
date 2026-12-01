@@ -4,31 +4,31 @@
 #include <map>
 #include <memory>
 #include <set>
+#include <string>
 #include <utility>
 
 #include "../../render_info.h"
 #include "../../state.h"
-
-#include <string>
 #include "dtos/command_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
+
 #include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
 
 namespace {
-    using PromptEdit = void (ChatPrompt::*)();
+using PromptEdit = void (ChatPrompt::*)();
 
-    constexpr std::chrono::milliseconds PEEK_DURATION{5000};
-    constexpr int WHEEL_LINES = 2;
+constexpr std::chrono::milliseconds PEEK_DURATION{5000};
+constexpr int WHEEL_LINES = 2;
 
-    const std::map<Key, PromptEdit> EDIT_KEYS{
+const std::map<Key, PromptEdit> EDIT_KEYS{
         {Key::Backspace, &ChatPrompt::erase},
         {Key::Up, &ChatPrompt::previous},
         {Key::Down, &ChatPrompt::next},
-    };
+};
 
-    const std::set<Key> CLOSE_KEYS{Key::Enter, Key::Escape};
-}
+const std::set<Key> CLOSE_KEYS{Key::Enter, Key::Escape};
+}  // namespace
 
 ChatLayer::ChatLayer(std::string name): player_name(std::move(name)) {}
 
@@ -36,11 +36,19 @@ bool ChatLayer::peeking() const { return Clock::now() < peek_until; }
 
 Focus ChatLayer::handle(const InputEvent& e, Out& out) {
     switch (e.type) {
-        case InputEvent::Type::Text: prompt.type(e.text); break;
-        case InputEvent::Type::Paste: prompt.paste(e.text); break;
-        case InputEvent::Type::MouseWheel: scroll_by(e.y_wheel * WHEEL_LINES); break;
-        case InputEvent::Type::KeyDown: return on_key(e, out);
-        default: break;
+        case InputEvent::Type::Text:
+            prompt.type(e.text);
+            break;
+        case InputEvent::Type::Paste:
+            prompt.paste(e.text);
+            break;
+        case InputEvent::Type::MouseWheel:
+            scroll_by(e.y_wheel * WHEEL_LINES);
+            break;
+        case InputEvent::Type::KeyDown:
+            return on_key(e, out);
+        default:
+            break;
     }
     return Focus::Keep;
 }

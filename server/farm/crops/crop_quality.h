@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <cstdint>
+
 #include "protocol_types.h"
 
 class CropQuality {

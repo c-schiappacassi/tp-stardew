@@ -1,32 +1,35 @@
 #include "map_editor_screen.h"
 
+#include <QDir>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QHBoxLayout>
+#include <QMessageBox>
 #include <QPixmap>
+#include <QPushButton>
 #include <QTabWidget>
 #include <QVBoxLayout>
-#include <QHBoxLayout>
-#include <QFileDialog>
-#include <QMessageBox>
-#include <QPushButton>
-#include <QDir>
-#include <QFileInfo>
 
-#include "editor_constants.h"
+#include "model/map_validator.h"
+#include "model/map_wriiter.h"
+#include "model/zone_options.h"
 #include "widgets/sprite_button.h"
 #include "zone/zone_tab.h"
-#include "model/zone_options.h"
-#include "model/map_wriiter.h"
-#include "model/map_validator.h"
+
+#include "editor_constants.h"
 
 namespace {
 const QRect backNormalRect(296, 252, 66, 28);
 const QRect backHoverRect(296, 280, 66, 26);
 const QSize backSize(160, 68);
-}
+}  // namespace
 
-MapEditorScreen::MapEditorScreen(const WorldMap& startingMap, const QString& filePath, QWidget* parent):
+MapEditorScreen::MapEditorScreen(const WorldMap& startingMap, const QString& filePath,
+                                 QWidget* parent):
         QWidget(parent), map(startingMap), filePath(filePath) {
     const QPixmap titleSheet(MENUS_PATH + "title_screen.png");
-    SpriteButton* backButton = new SpriteButton(titleSheet.copy(backNormalRect), titleSheet.copy(backHoverRect), this);
+    SpriteButton* backButton =
+            new SpriteButton(titleSheet.copy(backNormalRect), titleSheet.copy(backHoverRect), this);
     backButton->setFixedSize(backSize);
 
     QTabWidget* tabs = new QTabWidget(this);
@@ -39,7 +42,8 @@ MapEditorScreen::MapEditorScreen(const WorldMap& startingMap, const QString& fil
     QTabWidget* levels = new QTabWidget(this);
     levels->setTabPosition(QTabWidget::South);
     for (std::size_t i = 0; i < map.mineLevels.size(); ++i) {
-        levels->addTab(new ZoneTab(map.mineLevels[i], sprites, mine.floors, mine.elements, this), QString("Level %1").arg(i + 1));
+        levels->addTab(new ZoneTab(map.mineLevels[i], sprites, mine.floors, mine.elements, this),
+                       QString("Level %1").arg(i + 1));
     }
     tabs->addTab(levels, "Dungeon levels");
     tabs->setStyleSheet(TABS_STYLE);
@@ -73,7 +77,8 @@ void MapEditorScreen::saveMap() {
 
     if (filePath.isEmpty()) {
         QDir().mkpath(CUSTOM_MAPS_PATH);
-        QString path = QFileDialog::getSaveFileName(this, "Save map", CUSTOM_MAPS_PATH, "TOML map (*.toml)");
+        QString path = QFileDialog::getSaveFileName(this, "Save map", CUSTOM_MAPS_PATH,
+                                                    "TOML map (*.toml)");
         if (path.isEmpty()) {
             return;
         }
@@ -83,7 +88,8 @@ void MapEditorScreen::saveMap() {
         filePath = path;
     }
     if (writeMap(map, filePath.toStdString())) {
-        QMessageBox::information(this, "Save map", "Map saved in " + QFileInfo(filePath).fileName());
+        QMessageBox::information(this, "Save map",
+                                 "Map saved in " + QFileInfo(filePath).fileName());
     } else {
         QMessageBox::warning(this, "Save map", "Could not save the map in " + filePath);
     }

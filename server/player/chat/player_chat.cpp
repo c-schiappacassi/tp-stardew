@@ -1,7 +1,5 @@
 #include "player_chat.h"
 
-#include "server_constants.h"
-
 #include <algorithm>
 #include <exception>
 #include <utility>
@@ -12,6 +10,8 @@
 #include "chat/services/community_chat_service.h"
 #include "chat/services/merchant_chat_service.h"
 #include "player/sessions/player_roster.h"
+
+#include "server_constants.h"
 
 PlayerChat::PlayerChat(PlayerManager& manager, ChatServices services):
         manager(manager), services(std::move(services)) {}
@@ -62,7 +62,8 @@ void PlayerChat::collectCommunityRewards(PlayerRecord& record, bool actionsBlock
 
 void PlayerChat::donate(PlayerRecord& record, const DonateDTO& command, bool actionsBlocked) const {
     if (!services.community) {
-        record.setDonationReceipt({command.requestId, command.kind, command.slot,CommunityDonationError::CannotAct, 0});
+        record.setDonationReceipt({command.requestId, command.kind, command.slot,
+                                   CommunityDonationError::CannotAct, 0});
         reply(record, server_constants::THE_COMMUNITY_CENTER_IS_NOT_AVAILABLE);
         return;
     }
@@ -72,7 +73,8 @@ void PlayerChat::donate(PlayerRecord& record, const DonateDTO& command, bool act
     record.enqueueMessages(response.messages);
 }
 
-void PlayerChat::privateMessage(PlayerRoster& players, PlayerRecord& sender,const std::string& text) {
+void PlayerChat::privateMessage(PlayerRoster& players, PlayerRecord& sender,
+                                const std::string& text) {
     PlayerRecord* recipient = nullptr;
     std::size_t body = std::string::npos;
     const auto separator = text.find(' ');
@@ -85,7 +87,8 @@ void PlayerChat::privateMessage(PlayerRoster& players, PlayerRecord& sender,cons
         const auto end = 1 + characterName.size();
         if (text.compare(1, characterName.size(), characterName) == 0 &&
             (end == text.size() || (end < text.size() && text[end] == ' ')) &&
-            (!recipient || characterName.size() > recipient->getPlayer().getCharacterName().size())) {
+            (!recipient ||
+             characterName.size() > recipient->getPlayer().getCharacterName().size())) {
             recipient = &record;
             body = text.find_first_not_of(' ', end);
         }
@@ -104,7 +107,8 @@ void PlayerChat::privateMessage(PlayerRoster& players, PlayerRecord& sender,cons
         sender.enqueueMessage({senderName, text});
 }
 
-void PlayerChat::handle(PlayerRoster& players, uint16_t senderId, const std::string& text,bool actionsBlocked) {
+void PlayerChat::handle(PlayerRoster& players, uint16_t senderId, const std::string& text,
+                        bool actionsBlocked) {
     auto* senderRecord = players.find(senderId);
     if (!senderRecord || !senderRecord->isConnected())
         return;

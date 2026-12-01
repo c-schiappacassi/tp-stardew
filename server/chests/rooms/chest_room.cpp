@@ -1,7 +1,5 @@
 #include "chest_room.h"
 
-#include "server_constants.h"
-
 #include <stdexcept>
 #include <utility>
 
@@ -9,8 +7,11 @@
 #include "player/player_manager.h"
 #include "world/zone_map.h"
 
-bool ChestRoom::initialize(
-    const ZoneMap& terrain, const std::vector<Position>& reserved, const std::vector<CollisionBounds>& obstacles, const std::vector<ChestSpawn>& initial, EntityIdGenerator& ids) {
+#include "server_constants.h"
+
+bool ChestRoom::initialize(const ZoneMap& terrain, const std::vector<Position>& reserved,
+                           const std::vector<CollisionBounds>& obstacles,
+                           const std::vector<ChestSpawn>& initial, EntityIdGenerator& ids) {
     ChestRoom prepared;
     auto preparedIds = ids;
     if (!prepared.space.setMap(terrain) || !prepared.space.setReservedPositions(reserved))
@@ -19,7 +20,9 @@ bool ChestRoom::initialize(
     prepared.space.setObstacles(obstacles);
     for (const auto& spawn: initial) {
         try {
-            if (preparedIds.getNextId() == 0 || !prepared.chests.place(preparedIds.getNextId(), spawn.base, prepared.space, spawn.items))
+            if (preparedIds.getNextId() == 0 ||
+                !prepared.chests.place(preparedIds.getNextId(), spawn.base, prepared.space,
+                                       spawn.items))
                 return false;
         } catch (const std::invalid_argument&) {
             return false;
@@ -38,12 +41,15 @@ std::vector<FurnitureData> ChestRoom::furniture() const {
     return result;
 }
 
-std::optional<bool> ChestRoom::interact(PlayerManager& players, uint16_t playerId, Direction direction, EntityIdGenerator& ids, std::chrono::steady_clock::time_point now,
-    const std::vector<CollisionBounds>& obstacles) {
+std::optional<bool> ChestRoom::interact(PlayerManager& players, uint16_t playerId,
+                                        Direction direction, EntityIdGenerator& ids,
+                                        std::chrono::steady_clock::time_point now,
+                                        const std::vector<CollisionBounds>& obstacles) {
     auto occupied = fixedObstacles;
     occupied.insert(occupied.end(), obstacles.begin(), obstacles.end());
     space.setObstacles(occupied);
-    return ChestInteractions{}.interact(players, playerId, chests, space, space.getMap(), groundItems, direction, ids, now);
+    return ChestInteractions{}.interact(players, playerId, chests, space, space.getMap(),
+                                        groundItems, direction, ids, now);
 }
 
 bool ChestRoom::deposit(PlayerManager& players, uint16_t playerId, const ItemTransferDTO& command) {
@@ -54,7 +60,9 @@ bool ChestRoom::withdraw(PlayerManager& players, uint16_t playerId, const Select
     return ChestInteractions{}.withdraw(players, playerId, chests, space.getMap(), command);
 }
 
-std::optional<OpenChestData> ChestRoom::contentsFor(const PlayerSnapshot& player) const { return ChestInteractions{}.contentsFor(player, chests, space.getMap()); }
+std::optional<OpenChestData> ChestRoom::contentsFor(const PlayerSnapshot& player) const {
+    return ChestInteractions{}.contentsFor(player, chests, space.getMap());
+}
 
 const std::map<EntityId, Chest>& ChestRoom::getChests() const { return chests.getChests(); }
 GroundItems& ChestRoom::getGroundItems() { return groundItems; }
@@ -62,10 +70,14 @@ const GroundItems& ChestRoom::getGroundItems() const { return groundItems; }
 
 bool ChestRoom::collectNearbyItems(PlayerManager& players, uint16_t playerId) {
     const auto player = players.snapshot(playerId);
-    return groundItems.collect(players, playerId, [&](const auto& position) { return space.getMap().hasClearPath(player.getPosition(), position); });
+    return groundItems.collect(players, playerId, [&](const auto& position) {
+        return space.getMap().hasClearPath(player.getPosition(), position);
+    });
 }
 
-void ChestRoom::restore(const std::vector<FurnitureData>& furniture, const std::map<uint32_t, std::map<uint8_t, Stack>>& inventories, const std::vector<LootData>& loot) {
+void ChestRoom::restore(const std::vector<FurnitureData>& furniture,
+                        const std::map<uint32_t, std::map<uint8_t, Stack>>& inventories,
+                        const std::vector<LootData>& loot) {
     auto prepared = *this;
     prepared.chests = ChestManager{};
     prepared.space.clearOccupants();
@@ -74,7 +86,8 @@ void ChestRoom::restore(const std::vector<FurnitureData>& furniture, const std::
         if (item.type != FurnitureId::Chest)
             continue;
         const auto contents = inventories.find(item.id);
-        if (contents == inventories.end() || !prepared.chests.place(item.id, item.pos, prepared.space, contents->second))
+        if (contents == inventories.end() ||
+            !prepared.chests.place(item.id, item.pos, prepared.space, contents->second))
             throw std::runtime_error(server_constants::INVALID_SAVED_CHEST_FURNITURE_OR_CONTENTS);
     }
     prepared.groundItems.restoreItems(loot);

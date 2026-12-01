@@ -1,22 +1,23 @@
 #include "dungeon_room.h"
 
-#include "server_constants.h"
-
 #include <stdexcept>
 #include <utility>
 
 #include "dungeon_config.h"
+#include "server_constants.h"
 
 DungeonRoom::DungeonRoom(uint8_t number): number(number), visitDepth(number) {
     if (number < 1 || number > DUNGEON_ROOM_COUNT)
         throw std::invalid_argument(server_constants::ROOM_NUMBER_MUST_BE_BETWEEN_1_AND_10);
 }
 
-bool DungeonRoom::initialize(
-    const ZoneMap& map, const DungeonRoomPassages& data, const std::vector<Position>& reserved, const std::vector<ChestSpawn>& initial, EntityIdGenerator& ids) {
+bool DungeonRoom::initialize(const ZoneMap& map, const DungeonRoomPassages& data,
+                             const std::vector<Position>& reserved,
+                             const std::vector<ChestSpawn>& initial, EntityIdGenerator& ids) {
     DungeonRoom prepared(number);
     auto preparedIds = ids;
-    if (map.isEmpty() || !geometry.arePassagesValid(number, map, data) || !prepared.space.setMap(map))
+    if (map.isEmpty() || !geometry.arePassagesValid(number, map, data) ||
+        !prepared.space.setMap(map))
         return false;
     prepared.passages = data;
     auto positions = reserved;
@@ -28,7 +29,9 @@ bool DungeonRoom::initialize(
         return false;
     for (const auto& spawn: initial) {
         try {
-            if (preparedIds.getNextId() == 0 || !prepared.chests.place(preparedIds.getNextId(), spawn.base, prepared.space, spawn.items))
+            if (preparedIds.getNextId() == 0 ||
+                !prepared.chests.place(preparedIds.getNextId(), spawn.base, prepared.space,
+                                       spawn.items))
                 return false;
         } catch (const std::invalid_argument&) {
             return false;
@@ -47,7 +50,8 @@ const ZoneMap& DungeonRoom::getMap() const { return space.getMap(); }
 const std::optional<DungeonRoomPassages>& DungeonRoom::getPassages() const { return passages; }
 
 bool DungeonRoom::addMineral(Mineral mineral) {
-    if (!space.canWalk(mineral.getCollisionBounds()) || (passages && geometry.isPassageCell(getMap(), *passages, mineral.getPosition())))
+    if (!space.canWalk(mineral.getCollisionBounds()) ||
+        (passages && geometry.isPassageCell(getMap(), *passages, mineral.getPosition())))
         return false;
     return minerals.add(std::move(mineral), getMap());
 }
@@ -56,10 +60,14 @@ bool DungeonRoom::removeMineral(EntityId id) { return minerals.remove(id, getMap
 Mineral* DungeonRoom::findMineral(EntityId id) { return minerals.find(id); }
 const Mineral* DungeonRoom::findMineral(EntityId id) const { return minerals.find(id); }
 const std::map<EntityId, Mineral>& DungeonRoom::getMinerals() const { return minerals.all(); }
-bool DungeonRoom::canWalk(const CollisionBounds& bounds) const { return geometry.canWalk(getMap(), minerals, bounds) && space.canWalk(bounds); }
+bool DungeonRoom::canWalk(const CollisionBounds& bounds) const {
+    return geometry.canWalk(getMap(), minerals, bounds) && space.canWalk(bounds);
+}
 void DungeonRoom::removeBrokenMinerals() { minerals.removeBroken(getMap()); }
 
-bool DungeonRoom::hasClearLine(const Position& from, const Position& target) const { return geometry.hasClearLine(getMap(), minerals, from, target); }
+bool DungeonRoom::hasClearLine(const Position& from, const Position& target) const {
+    return geometry.hasClearLine(getMap(), minerals, from, target);
+}
 
 std::optional<MineData> DungeonRoom::getMineData(bool includeBroken) const {
     if (!passages)
@@ -81,7 +89,8 @@ DungeonCombatData DungeonRoom::getCombatData() const {
     DungeonCombatData data;
     data.room = number;
     for (const auto& [id, enemy]: combat.enemies) data.enemies.push_back(enemy.getPublicData());
-    for (const auto& [id, projectile]: combat.projectiles) data.projectiles.push_back(projectile.data);
+    for (const auto& [id, projectile]: combat.projectiles)
+        data.projectiles.push_back(projectile.data);
     for (const auto& [id, trap]: combat.traps) data.traps.push_back(trap.data);
     data.loot = groundItems.getPublicData();
     return data;
@@ -95,8 +104,9 @@ ChestManager& DungeonRoom::getChests() { return chests; }
 const ChestManager& DungeonRoom::getChests() const { return chests; }
 GroundItems& DungeonRoom::getStorageItems() { return storageItems; }
 
-std::optional<bool> DungeonRoom::interactWithChest(
-    PlayerManager& players, uint16_t playerId, Direction direction, EntityIdGenerator& ids, std::chrono::steady_clock::time_point now) {
+std::optional<bool> DungeonRoom::interactWithChest(PlayerManager& players, uint16_t playerId,
+                                                   Direction direction, EntityIdGenerator& ids,
+                                                   std::chrono::steady_clock::time_point now) {
     std::vector<CollisionBounds> obstacles;
     for (const auto& [id, mineral]: minerals.all()) {
         if (!mineral.isDepleted())

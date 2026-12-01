@@ -1,7 +1,5 @@
 #include "community_rewards.h"
 
-#include "server_constants.h"
-
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
@@ -11,7 +9,11 @@
 #include "player/player_manager.h"
 #include "world/world_manager.h"
 
-CommunityRewards::CommunityRewards(const CommunityCenter& center, WorldManager& world, CommerceManager& commerce): center(center), world(world), commerce(commerce) {}
+#include "server_constants.h"
+
+CommunityRewards::CommunityRewards(const CommunityCenter& center, WorldManager& world,
+                                   CommerceManager& commerce):
+        center(center), world(world), commerce(commerce) {}
 
 void CommunityRewards::updateMarket() {
     if (center.isComplete(CommunityBundle::Money) && !marketRewardScheduled) {
@@ -33,7 +35,8 @@ uint64_t CommunityRewards::grantAnimals(AnimalSpecies species, uint16_t quantity
     return coins;
 }
 
-void CommunityRewards::unlock(PlayerManager& playerManager, uint16_t playerId, CommunityBundle bundle, CommunityPlayerRewards& rewards) {
+void CommunityRewards::unlock(PlayerManager& playerManager, uint16_t playerId,
+                              CommunityBundle bundle, CommunityPlayerRewards& rewards) {
     switch (bundle) {
         case CommunityBundle::Crops:
             for (const auto seed: community_bundle::cropRewardSeeds) {
@@ -56,7 +59,8 @@ void CommunityRewards::unlock(PlayerManager& playerManager, uint16_t playerId, C
     rewards.granted.insert(bundle);
 }
 
-CommunityRewardDelivery CommunityRewards::collect(PlayerManager& playerManager, uint16_t playerId, const std::string& name) {
+CommunityRewardDelivery CommunityRewards::collect(PlayerManager& playerManager, uint16_t playerId,
+                                                  const std::string& name) {
     auto& rewards = players[name];
     CommunityRewardDelivery delivery;
     for (const auto bundle: community_bundle::all) {
@@ -65,13 +69,17 @@ CommunityRewardDelivery CommunityRewards::collect(PlayerManager& playerManager, 
         unlock(playerManager, playerId, bundle, rewards);
         delivery.unlocked.insert(bundle);
     }
-    const auto coins = static_cast<uint32_t>(std::min<uint64_t>(rewards.pendingCoins, std::numeric_limits<uint32_t>::max()));
+    const auto coins = static_cast<uint32_t>(
+            std::min<uint64_t>(rewards.pendingCoins, std::numeric_limits<uint32_t>::max()));
     delivery.coins = playerManager.apply(playerId, player_action::AddGold{coins}).amount;
     rewards.pendingCoins -= delivery.coins;
     for (auto& [seed, pending]: rewards.pendingSeeds) {
         if (pending == 0)
             continue;
-        const auto received = playerManager.apply(playerId, player_action::AddItemUpTo{{seed, pending, Quality::None}}).amount;
+        const auto received =
+                playerManager
+                        .apply(playerId, player_action::AddItemUpTo{{seed, pending, Quality::None}})
+                        .amount;
         pending -= received;
         if (received != 0)
             delivery.seeds.emplace(seed, received);
@@ -89,12 +97,17 @@ CommunityPlayerRewards CommunityRewards::pendingFor(const std::string& name) con
     return found->second;
 }
 
-const std::map<std::string, CommunityPlayerRewards>& CommunityRewards::getPlayers() const { return players; }
+const std::map<std::string, CommunityPlayerRewards>& CommunityRewards::getPlayers() const {
+    return players;
+}
 MarketDiscount CommunityRewards::discountState() const { return commerce.discountState(); }
 uint64_t CommunityRewards::getRevision() const { return revision; }
 
-void CommunityRewards::validate(const std::map<std::string, CommunityPlayerRewards>& saved, const CommunityProgress& progress, MarketDiscount discount) const {
-    if (discount > MarketDiscount::Active || (discount != MarketDiscount::None && !progress.completed.contains(CommunityBundle::Money))) {
+void CommunityRewards::validate(const std::map<std::string, CommunityPlayerRewards>& saved,
+                                const CommunityProgress& progress, MarketDiscount discount) const {
+    if (discount > MarketDiscount::Active ||
+        (discount != MarketDiscount::None &&
+         !progress.completed.contains(CommunityBundle::Money))) {
         throw std::invalid_argument(server_constants::INVALID_SAVED_MARKET_DISCOUNT);
     }
     for (const auto& [name, rewards]: saved) {
@@ -104,7 +117,8 @@ void CommunityRewards::validate(const std::map<std::string, CommunityPlayerRewar
         }
         for (const auto& [seed, pending]: rewards.pendingSeeds) {
             const auto& seeds = community_bundle::cropRewardSeeds;
-            if (std::find(seeds.begin(), seeds.end(), seed) == seeds.end() || pending > center.getConfig().seedReward ||
+            if (std::find(seeds.begin(), seeds.end(), seed) == seeds.end() ||
+                pending > center.getConfig().seedReward ||
                 (pending != 0 && !rewards.granted.contains(CommunityBundle::Crops))) {
                 throw std::invalid_argument(server_constants::INVALID_PENDING_SEEDS);
             }
@@ -115,14 +129,16 @@ void CommunityRewards::validate(const std::map<std::string, CommunityPlayerRewar
         }
         if (rewards.granted.contains(CommunityBundle::Animals)) {
             maximumCoins += world.animalBasePrice(AnimalSpecies::Cow).value_or(0);
-            maximumCoins += 2 * static_cast<uint64_t>(world.animalBasePrice(AnimalSpecies::Chicken).value_or(0));
+            maximumCoins += 2 * static_cast<uint64_t>(
+                                        world.animalBasePrice(AnimalSpecies::Chicken).value_or(0));
         }
         if (rewards.pendingCoins > maximumCoins)
             throw std::invalid_argument(server_constants::INVALID_PENDING_COINS);
     }
 }
 
-void CommunityRewards::restore(std::map<std::string, CommunityPlayerRewards> saved, MarketDiscount discount) {
+void CommunityRewards::restore(std::map<std::string, CommunityPlayerRewards> saved,
+                               MarketDiscount discount) {
     validate(saved, center.getProgress(), discount);
     players = std::move(saved);
     marketRewardScheduled = center.isComplete(CommunityBundle::Money);

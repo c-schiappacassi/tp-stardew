@@ -3,7 +3,7 @@
 
 #include "character_screen.h"
 
-class JoinCharacterScreen : public CharacterScreen {
+class JoinCharacterScreen: public CharacterScreen {
     Q_OBJECT
 
 public:

@@ -1,16 +1,16 @@
 #pragma once
 
 #include <algorithm>
-#include <cstddef>
 #include <cmath>
+#include <cstddef>
 #include <optional>
 #include <stdexcept>
-#include "render_info.h"
-#include "animator.h"
-#include "utils.h"
-#include "sprite.h"
 
+#include "animator.h"
 #include "constants.h"
+#include "render_info.h"
+#include "sprite.h"
+#include "utils.h"
 
 class ClipPlayer {
 private:
@@ -22,7 +22,8 @@ private:
 public:
     const AnimatedFrame* frame(const RenderInfo& ctx, const ClipId& id);
 
-    const AnimatedFrame* draw_at(const RenderInfo& ctx, const ClipId& id, const Position& pos, const DrawOpts& opts = {});
+    const AnimatedFrame* draw_at(const RenderInfo& ctx, const ClipId& id, const Position& pos,
+                                 const DrawOpts& opts = {});
 
     std::size_t frame_index() const;
 

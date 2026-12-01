@@ -1,7 +1,5 @@
 #include "world_persistence.h"
 
-#include "server_constants.h"
-
 #include <algorithm>
 #include <stdexcept>
 #include <utility>
@@ -10,12 +8,17 @@
 #include "persistence/persistence_dto.h"
 #include "world/interiors/interior_rooms.h"
 
-WorldPersistence::WorldPersistence(FarmManager& farm, InteriorRooms& interiors, EntityIdGenerator& ids):
-    farm(farm), interiors(interiors), entityIds(ids) {}
+#include "server_constants.h"
+
+WorldPersistence::WorldPersistence(FarmManager& farm, InteriorRooms& interiors,
+                                   EntityIdGenerator& ids):
+        farm(farm), interiors(interiors), entityIds(ids) {}
 
 void WorldPersistence::restoreFarm(const PersistenceDTO& saved) {
-    farm.restoreData(FarmRestoreData{saved.farm, saved.cropGrowthProgress, saved.cropWaterRemainingTime, saved.harvestedCrops, saved.regrowingCrops,
-        saved.animalProductionProgress, saved.animalAvailableProducts, saved.emptySoilElapsed, saved.chestInventories});
+    farm.restoreData(FarmRestoreData{
+            saved.farm, saved.cropGrowthProgress, saved.cropWaterRemainingTime,
+            saved.harvestedCrops, saved.regrowingCrops, saved.animalProductionProgress,
+            saved.animalAvailableProducts, saved.emptySoilElapsed, saved.chestInventories});
     uint32_t maximum = 0;
     for (const auto& item: saved.farm.crops) maximum = std::max(maximum, item.id);
     for (const auto& item: saved.farm.animals) maximum = std::max(maximum, item.id);

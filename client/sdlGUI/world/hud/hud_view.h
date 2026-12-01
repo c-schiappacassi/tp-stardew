@@ -2,12 +2,13 @@
 
 #include <set>
 
-#include "../../state.h"
 #include "../../render_info.h"
+#include "../../state.h"
+
 #include "bar_view.h"
+#include "game_time.h"
 #include "hotbar_view.h"
 #include "info_view.h"
-#include "game_time.h"
 
 class HudView {
 private:
@@ -17,7 +18,8 @@ private:
     InfoView player_informator;
 
 public:
-    void update(const PlayerDataLocal& player, const uint16_t& time, const std::set<ItemId>& to_alert);
+    void update(const PlayerDataLocal& player, const uint16_t& time,
+                const std::set<ItemId>& to_alert);
 
     void draw(const RenderInfo& ctx);
 };

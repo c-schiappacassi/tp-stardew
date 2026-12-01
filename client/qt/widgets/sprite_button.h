@@ -4,7 +4,7 @@
 #include <QAbstractButton>
 #include <QPixmap>
 
-class SpriteButton : public QAbstractButton {
+class SpriteButton: public QAbstractButton {
     Q_OBJECT
 
 public:
@@ -17,7 +17,6 @@ protected:
 private:
     QPixmap normal;
     QPixmap hover;
-
 };
 
 #endif  // SPRITEBUTTON_H

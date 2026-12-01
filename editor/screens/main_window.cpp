@@ -4,19 +4,22 @@
 #include <QFileDialog>
 #include <QMessageBox>
 #include <QStackedWidget>
-
 #include <exception>
+
+#include "model/map_reader.h"
 
 #include "editor_constants.h"
 #include "map_editor_screen.h"
-#include "model/map_reader.h"
 #include "start_screen.h"
 
-MainWindow::MainWindow(QWidget* parent): QMainWindow(parent), stack(new QStackedWidget(this)), startScreen(new StartScreen(this)) {
+MainWindow::MainWindow(QWidget* parent):
+        QMainWindow(parent), stack(new QStackedWidget(this)), startScreen(new StartScreen(this)) {
     setWindowTitle("Stardew Valley - Editor de mapas");
     setMinimumSize(1600, 900);
     resize(1920, 1200);
-    setStyleSheet(QString("MainWindow { border-image: url(\"%1day_sky.png\") 0 0 0 0 stretch stretch; }").arg(MENUS_PATH));
+    setStyleSheet(
+            QString("MainWindow { border-image: url(\"%1day_sky.png\") 0 0 0 0 stretch stretch; }")
+                    .arg(MENUS_PATH));
     setCentralWidget(stack);
 
     stack->addWidget(startScreen);
@@ -33,13 +36,12 @@ void MainWindow::openEditor(const WorldMap& map, const QString& savePath) {
     connect(editor, &MapEditorScreen::backRequested, this, &MainWindow::closeEditor);
 }
 
-void MainWindow::createMap() {
-    openMapFile(BASE_MAP_PATH, "");
-}
+void MainWindow::createMap() { openMapFile(BASE_MAP_PATH, ""); }
 
 void MainWindow::editExistingMap() {
     QDir().mkpath(CUSTOM_MAPS_PATH);
-    const QString path = QFileDialog::getOpenFileName(this, "Edit map", CUSTOM_MAPS_PATH, "TOML map (*.toml)");
+    const QString path =
+            QFileDialog::getOpenFileName(this, "Edit map", CUSTOM_MAPS_PATH, "TOML map (*.toml)");
     if (path.isEmpty()) {
         return;
     }
@@ -50,7 +52,8 @@ void MainWindow::openMapFile(const QString& path, const QString& savePath) {
     try {
         openEditor(readMap(path.toStdString()), savePath);
     } catch (const std::exception& error) {
-        QMessageBox::warning(this, "Open map", QString("Could not open ") + path + ":\n" + error.what());
+        QMessageBox::warning(this, "Open map",
+                             QString("Could not open ") + path + ":\n" + error.what());
     }
 }
 

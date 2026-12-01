@@ -1,8 +1,6 @@
 #include "furniture_view.h"
 
-FurnitureView::FurnitureView(const FurnitureData& data) {
-    update(data);
-}
+FurnitureView::FurnitureView(const FurnitureData& data) { update(data); }
 
 void FurnitureView::update(const FurnitureData& data) {
     pos = data.pos;

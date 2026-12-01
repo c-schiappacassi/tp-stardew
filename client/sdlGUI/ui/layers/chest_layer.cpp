@@ -1,6 +1,8 @@
 #include "chest_layer.h"
 
+#include <map>
 #include <memory>
+#include <string>
 #include <utility>
 
 #include <SDL2pp/SDL2pp.hh>
@@ -8,15 +10,13 @@
 #include "../../render_info.h"
 #include "../../state.h"
 #include "../../world/hud/hotbar_view.h"
-
-#include <string>
-#include <map>
 #include "dtos/command_dtos.h"
 #include "dtos/inventory_dtos.h"
 #include "dtos/player_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
+
 #include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
 
 ChestLayer::ChestLayer(std::string name): player_name(std::move(name)) {}
 
@@ -93,5 +93,5 @@ void ChestLayer::draw(const RenderInfo& ctx) {
     hits.begin(ctx);
     view.draw(ctx, hits);
     chest_slots = hits.size();
-    for (const SDL2pp::Rect& slot : HotbarView::slot_rects(ctx)) hits.add(slot);
+    for (const SDL2pp::Rect& slot: HotbarView::slot_rects(ctx)) hits.add(slot);
 }

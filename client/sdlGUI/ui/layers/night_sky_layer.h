@@ -5,7 +5,7 @@
 
 class ReadyToSleepLayer;
 
-class NightSkyLayer : public UiLayer {
+class NightSkyLayer: public UiLayer {
 private:
     const ReadyToSleepLayer* sleep_layer = nullptr;
     NightSkyView view;

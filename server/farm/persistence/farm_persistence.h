@@ -12,8 +12,11 @@ class GroundItems;
 
 class FarmPersistence {
 public:
-    static FarmSaveData save(const FarmTerrain& terrain, const CropManager& crops, const AnimalManager& animals, const DecorationManager& decorations,
-        const ChestManager& chests, const GroundItems& groundItems);
-    static void restore(const FarmRestoreData& saved, const FarmConfig& config, uint32_t seed, FarmTerrain& terrain, CropManager& crops, AnimalManager& animals,
-        DecorationManager& decorations, ChestManager& chests, GroundItems& groundItems);
+    static FarmSaveData save(const FarmTerrain& terrain, const CropManager& crops,
+                             const AnimalManager& animals, const DecorationManager& decorations,
+                             const ChestManager& chests, const GroundItems& groundItems);
+    static void restore(const FarmRestoreData& saved, const FarmConfig& config, uint32_t seed,
+                        FarmTerrain& terrain, CropManager& crops, AnimalManager& animals,
+                        DecorationManager& decorations, ChestManager& chests,
+                        GroundItems& groundItems);
 };

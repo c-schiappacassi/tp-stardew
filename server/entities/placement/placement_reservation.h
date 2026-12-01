@@ -11,7 +11,7 @@ private:
 
 public:
     PlacementReservation(Placement& placement, EntityId id, const Position& position,
-        const CollisionBox& collision, bool blocksMovement = true);
+                         const CollisionBox& collision, bool blocksMovement = true);
     ~PlacementReservation();
 
     PlacementReservation(const PlacementReservation&) = delete;

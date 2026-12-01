@@ -1,6 +1,7 @@
 #include "client.h"
 
-Client::Client(int& argc, char* argv[]): argc(argc), app(this->argc, argv), net(argv[1], argv[2]), menu(net) {}
+Client::Client(int& argc, char* argv[]):
+        argc(argc), app(this->argc, argv), net(argv[1], argv[2]), menu(net) {}
 
 int Client::exe() {
     menu.showMaximized();

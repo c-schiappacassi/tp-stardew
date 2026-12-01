@@ -2,16 +2,16 @@
 
 #include <chrono>
 #include <optional>
+#include <stdexcept>
+#include <utility>
 
+#include "dtos/combat_dtos.h"
 #include "dungeon/contracts/enemy_definition.h"
 #include "entities/collision_box.h"
 
-#include <utility>
-#include <stdexcept>
-#include "dtos/combat_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
 #include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
 
 class ZoneMap;
 
@@ -35,7 +35,8 @@ private:
     void die(CombatTime now, const EnemyConfig& config);
 
 public:
-    Enemy(uint32_t id, EnemyType type, const Position& pos, const EnemyDefinition& definition, uint32_t group = 0, uint32_t pair = 0);
+    Enemy(uint32_t id, EnemyType type, const Position& pos, const EnemyDefinition& definition,
+          uint32_t group = 0, uint32_t pair = 0);
     const EnemySnapshot& getPublicData() const;
     uint32_t getId() const;
     EnemyType getType() const;

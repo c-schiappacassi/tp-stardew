@@ -4,8 +4,9 @@
 #include <optional>
 #include <random>
 
-#include "animal_movement_config.h"
 #include "entities/placement/placement.h"
+
+#include "animal_movement_config.h"
 #include "protocol_types.h"
 
 class AnimalMovement {

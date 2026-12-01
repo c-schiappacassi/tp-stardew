@@ -4,7 +4,7 @@
 #include "cow.h"
 
 std::unique_ptr<Animal> AnimalFactory::create(EntityId id, const Position& position,
-    AnimalType type, const AnimalDefinition& definition) {
+                                              AnimalType type, const AnimalDefinition& definition) {
     if (animalSpeciesForType(type) != definition.species) {
         return nullptr;
     }
@@ -12,11 +12,11 @@ std::unique_ptr<Animal> AnimalFactory::create(EntityId id, const Position& posit
     switch (definition.species) {
         case AnimalSpecies::Cow:
             return std::make_unique<Cow>(id, position, type, definition.productionInterval,
-                definition.movement);
+                                         definition.movement);
 
         case AnimalSpecies::Chicken:
             return std::make_unique<Chicken>(id, position, type, definition.productionInterval,
-                definition.movement);
+                                             definition.movement);
     }
 
     return nullptr;

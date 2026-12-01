@@ -2,9 +2,9 @@
 #define LOADSCREEN_H
 
 #include <QWidget>
+#include <string>
 #include <vector>
 
-#include <string>
 #include "dtos/game_dtos.h"
 #include "qt/common/farmer_sprites.h"
 
@@ -12,7 +12,7 @@ class QLabel;
 class QVBoxLayout;
 class SpriteButton;
 
-class LoadScreen : public QWidget {
+class LoadScreen: public QWidget {
     Q_OBJECT
 
 public:

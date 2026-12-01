@@ -9,9 +9,10 @@
 #include "dtos/map_dtos.h"
 #include "dtos/player_dtos.h"
 #include "dtos/response_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
+
 #include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
 #include "queue.h"
 
 struct PlayerCommand {
@@ -22,11 +23,7 @@ struct PlayerCommand {
 using PlayerRegistration = std::function<void(const PlayerDataLocal&)>;
 using OutQueue = Queue<ServerStatus>;
 
-enum class CommandSubmission {
-    Enqueued,
-    GameNotFound,
-    GameClosed
-};
+enum class CommandSubmission { Enqueued, GameNotFound, GameClosed };
 
 struct GameSession {
     ServerStatus status;

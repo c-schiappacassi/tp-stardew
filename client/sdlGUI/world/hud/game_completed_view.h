@@ -11,8 +11,8 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "constants.h"
-#include "ui_box.h"
 #include "dancing_junimo_view.h"
+#include "ui_box.h"
 
 class GameCompletedView {
 private:
@@ -34,21 +34,23 @@ private:
     static constexpr int TEXT_CENTER_PERCENT = 42;
 
     static constexpr std::array<SDL_Color, 10> PALETTE{{
-        {255,  90,  90, 255},
-        {255, 160,  60, 255},
-        {255, 230,  70, 255},
-        {150, 255,  80, 255},
-        { 80, 220, 110, 255},
-        { 70, 230, 230, 255},
-        { 90, 140, 255, 255},
-        {170, 100, 255, 255},
-        {255,  90, 220, 255},
-        {255, 150, 190, 255},
+            {255, 90, 90, 255},
+            {255, 160, 60, 255},
+            {255, 230, 70, 255},
+            {150, 255, 80, 255},
+            {80, 220, 110, 255},
+            {70, 230, 230, 255},
+            {90, 140, 255, 255},
+            {170, 100, 255, 255},
+            {255, 90, 220, 255},
+            {255, 150, 190, 255},
     }};
 
     static constexpr int JUNIMO_COUNT = 40;
 
-    struct Region { double x0, x1, y0, y1; };
+    struct Region {
+        double x0, x1, y0, y1;
+    };
     static bool inside(const Region& r, double x, double y);
     static constexpr Region TEXT_ZONE{0.14, 0.86, 0.31, 0.62};
     static constexpr Region HINT_ZONE{0.28, 0.72, 0.90, 1.00};
@@ -59,7 +61,8 @@ private:
 
     static double fract(double v);
 
-    static constexpr std::array<JunimoState, 3> DANCES{JunimoState::DanceSlow, JunimoState::Dance, JunimoState::DanceFast};
+    static constexpr std::array<JunimoState, 3> DANCES{JunimoState::DanceSlow, JunimoState::Dance,
+                                                       JunimoState::DanceFast};
 
     void build_junimos();
 

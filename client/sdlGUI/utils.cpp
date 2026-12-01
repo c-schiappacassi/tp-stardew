@@ -8,6 +8,6 @@ bool operator<(const ClipId& a, const ClipId& b) {
 }
 
 bool operator==(const ClipId& a, const ClipId& b) {
-    return a.sprite_id == b.sprite_id && a.action == b.action &&
-           a.direction == b.direction && a.item_id == b.item_id;
+    return a.sprite_id == b.sprite_id && a.action == b.action && a.direction == b.direction &&
+           a.item_id == b.item_id;
 }

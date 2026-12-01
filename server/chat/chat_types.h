@@ -8,6 +8,7 @@
 
 #include "dtos/community_dtos.h"
 #include "dtos/player_dtos.h"
+
 #include "game_time.h"
 #include "position.h"
 #include "protocol_types.h"
@@ -47,11 +48,7 @@ struct CheatCommand {
     Quality quality = Quality::None;
 };
 
-enum class TradeAction {
-    Catalog,
-    Buy,
-    Sell
-};
+enum class TradeAction { Catalog, Buy, Sell };
 
 struct TradeCommand {
     TradeAction action;
@@ -74,7 +71,8 @@ struct DonateCoinsCommand {
     uint32_t quantity;
 };
 
-using CommunityCommand = std::variant<CommunityStatusCommand, CommunityRewardsCommand, DonateItemCommand, DonateCoinsCommand>;
+using CommunityCommand = std::variant<CommunityStatusCommand, CommunityRewardsCommand,
+                                      DonateItemCommand, DonateCoinsCommand>;
 
 enum class GiftAction { Offer, Accept, Reject, Cancel };
 
@@ -91,14 +89,8 @@ struct ChatCommandError {
     std::string text;
 };
 
-using ParsedChatCommand = std::variant<
-    ChatCheats,
-    ChatPlayers,
-    GiftCommand,
-    TradeCommand,
-    CommunityCommand,
-    CheatCommand,
-    ChatCommandError>;
+using ParsedChatCommand = std::variant<ChatCheats, ChatPlayers, GiftCommand, TradeCommand,
+                                       CommunityCommand, CheatCommand, ChatCommandError>;
 
 // Context & Services
 struct ChatCommandContext {

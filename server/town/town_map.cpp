@@ -1,7 +1,5 @@
 #include "town_map.h"
 
-#include "server_constants.h"
-
 #include <algorithm>
 #include <cstdint>
 #include <limits>
@@ -10,6 +8,8 @@
 #include <vector>
 
 #include "entities/collision_box.h"
+
+#include "server_constants.h"
 #include "town_types.h"
 
 bool TownMap::initialize(const TownConfig& config) {
@@ -24,37 +24,43 @@ bool TownMap::initialize(const TownConfig& config) {
 
     std::vector<std::vector<bool>> tiles;
     if (!config.walkableTiles.empty()) {
-        if (config.walkableTiles.size() != map.height) return false;
-        for (const auto& row : config.walkableTiles) {
-            if (row.size() != map.width) return false;
+        if (config.walkableTiles.size() != map.height)
+            return false;
+        for (const auto& row: config.walkableTiles) {
+            if (row.size() != map.width)
+                return false;
         }
         tiles = config.walkableTiles;
     } else {
         tiles.assign(map.height, std::vector<bool>(map.width, true));
     }
-    std::vector<std::vector<bool>> buildingFootprints(
-        map.height, std::vector<bool>(map.width, false));
+    std::vector<std::vector<bool>> buildingFootprints(map.height,
+                                                      std::vector<bool>(map.width, false));
     for (const auto& building: config.buildings) {
         const auto right = static_cast<uint32_t>(building.position.x) + building.width;
         const auto bottom = static_cast<uint32_t>(building.position.y) + building.height;
-        if (building.width == 0 || building.height == 0 || right > map.width || bottom > map.height) {
+        if (building.width == 0 || building.height == 0 || right > map.width ||
+            bottom > map.height) {
             return false;
         }
-        if (building.door.size() > 1) return false;
+        if (building.door.size() > 1)
+            return false;
         if (!building.door.empty()) {
             const TownPosition& door = building.door.front();
-            if (door.x < building.position.x || door.x >= right ||
-                door.y < building.position.y || door.y >= bottom) {
+            if (door.x < building.position.x || door.x >= right || door.y < building.position.y ||
+                door.y >= bottom) {
                 return false;
             }
         }
         for (uint32_t row = building.position.y; row < bottom; ++row) {
             for (uint32_t col = building.position.x; col < right; ++col) {
-                if (buildingFootprints[row][col]) return false;
+                if (buildingFootprints[row][col])
+                    return false;
                 buildingFootprints[row][col] = true;
                 if (!building.door.empty() && building.door.front().x == col &&
                     building.door.front().y == row) {
-                    if (!tiles[row][col]) return false;
+                    if (!tiles[row][col])
+                        return false;
                     continue;
                 }
                 tiles[row][col] = false;
@@ -63,7 +69,8 @@ bool TownMap::initialize(const TownConfig& config) {
     }
     for (const auto& npc: config.npcs) {
         if (npc.position.x >= map.width || npc.position.y >= map.height ||
-            !tiles[npc.position.y][npc.position.x]) return false;
+            !tiles[npc.position.y][npc.position.x])
+            return false;
         tiles[npc.position.y][npc.position.x] = false;
     }
 
@@ -95,7 +102,8 @@ bool TownMap::initialize(const TownConfig& config) {
         }
         extraFarm.push_back(*base);
     }
-    if (!toFarm || (toMine && !prepared.hasBasePath(*toFarm, *toMine))) return false;
+    if (!toFarm || (toMine && !prepared.hasBasePath(*toFarm, *toMine)))
+        return false;
 
     terrain = std::move(prepared);
     farmDoor = toFarm;
@@ -114,14 +122,17 @@ bool TownMap::canWalk(const CollisionBounds& bounds) const {
 }
 
 bool TownMap::isFarmDoor(const Position& position) const {
-    if (!farmDoor) return false;
+    if (!farmDoor)
+        return false;
     return terrain.sameBaseCell(position, *farmDoor) ||
            std::any_of(farmDoorExtras.begin(), farmDoorExtras.end(),
                        [&](const Position& door) { return terrain.sameBaseCell(position, door); });
 }
 
 std::optional<Position> TownMap::connectionTo(Zone destination) const {
-    if (destination == Zone::Farm) return farmDoor;
-    if (destination == Zone::Dungeon) return mineDoor;
+    if (destination == Zone::Farm)
+        return farmDoor;
+    if (destination == Zone::Dungeon)
+        return mineDoor;
     return std::nullopt;
 }

@@ -1,17 +1,17 @@
 #ifndef ZONE_CANVAS_H
 #define ZONE_CANVAS_H
 
+#include <QGraphicsView>
 #include <optional>
 
-#include <QGraphicsView>
-
 #include "../model/zone_map.h"
+
 #include "sprites.h"
 
 class QGraphicsPixmapItem;
 class QGraphicsRectItem;
 
-class ZoneCanvas : public QGraphicsView {
+class ZoneCanvas: public QGraphicsView {
     Q_OBJECT
 
 public:

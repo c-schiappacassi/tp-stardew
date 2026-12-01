@@ -1,9 +1,9 @@
 #pragma once
 
-#include "../listeners/health_listener.h"
 #include "../../../audio/sound_emitter.h"
+#include "../listeners/health_listener.h"
 
-class OreHitSound : public HealthListener {
+class OreHitSound: public HealthListener {
     SoundEmitter& sfx;
 
 public:

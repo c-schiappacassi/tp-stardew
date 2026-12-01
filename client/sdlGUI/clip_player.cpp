@@ -23,9 +23,11 @@ const AnimatedFrame* ClipPlayer::frame(const RenderInfo& ctx, const ClipId& id) 
     return &clip.sequence[index].frame;
 }
 
-const AnimatedFrame* ClipPlayer::draw_at(const RenderInfo& ctx, const ClipId& id, const Position& pos, const DrawOpts& opts) {
+const AnimatedFrame* ClipPlayer::draw_at(const RenderInfo& ctx, const ClipId& id,
+                                         const Position& pos, const DrawOpts& opts) {
     const AnimatedFrame* f = frame(ctx, id);
-    if (f) f->draw_at(ctx, pos, opts);
+    if (f)
+        f->draw_at(ctx, pos, opts);
     return f;
 }
 

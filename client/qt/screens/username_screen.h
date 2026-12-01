@@ -6,7 +6,7 @@
 class QLineEdit;
 class QLabel;
 
-class UsernameScreen : public QWidget {
+class UsernameScreen: public QWidget {
     Q_OBJECT
 
 public:

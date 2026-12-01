@@ -8,7 +8,8 @@ std::optional<SDL_Color> TintEmitter::tint(const RenderInfo& ctx) {
         running = true;
         start_it = ctx.it;
     }
-    if (!running) return std::nullopt;
+    if (!running)
+        return std::nullopt;
 
     const long long elapsed = ctx.it - start_it;
     if (elapsed >= FLASH_TICKS) {
@@ -21,8 +22,12 @@ std::optional<SDL_Color> TintEmitter::tint(const RenderInfo& ctx) {
     return SDL_Color{255, gb, gb, 255};
 }
 
-std::optional<SDL_Color> combine_tint(const std::optional<SDL_Color>& a, const std::optional<SDL_Color>& b) {
-    if (!a) return b;
-    if (!b) return a;
-    return SDL_Color{ static_cast<Uint8>(a->r * b->r / 255), static_cast<Uint8>(a->g * b->g / 255), static_cast<Uint8>(a->b * b->b / 255), 255};
+std::optional<SDL_Color> combine_tint(const std::optional<SDL_Color>& a,
+                                      const std::optional<SDL_Color>& b) {
+    if (!a)
+        return b;
+    if (!b)
+        return a;
+    return SDL_Color{static_cast<Uint8>(a->r * b->r / 255), static_cast<Uint8>(a->g * b->g / 255),
+                     static_cast<Uint8>(a->b * b->b / 255), 255};
 }

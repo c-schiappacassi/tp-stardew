@@ -1,10 +1,11 @@
 #include "asset_manager.h"
 
 #include <algorithm>
-#include <memory>
-#include <stdexcept>
 #include <iostream>
+#include <map>
+#include <memory>
 #include <set>
+#include <stdexcept>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -13,74 +14,79 @@
 #include <SDL_image.h>
 #include <SDL_mixer.h>
 
-#include <map>
-#include "protocol_types.h"
-#include "position.h"
 #include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
 #include "sound_defs.h"
 
 using namespace SpriteDefs;
 
 namespace {
-    const EnemyVisual MISSING_ENEMY_VISUAL{ placeholders::PLACEHOLDER_SPRITE_ID, placeholders::PLACEHOLDER_SPRITE_ID, 32 };
-    const TrapVisual MISSING_TRAP_VISUAL{ placeholders::PLACEHOLDER_SPRITE_ID, 16, 0, true };
+const EnemyVisual MISSING_ENEMY_VISUAL{placeholders::PLACEHOLDER_SPRITE_ID,
+                                       placeholders::PLACEHOLDER_SPRITE_ID, 32};
+const TrapVisual MISSING_TRAP_VISUAL{placeholders::PLACEHOLDER_SPRITE_ID, 16, 0, true};
 
-    template <class E, std::enable_if_t<std::is_enum_v<E>, int> = 0>
-    std::string describe(E e) {
-        return std::to_string(static_cast<long long>(e));
-    }
+template <class E, std::enable_if_t<std::is_enum_v<E>, int> = 0>
+std::string describe(E e) {
+    return std::to_string(static_cast<long long>(e));
+}
 
-    template <class A, class B>
-    std::string describe(const std::pair<A, B>& p) {
-        return "(" + describe(p.first) + ", " + describe(p.second) + ")";
-    }
+template <class A, class B>
+std::string describe(const std::pair<A, B>& p) {
+    return "(" + describe(p.first) + ", " + describe(p.second) + ")";
+}
 
-    std::string describe(const ClipId& id) {
-        std::string s = "{sprite=" + describe(id.sprite_id) +
-                        ", action_type=" + std::to_string(id.action.index()) +
-                        ", action=" + std::visit([](auto a) { return std::to_string(static_cast<long long>(a)); }, id.action) +
-                        ", dir=" + describe(id.direction);
-        if (id.item_id) s += ", item=" + describe(*id.item_id);
-        return s + "}";
-    }
+std::string describe(const ClipId& id) {
+    std::string s = "{sprite=" + describe(id.sprite_id) +
+                    ", action_type=" + std::to_string(id.action.index()) + ", action=" +
+                    std::visit([](auto a) { return std::to_string(static_cast<long long>(a)); },
+                               id.action) +
+                    ", dir=" + describe(id.direction);
+    if (id.item_id)
+        s += ", item=" + describe(*id.item_id);
+    return s + "}";
+}
 
-    void report_missing(const char* what, const std::string& key) {
-        static std::set<std::string> reported;
-        const std::string msg = std::string(what) + " " + key;
-        if (reported.insert(msg).second) {
-            std::cerr << "[AssetManager] Missing def: " << msg << " -> using placeholder\n";
-        }
-    }
-
-    template <class Map>
-    const typename Map::mapped_type& lookup(const Map& m,
-                                            const typename Map::key_type& key,
-                                            const char* what,
-                                            const typename Map::mapped_type& fallback) {
-        const auto it = m.find(key);
-        if (it != m.end()) return it->second;
-        report_missing(what, describe(key));
-        return fallback;
+void report_missing(const char* what, const std::string& key) {
+    static std::set<std::string> reported;
+    const std::string msg = std::string(what) + " " + key;
+    if (reported.insert(msg).second) {
+        std::cerr << "[AssetManager] Missing def: " << msg << " -> using placeholder\n";
     }
 }
 
+template <class Map>
+const typename Map::mapped_type& lookup(const Map& m, const typename Map::key_type& key,
+                                        const char* what,
+                                        const typename Map::mapped_type& fallback) {
+    const auto it = m.find(key);
+    if (it != m.end())
+        return it->second;
+    report_missing(what, describe(key));
+    return fallback;
+}
+}  // namespace
+
 AssetManager::AssetManager(SDL2pp::Renderer& renderer, const std::filesystem::path& assets_root) {
-    for (const auto& t : TEXTURES) {
+    for (const auto& t: TEXTURES) {
         const std::filesystem::path path = assets_root / "sprites" / t.path;
         SDL_Surface* raw = IMG_Load(path.string().c_str());
-        if (!raw) throw std::runtime_error("Could not load: " + path.string() + ": " + IMG_GetError());
+        if (!raw)
+            throw std::runtime_error("Could not load: " + path.string() + ": " + IMG_GetError());
         textures.emplace(t.id, SDL2pp::Texture(renderer, SDL2pp::Surface(raw)));
     }
 
-    if (Mix_QuerySpec(nullptr, nullptr, nullptr) == 0) return;
-    for (const auto& def : SoundDefs::SOUNDS) {
+    if (Mix_QuerySpec(nullptr, nullptr, nullptr) == 0)
+        return;
+    for (const auto& def: SoundDefs::SOUNDS) {
         const std::string path = (assets_root / "sounds" / def.file).string();
         Mix_Chunk* raw = Mix_LoadWAV(path.c_str());
         if (!raw) {
             std::cerr << "[Audio] No se pudo cargar " << path << ": " << Mix_GetError() << '\n';
             continue;
         }
-        sounds.insert_or_assign(def.id, Sound{std::shared_ptr<Mix_Chunk>(raw, Mix_FreeChunk), def.gain});
+        sounds.insert_or_assign(def.id,
+                                Sound{std::shared_ptr<Mix_Chunk>(raw, Mix_FreeChunk), def.gain});
     }
 }
 
@@ -186,15 +192,18 @@ const Sprite& AssetManager::get_sprite(ResourceType type, ResourceState state) c
 }
 
 const FlippableSprite& AssetManager::get_sprite(FurnitureId id, Direction dir) const {
-    return lookup(FURNITURE, {id, dir}, "Furniture(id,dir)", placeholders::PLACEHOLDER_FLIPPABLESPRITE);
+    return lookup(FURNITURE, {id, dir}, "Furniture(id,dir)",
+                  placeholders::PLACEHOLDER_FLIPPABLESPRITE);
 }
 
 const SpriteId& AssetManager::get_sprite_id(AnimalType type) const {
     return lookup(ANIMAL_SPRITE_IDS, type, "AnimalType", placeholders::PLACEHOLDER_SPRITE_ID);
 }
 
-const ToolFrame& AssetManager::get_tool_frame(ItemId item, Direction dir, std::size_t frame_index) const {
-    if (dir == Direction::Left) dir = Direction::Right;
+const ToolFrame& AssetManager::get_tool_frame(ItemId item, Direction dir,
+                                              std::size_t frame_index) const {
+    if (dir == Direction::Left)
+        dir = Direction::Right;
 
     const auto it = TOOL_FRAMES.find({item, dir});
     if (it == TOOL_FRAMES.end() || it->second.empty()) {

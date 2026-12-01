@@ -8,7 +8,7 @@ const int TOWN_HEIGHT = 48;
 const int MINE_WIDTH = 32;
 const int MINE_HEIGHT = 32;
 const int MINE_LEVELS = 10;
-}
+}  // namespace
 
 WorldMap::WorldMap():
         farm(FARM_WIDTH, FARM_HEIGHT, TileTextureId::Grass),

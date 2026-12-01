@@ -5,9 +5,9 @@
 #include "sdlGUI/utils.h"
 
 namespace audio_volumes {
-    static constexpr int MAX_LEVEL = 10;
-    static constexpr int DEFAULT_LEVEL = 8;
-}
+static constexpr int MAX_LEVEL = 10;
+static constexpr int DEFAULT_LEVEL = 8;
+}  // namespace audio_volumes
 
 class Audio {
 private:
@@ -28,7 +28,7 @@ public:
     Audio& operator=(const Audio&) = delete;
 
     bool enabled() const;
-    
+
     int music_level() const;
     int sfx_level() const;
     void set_music_level(int level);
