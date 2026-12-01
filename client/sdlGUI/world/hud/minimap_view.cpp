@@ -1,6 +1,30 @@
 #include "minimap_view.h"
 
-std::optional<Area> MinimapView::area_of(const PlayerData& p) {
+namespace {
+    struct Slot {
+        double x, y;
+    };
+
+    constexpr std::size_t MAX_PLAYERS = 4;
+    constexpr double HEAD_SCALE = 0.3;
+    constexpr double SCREEN_FILL = 0.8;
+    constexpr SDL_Color DIM{0, 0, 0, 140};
+
+    constexpr Slot LAYOUTS[MAX_PLAYERS][MAX_PLAYERS] = {
+        {{0.50, 0.50}},
+        {{0.35, 0.50}, {0.65, 0.50}},
+        {{0.35, 0.35}, {0.65, 0.35}, {0.50, 0.65}},
+        {{0.35, 0.35}, {0.65, 0.35}, {0.35, 0.65}, {0.65, 0.65}},
+    };
+
+    const std::vector<SDL2pp::Rect> REGIONS{{
+        SDL2pp::Rect(0, 190, 450, 300),
+        SDL2pp::Rect(455, 190, 569, 300),
+        SDL2pp::Rect(115, 15, 200, 150),
+    }};
+}
+
+std::optional<MinimapView::Area> MinimapView::area_of(const PlayerData& p) {
     switch (p.currentZone) {
         case Zone::Farm: return Area::Farm;
         case Zone::Town: return Area::Town;

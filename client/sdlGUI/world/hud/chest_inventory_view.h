@@ -30,8 +30,8 @@ public:
 
     void draw(const RenderInfo& ctx, Hitboxes& hits);
 
-    bool is_open() const { return open_id.has_value(); }
-    std::optional<uint32_t> id() const { return open_id; }
+    bool is_open() const;
+    std::optional<uint32_t> id() const;
 
     std::optional<Stack> stack_at(uint8_t slot) const;
 };

@@ -24,20 +24,16 @@ struct TextStyle {
 
 class PixelFont {
 public:
-    static int width(const std::string& t, int px) { return pixel_font::width(t, px); }
-    static int height(int px) { return pixel_font::height(px); }
-    static void draw(const RenderInfo& ctx, const std::string& t, int x, int y, int px, const SDL_Color& c) {
-        pixel_font::draw(ctx, t, x, y, px, c);
-    }
+    static int width(const std::string& t, int px);
+    static int height(int px);
+    static void draw(const RenderInfo& ctx, const std::string& t, int x, int y, int px, const SDL_Color& c);
 };
 
 class ChatFont {
 public:
-    static int width(const std::string& t, int px) { return chat_font::width(t, px); }
-    static int height(int px) { return chat_font::height(px); }
-    static void draw(const RenderInfo& ctx, const std::string& t, int x, int y, int px, const SDL_Color& c) {
-        chat_font::draw(ctx, t, x, y, px, c);
-    }
+    static int width(const std::string& t, int px);
+    static int height(int px);
+    static void draw(const RenderInfo& ctx, const std::string& t, int x, int y, int px, const SDL_Color& c);
 };
 
 SDL2pp::Rect anchored_rect(const SDL2pp::Rect& area, int w, int h, Anchor a, int mx = 0, int my = 0);
@@ -55,11 +51,11 @@ private:
     UiBox scaled_to(const Sprite& s, bool cover, const DrawOpts& opts) const;
 
 public:
-    UiBox(const RenderInfo& context, const SDL2pp::Rect& r, int u = 1): ctx(context), rect(r), unit(u) {}
+    UiBox(const RenderInfo& context, const SDL2pp::Rect& r, int u = 1);
     static UiBox screen(const RenderInfo& ctx);
 
-    const SDL2pp::Rect& get_rect() const { return rect; }
-    int get_unit() const { return unit; }
+    const SDL2pp::Rect& get_rect() const;
+    int get_unit() const;
 
     UiBox sub(int x, int y, int w, int h) const;
     UiBox inset(int dx, int dy) const;

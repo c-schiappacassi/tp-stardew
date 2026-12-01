@@ -52,11 +52,21 @@ target_sources(taller_client
     sdlGUI/world/background/background_zone_view.cpp
 
     sdlGUI/world/hud/ui_box.cpp
+    sdlGUI/world/hud/hud_view.cpp
+    sdlGUI/world/hud/dialog_view.cpp
+    sdlGUI/world/hud/minimap_view.cpp
+    sdlGUI/world/hud/chat_view.cpp
     sdlGUI/world/hud/slot_view.cpp
     sdlGUI/world/hud/hotbar_view.cpp
     sdlGUI/world/hud/chest_inventory_view.cpp
     sdlGUI/world/hud/bar_view.cpp
-    sdlGUI/world/hud/minimap_view.cpp
+    sdlGUI/world/hud/night_sky_view.cpp
+    sdlGUI/world/hud/game_completed_view.cpp
+    sdlGUI/world/hud/dancing_junimo_view.cpp
+    sdlGUI/world/hud/volume_view.cpp
+    sdlGUI/world/hud/pixel_font.cpp
+    sdlGUI/world/hud/chat_pixel_font.cpp
+    sdlGUI/world/hud/info_view.cpp
 
     sdlGUI/world/player/player_view.cpp
 

@@ -19,6 +19,10 @@ void ChestInventoryView::update(const PlayerDataLocal& local) {
     }
 }
 
+bool ChestInventoryView::is_open() const { return open_id.has_value(); }
+
+std::optional<uint32_t> ChestInventoryView::id() const { return open_id; }
+
 std::optional<Stack> ChestInventoryView::stack_at(uint8_t slot) const {
     return slot < slot_views.size() ? slot_views[slot].get_stack() : std::nullopt;
 }

@@ -14,34 +14,10 @@
 #include "ui_box.h"
 #include "../player/player_view.h"
 
-namespace {
-    enum class Area : std::size_t { Farm, Town, Mines, Count };
-
-    struct Slot {
-        double x, y;
-    };
-
-    static constexpr std::size_t MAX_PLAYERS = 4;
-    static constexpr double HEAD_SCALE = 0.3;
-    static constexpr double SCREEN_FILL = 0.8;
-    static constexpr SDL_Color DIM{0, 0, 0, 140};
-
-    static constexpr Slot LAYOUTS[MAX_PLAYERS][MAX_PLAYERS] = {
-        {{0.50, 0.50}},
-        {{0.35, 0.50}, {0.65, 0.50}},
-        {{0.35, 0.35}, {0.65, 0.35}, {0.50, 0.65}},
-        {{0.35, 0.35}, {0.65, 0.35}, {0.35, 0.65}, {0.65, 0.65}},
-    };
-
-    inline static const std::vector<SDL2pp::Rect> REGIONS{{
-        SDL2pp::Rect(0, 190, 450, 300),
-        SDL2pp::Rect(455, 190, 569, 300),
-        SDL2pp::Rect(115, 15, 200, 150),
-    }};
-}
-
 class MinimapView {
 private:
+    enum class Area : std::size_t { Farm, Town, Mines, Count };
+
     struct Marker {
         uint16_t hair_model;
         SDL_Color hair_color;
@@ -54,5 +30,5 @@ private:
 
 public:
     void update(const std::map<std::string, PlayerData>& players);
-    void draw(const RenderInfo& ctx) const ;
+    void draw(const RenderInfo& ctx) const;
 };

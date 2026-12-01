@@ -27,12 +27,12 @@ private:
 public:
     SlotView() = default;
 
-    void set_stack(const std::optional<Stack>& new_stack) { stack = new_stack; }
-    void set_selected(bool value) { selected = value; }
-    void set_label(std::string text) { label = std::move(text); }
+    void set_stack(const std::optional<Stack>& new_stack);
+    void set_selected(bool value);
+    void set_label(std::string text);
 
-    const std::optional<Stack>& get_stack() const { return stack; }
-    bool empty() const { return !stack.has_value(); }
+    const std::optional<Stack>& get_stack() const;
+    bool empty() const;
 
     void draw(const UiBox& slot) const;
 };

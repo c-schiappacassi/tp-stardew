@@ -1,6 +1,7 @@
 #include "slot_view.h"
 
 #include <string>
+#include <utility>
 
 namespace {
     constexpr int ICON_BOX = 48;
@@ -11,6 +12,16 @@ namespace {
     constexpr TextStyle INDEX{.size = 2, .color = pixel_font::TEXT_COLOR, .shadow = pixel_font::SHADOW_COLOR, .shadow_offset = 2};
     constexpr TextStyle QUANTITY{.size = 3, .color = pixel_font::TEXT_COLOR, .shadow = pixel_font::SHADOW_COLOR, .shadow_offset = 3};
 }
+
+void SlotView::set_stack(const std::optional<Stack>& new_stack) { stack = new_stack; }
+
+void SlotView::set_selected(bool value) { selected = value; }
+
+void SlotView::set_label(std::string text) { label = std::move(text); }
+
+const std::optional<Stack>& SlotView::get_stack() const { return stack; }
+
+bool SlotView::empty() const { return !stack.has_value(); }
 
 void SlotView::draw(const UiBox& slot) const {
     slot.blit(UiSpriteId::HotbarSlot);
