@@ -8,16 +8,10 @@
 class FootstepSound : public StepListener {
     SoundEmitter& sfx;
 
-    static SoundId sound_for(Zone zone) {
-        switch (zone) {
-            case Zone::Dungeon: return SoundId::StepStone;
-            case Zone::InsideHouse: return SoundId::StepWood;
-            default: return SoundId::StepGrass;  // Farm y Town
-        }
-    }
+    static SoundId sound_for(Zone zone);
 
 public:
-    explicit FootstepSound(SoundEmitter& sfx): sfx(sfx) {}
+    explicit FootstepSound(SoundEmitter& sfx);
 
-    void on_step(const Step& step) override { sfx.cue(sound_for(step.zone), step.pos); }
+    void on_step(const Step& step) override;
 };

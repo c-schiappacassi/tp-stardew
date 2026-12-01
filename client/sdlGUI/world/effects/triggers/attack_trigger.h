@@ -10,9 +10,5 @@ class AttackTrigger : public Trigger<AttackListener> {
     RisingEdge edge;
 
 public:
-    void observe(EnemyState state, EnemyType type, const Position& pos) {
-        if (!edge.update(state == EnemyState::Attacking)) return;
-        const AttackStart start{type, pos};
-        notify([&](AttackListener& l) { l.on_attack(start); });
-    }
+    void observe(EnemyState state, EnemyType type, const Position& pos);
 };

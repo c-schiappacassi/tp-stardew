@@ -63,8 +63,8 @@ private:
     std::optional<ItemId> held_item;
     std::string name;
     SoundEmitter sfx;
+    TintEmitter vfx;
     HealthTrigger health_trigger;
-    HitFlash* hit_flash = nullptr;
     StepTrigger step_trigger;
     ToolTrigger tool_trigger;
     

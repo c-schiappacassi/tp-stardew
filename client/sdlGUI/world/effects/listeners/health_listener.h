@@ -8,7 +8,7 @@ struct HealthChange {
     uint16_t current;
     Position pos;
 
-    int delta() const { return static_cast<int>(current) - static_cast<int>(previous); }
+    int delta() const;
 };
 
 class HealthListener {

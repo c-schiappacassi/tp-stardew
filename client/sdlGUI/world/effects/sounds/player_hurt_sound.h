@@ -7,7 +7,7 @@ class PlayerHurtSound : public HealthListener {
     SoundEmitter& sfx;
 
 public:
-    explicit PlayerHurtSound(SoundEmitter& sfx): sfx(sfx) {}
+    explicit PlayerHurtSound(SoundEmitter& sfx);
 
-    void on_damage(const HealthChange& change) override { sfx.cue(SoundId::PlayerHurt, change.pos); }
+    void on_damage(const HealthChange& change) override;
 };

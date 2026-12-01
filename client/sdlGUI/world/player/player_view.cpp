@@ -17,7 +17,7 @@ namespace {
 }
 
 PlayerView::PlayerView(const PlayerData& data) {
-    hit_flash = &health_trigger.add<HitFlash>();
+    health_trigger.add<HitFlash>(vfx);
     health_trigger.add<PlayerHurtSound>(sfx);
     step_trigger.add<FootstepSound>(sfx);
     tool_trigger.add<SwordSwingSound>(sfx);
@@ -63,7 +63,7 @@ void PlayerView::draw(const RenderInfo& ctx) {
 
     const Sprite& body = frame->get_sprite();
     const LayerOffsets& offsets = frame->get_offsets();
-    const DrawOpts opts{.flip = frame->is_flipped(), .tint = hit_flash->tint(ctx)};
+    const DrawOpts opts{.flip = frame->is_flipped(), .tint = vfx.tint(ctx)};
     const SDL2pp::Point feet = ctx.cam.world_to_screen(pos.getX(), pos.getY());
 
     auto layer = [&](SpriteId id, const SDL2pp::Rect& src, Offset off = {}, std::optional<SDL_Color> tint = std::nullopt) {
