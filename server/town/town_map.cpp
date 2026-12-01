@@ -136,3 +136,9 @@ std::optional<Position> TownMap::connectionTo(Zone destination) const {
         return mineDoor;
     return std::nullopt;
 }
+
+uint16_t TownMap::getWidth() const { return widthTiles; }
+
+uint16_t TownMap::getHeight() const { return heightTiles; }
+
+uint16_t TownMap::getTileSize() const { return tileSizePx; }
