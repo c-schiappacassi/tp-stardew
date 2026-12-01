@@ -13,7 +13,7 @@
 
 bool FarmLoader::load(const FarmLayout& layout, FarmTerrain& terrain, CropManager& crops,
                       AnimalManager& animals, DecorationManager& decorations, ChestManager& chests,
-                      EntityIdGenerator& ids) const {
+                      EntityIdGenerator& ids) {
     const auto validBase = [](const Position& base) {
         return base.getX() >= 0 && base.getY() > 0 &&
                base.getX() <= std::numeric_limits<uint16_t>::max() &&

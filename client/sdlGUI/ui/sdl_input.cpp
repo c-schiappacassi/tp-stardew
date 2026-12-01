@@ -110,7 +110,7 @@ std::optional<InputEvent> SdlInput::Handlers::on_window(const SDL_Event& e) {
     return std::nullopt;
 }
 
-std::optional<InputEvent> SdlInput::translate(const SDL_Event& e) const {
+std::optional<InputEvent> SdlInput::translate(const SDL_Event& e) {
     const auto it = Handlers::TRANSLATORS.find(e.type);
     return it != Handlers::TRANSLATORS.end() ? it->second(e) : std::nullopt;
 }

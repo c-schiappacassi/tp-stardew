@@ -23,7 +23,7 @@ class PlayerStatus {
 private:
     const ZoneDataSource& zones;
 
-    void fillPublicData(ServerStatus& status, const PlayerRoster& players) const;
+    static void fillPublicData(ServerStatus& status, const PlayerRoster& players);
     void completeLocalData(ServerStatus& status, const PlayerRecord& record, bool includeBroken,
                            const DayCycle* day, bool multiplayer) const;
 

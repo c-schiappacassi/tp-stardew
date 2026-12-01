@@ -50,28 +50,28 @@ private:
     ProtocolBase base;
 
     Position receivePosition();
-    void writePosition(MessageBuffer& out, const Position& pos);
+    static void writePosition(MessageBuffer& out, const Position& pos);
 
     Color receiveColor();
-    void writeColor(MessageBuffer& out, const Color& color);
+    static void writeColor(MessageBuffer& out, const Color& color);
 
     Direction receiveDirection();
 
-    void writeStack(MessageBuffer& out, const Stack& stack);
-    void writeOpenChest(MessageBuffer& out, const std::optional<OpenChestData>& chest);
-    void writeMineralData(MessageBuffer& out, const MineralData& mineral);
-    void writeLootData(MessageBuffer& out, const std::vector<LootData>& loot);
-    void writeCombatData(MessageBuffer& out, const DungeonCombatData& combat);
-    void writeLevelData(MessageBuffer& out, const LevelData& level);
-    void writeMineData(MessageBuffer& out, const MineData& mine);
-    void writeCropData(MessageBuffer& out, const CropData& crop);
-    void writeAnimalData(MessageBuffer& out, const AnimalData& animal);
-    void writeFurnitureData(MessageBuffer& out, const FurnitureData& f);
-    void writeBackgroundData(MessageBuffer& out, const BackgroundData& bg);
-    void writeFarmData(MessageBuffer& out, const FarmData& farm);
+    static void writeStack(MessageBuffer& out, const Stack& stack);
+    static void writeOpenChest(MessageBuffer& out, const std::optional<OpenChestData>& chest);
+    static void writeMineralData(MessageBuffer& out, const MineralData& mineral);
+    static void writeLootData(MessageBuffer& out, const std::vector<LootData>& loot);
+    static void writeCombatData(MessageBuffer& out, const DungeonCombatData& combat);
+    static void writeLevelData(MessageBuffer& out, const LevelData& level);
+    static void writeMineData(MessageBuffer& out, const MineData& mine);
+    static void writeCropData(MessageBuffer& out, const CropData& crop);
+    static void writeAnimalData(MessageBuffer& out, const AnimalData& animal);
+    static void writeFurnitureData(MessageBuffer& out, const FurnitureData& f);
+    static void writeBackgroundData(MessageBuffer& out, const BackgroundData& bg);
+    static void writeFarmData(MessageBuffer& out, const FarmData& farm);
     void writeZoneData(MessageBuffer& out, Zone currentZone, const ZoneData& zoneData);
-    void writeGameInfo(MessageBuffer& out, const GameInfoDTO& info);
-    void writePlayerData(MessageBuffer& out, const PlayerData& data);
+    static void writeGameInfo(MessageBuffer& out, const GameInfoDTO& info);
+    static void writePlayerData(MessageBuffer& out, const PlayerData& data);
     void writePlayerDataLocal(MessageBuffer& out, const PlayerDataLocal& localData);
 
 public:

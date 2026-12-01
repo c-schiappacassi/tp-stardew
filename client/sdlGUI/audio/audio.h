@@ -17,7 +17,7 @@ private:
     int ambience_channel = -1;
     float ambience_gain = 1.0f;
 
-    int free_channel() const;
+    static int free_channel();
     static float level_gain(int level);
 
 public:

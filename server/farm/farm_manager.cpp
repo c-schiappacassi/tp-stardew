@@ -171,7 +171,7 @@ std::optional<uint32_t> FarmManager::productBasePrice(ItemId item) const {
     return config.productBasePrice(item);
 }
 FarmPrices FarmManager::prices() const { return config.prices(); }
-FarmConfig FarmManager::getConfig() const { return config; }
+const FarmConfig& FarmManager::getConfig() const { return config; }
 FarmData FarmManager::getPublicData() const {
     return FarmStatus::build(terrain, crops, animals, decorations, chests, groundItems);
 }

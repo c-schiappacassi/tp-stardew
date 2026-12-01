@@ -67,5 +67,5 @@ public:
     void clearWaypoint();
     uint16_t damage() const;
     uint32_t speed() const;
-    CollisionBounds bounds(const Position& pos) const;
+    static CollisionBounds bounds(const Position& pos);
 };

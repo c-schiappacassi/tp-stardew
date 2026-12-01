@@ -47,6 +47,6 @@ private:
     static void draw_input(const UiBox& box, int w, const std::string& input);
 
 public:
-    std::size_t draw(const RenderInfo& ctx, const std::string& input, bool typing,
-                     std::size_t scroll) const;
+    static std::size_t draw(const RenderInfo& ctx, const std::string& input, bool typing,
+                            std::size_t scroll);
 };

@@ -18,26 +18,26 @@ int64_t FarmTargeting::squaredDistance(const Position& origin, const Position& t
 }
 
 bool FarmTargeting::hasClearPath(const Position& origin, const Position& target,
-                                 const ZoneMap& map) const {
+                                 const ZoneMap& map) {
     return map.hasClearPath(origin, target);
 }
 
 bool FarmTargeting::canReach(const PlayerSnapshot& player, const Position& position,
-                             Direction direction, const ZoneMap& map) const {
+                             Direction direction, const ZoneMap& map) {
     return map.canReach(player.getPosition(), position, direction,
                         farm_constants::INTERACTION_RANGE);
 }
 
 std::optional<Position> FarmTargeting::findAdjacentPosition(const PlayerSnapshot& player,
                                                             Direction direction, const ZoneMap& map,
-                                                            const CollisionBox& collision) const {
+                                                            const CollisionBox& collision) {
     return map.findAdjacentPosition(player.getPosition(), direction,
                                     player.getCollisionBounds(player.getPosition()), collision,
                                     farm_constants::INTERACTION_RANGE);
 }
 
 const Crop* FarmTargeting::findCropToWater(const PlayerSnapshot& player, const FarmTerrain& terrain,
-                                           const CropManager& crops, Direction direction) const {
+                                           const CropManager& crops, Direction direction) {
     const Crop* closestCrop = nullptr;
     int64_t closestDistance = std::numeric_limits<int64_t>::max();
     for (const auto& [id, crop]: crops.getCrops()) {
@@ -56,7 +56,7 @@ const Crop* FarmTargeting::findCropToWater(const PlayerSnapshot& player, const F
 
 std::optional<FarmCollectionTarget> FarmTargeting::findCollectionTarget(
         const PlayerSnapshot& player, const FarmTerrain& terrain, const CropManager& crops,
-        const AnimalManager& animals, Direction direction) const {
+        const AnimalManager& animals, Direction direction) {
     std::optional<FarmCollectionTarget> closestTarget;
     int64_t closestDistance = std::numeric_limits<int64_t>::max();
     const auto considerProduct = [&](EntityId id, const Position& position,

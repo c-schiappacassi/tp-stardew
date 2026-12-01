@@ -11,5 +11,5 @@ private:
     struct Handlers;
 
 public:
-    std::optional<InputEvent> translate(const SDL_Event& e) const;
+    static std::optional<InputEvent> translate(const SDL_Event& e);
 };

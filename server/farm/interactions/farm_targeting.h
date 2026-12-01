@@ -18,19 +18,19 @@ class ZoneMap;
 class FarmTargeting {
 private:
     static int64_t squaredDistance(const Position& origin, const Position& target);
-    bool canReach(const PlayerSnapshot& player, const Position& position, Direction direction,
-                  const ZoneMap& map) const;
+    static bool canReach(const PlayerSnapshot& player, const Position& position,
+                         Direction direction, const ZoneMap& map);
 
 public:
-    bool hasClearPath(const Position& origin, const Position& target, const ZoneMap& map) const;
-    std::optional<Position> findAdjacentPosition(const PlayerSnapshot& player, Direction direction,
-                                                 const ZoneMap& map,
-                                                 const CollisionBox& collision) const;
-    const Crop* findCropToWater(const PlayerSnapshot& player, const FarmTerrain& terrain,
-                                const CropManager& crops, Direction direction) const;
-    std::optional<FarmCollectionTarget> findCollectionTarget(const PlayerSnapshot& player,
-                                                             const FarmTerrain& terrain,
-                                                             const CropManager& crops,
-                                                             const AnimalManager& animals,
-                                                             Direction direction) const;
+    static bool hasClearPath(const Position& origin, const Position& target, const ZoneMap& map);
+    static std::optional<Position> findAdjacentPosition(const PlayerSnapshot& player,
+                                                        Direction direction, const ZoneMap& map,
+                                                        const CollisionBox& collision);
+    static const Crop* findCropToWater(const PlayerSnapshot& player, const FarmTerrain& terrain,
+                                       const CropManager& crops, Direction direction);
+    static std::optional<FarmCollectionTarget> findCollectionTarget(const PlayerSnapshot& player,
+                                                                    const FarmTerrain& terrain,
+                                                                    const CropManager& crops,
+                                                                    const AnimalManager& animals,
+                                                                    Direction direction);
 };

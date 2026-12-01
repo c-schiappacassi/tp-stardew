@@ -43,7 +43,7 @@ Audio::~Audio() {
     SDL_QuitSubSystem(SDL_INIT_AUDIO);
 }
 
-int Audio::free_channel() const {
+int Audio::free_channel() {
     for (int ch = AMBIENCE_CHANNELS; ch < TOTAL_CHANNELS; ++ch) {
         if (!Mix_Playing(ch))
             return ch;

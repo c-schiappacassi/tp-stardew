@@ -330,6 +330,7 @@ ZoneData ClientProtocol::receiveZoneData(Zone currentZone) {
 
 // SENDERS
 
+// cppcheck-suppress functionStatic
 void ClientProtocol::send(const CommandDTO& dto) {
     switch (dto.type()) {
         case MessageType::CreateGame:

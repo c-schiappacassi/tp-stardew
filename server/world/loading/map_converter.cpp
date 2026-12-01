@@ -295,7 +295,7 @@ DungeonRoomLayout MapConverter::convertRoom(const EditorZoneData& zone, uint8_t 
 }
 
 WorldSetup MapConverter::convert(const MapData& data, uint8_t worldId,
-                                 const InteriorTemplates& interiors) const {
+                                 const InteriorTemplates& interiors) {
     auto validationData = data;
     if (!validationData.mineLevels.empty())
         validationData.mineLevels.back().doorNextLevel.reset();
@@ -385,7 +385,7 @@ BackgroundData MapConverter::convertVisualZone(const EditorZoneData& zone,
     return result;
 }
 
-ConstMapData MapConverter::convertVisuals(const MapData& data) const {
+ConstMapData MapConverter::convertVisuals(const MapData& data) {
     ConstMapData visuals;
     visuals.farm = convertVisualZone(data.farm, server_constants::FARM);
     visuals.town = convertVisualZone(data.town, server_constants::TOWN);

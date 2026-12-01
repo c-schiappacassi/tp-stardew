@@ -29,9 +29,9 @@ private:
     uint32_t farmSeed;
     std::optional<uint8_t> loadedWorld;
 
-    bool validTownDoor(const TownMap& candidate, const Position& door,
-                       const Position& returnPosition,
-                       const std::vector<Position>& registered) const;
+    static bool validTownDoor(const TownMap& candidate, const Position& door,
+                              const Position& returnPosition,
+                              const std::vector<Position>& registered);
 
 public:
     WorldLoader(DungeonManager& dungeon, FarmManager& farm, TownMap& town, InteriorRooms& interiors,

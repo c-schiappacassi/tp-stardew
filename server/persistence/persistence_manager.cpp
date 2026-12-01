@@ -1,6 +1,7 @@
 #include "persistence_manager.h"
 
 #include <algorithm>
+#include <iterator>
 #include <stdexcept>
 #include <utility>
 
@@ -19,18 +20,18 @@ GameIndexPlayerDTO PersistenceManager::previewFor(const PlayerDataLocal& player)
 
 PersistenceManager::PersistenceManager(const std::filesystem::path& directory):
         reader(directory), writer(directory), games(reader.readIndex()) {
-    for (size_t i = 0; i < games.size(); ++i) {
-        for (size_t j = i + 1; j < games.size(); ++j) {
-            if (games[i].id == games[j].id) {
-                throw std::runtime_error(
-                        server_constants::DUPLICATE_GAME_ID_IN_PERSISTENCE_INDEX_PREFIX +
-                        games[i].id);
-            }
+    for (auto game = games.begin(); game != games.end(); ++game) {
+        const auto duplicate =
+                std::find_if(std::next(game), games.end(),
+                             [&game](const GameIndexDTO& other) { return other.id == game->id; });
+        if (duplicate != games.end()) {
+            throw std::runtime_error(
+                    server_constants::DUPLICATE_GAME_ID_IN_PERSISTENCE_INDEX_PREFIX + game->id);
         }
     }
 }
 
-std::vector<GameIndexDTO> PersistenceManager::getGames() const { return games; }
+const std::vector<GameIndexDTO>& PersistenceManager::getGames() const { return games; }
 
 bool PersistenceManager::gameExists(const std::string& gameId) const {
     return std::any_of(games.begin(), games.end(),

@@ -6,17 +6,17 @@
 #include "dungeon/dungeon_config.h"
 
 bool RoomGeometry::isPointClear(const ZoneMap& map, const RoomMinerals& minerals,
-                                const Position& pos) const {
+                                const Position& pos) {
     return canWalk(map, minerals, CollisionBounds{pos.getX(), pos.getY(), pos.getX(), pos.getY()});
 }
 
 bool RoomGeometry::canWalk(const ZoneMap& map, const RoomMinerals& minerals,
-                           const CollisionBounds& bounds) const {
+                           const CollisionBounds& bounds) {
     return map.isWalkable(bounds) && !minerals.blocks(bounds);
 }
 
 bool RoomGeometry::isPassageCell(const ZoneMap& map, const DungeonRoomPassages& data,
-                                 const Position& pos) const {
+                                 const Position& pos) {
     return map.sameBaseCell(pos, data.entry) || map.sameBaseCell(pos, data.exit) ||
            (data.nextRoom && map.sameBaseCell(pos, *data.nextRoom)) ||
            std::any_of(data.extraExits.begin(), data.extraExits.end(),
@@ -24,7 +24,7 @@ bool RoomGeometry::isPassageCell(const ZoneMap& map, const DungeonRoomPassages& 
 }
 
 bool RoomGeometry::arePassagesValid(uint8_t number, const ZoneMap& map,
-                                    const DungeonRoomPassages& data) const {
+                                    const DungeonRoomPassages& data) {
     if (!map.isWalkableBase(data.entry) || !map.isWalkableBase(data.exit)) {
         return false;
     }
@@ -40,7 +40,7 @@ bool RoomGeometry::arePassagesValid(uint8_t number, const ZoneMap& map,
 }
 
 bool RoomGeometry::hasClearLine(const ZoneMap& map, const RoomMinerals& minerals,
-                                const Position& from, const Position& target) const {
+                                const Position& from, const Position& target) {
     if (!isPointClear(map, minerals, from) || !map.isWalkable(target)) {
         return false;
     }

@@ -145,7 +145,7 @@ InteriorTemplate InteriorTomlReader::readTemplate(const toml::table& table, Inte
     return result;
 }
 
-InteriorTemplates InteriorTomlReader::read(const toml::table& root) const {
+InteriorTemplates InteriorTomlReader::read(const toml::table& root) {
     InteriorTemplates result;
     for (const auto& node:
          arrayAt(root.get(server_constants::INTERIORS), server_constants::INTERIORS)) {
@@ -161,6 +161,6 @@ InteriorTemplates InteriorTomlReader::read(const toml::table& root) const {
     return result;
 }
 
-InteriorTemplates InteriorTomlReader::readFile(const std::string& path) const {
+InteriorTemplates InteriorTomlReader::readFile(const std::string& path) {
     return read(toml::parse_file(path));
 }

@@ -64,7 +64,7 @@ void PlayerStatus::publish(PlayerRoster& players, const ServerStatus& base,
     }
 }
 
-void PlayerStatus::fillPublicData(ServerStatus& status, const PlayerRoster& players) const {
+void PlayerStatus::fillPublicData(ServerStatus& status, const PlayerRoster& players) {
     status.players.clear();
     for (const auto& [id, record]: players) {
         if (!record.isConnected()) {

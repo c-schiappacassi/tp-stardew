@@ -112,7 +112,7 @@ AssetManager::AssetManager(SDL2pp::Renderer& renderer, const std::filesystem::pa
     }
 }
 
-bool AssetManager::has_clip(const ClipId& id) const { return SpriteDefs::CLIPS.count(id) > 0; }
+bool AssetManager::has_clip(const ClipId& id) { return SpriteDefs::CLIPS.count(id) > 0; }
 
 SDL2pp::Texture& AssetManager::get_texture(SpriteId id) {
     auto it = textures.find(id);
@@ -123,33 +123,33 @@ SDL2pp::Texture& AssetManager::get_texture(SpriteId id) {
     return it->second;
 }
 
-const SpriteId& AssetManager::get_sprite_id(EnemyType type, bool frenzied) const {
+const SpriteId& AssetManager::get_sprite_id(EnemyType type, bool frenzied) {
     const EnemyVisual& v = lookup(ENEMY_VISUALS, type, "EnemyType", MISSING_ENEMY_VISUAL);
     return frenzied ? v.frenzy_sprite : v.sprite;
 }
 
-const int& AssetManager::get_height(EnemyType type) const {
+const int& AssetManager::get_height(EnemyType type) {
     return lookup(ENEMY_VISUALS, type, "EnemyType", MISSING_ENEMY_VISUAL).cell_h;
 }
 
-const SpriteId& AssetManager::get_sprite_id(TrapType type) const {
+const SpriteId& AssetManager::get_sprite_id(TrapType type) {
     return lookup(TRAP_VISUALS, type, "TrapType", MISSING_TRAP_VISUAL).sprite;
 }
 
-const int& AssetManager::get_height(TrapType type) const {
+const int& AssetManager::get_height(TrapType type) {
     return lookup(TRAP_VISUALS, type, "TrapType", MISSING_TRAP_VISUAL).cell_h;
 }
 
-const int& AssetManager::get_depth_offset(TrapType type) const {
+const int& AssetManager::get_depth_offset(TrapType type) {
     return lookup(TRAP_VISUALS, type, "TrapType", MISSING_TRAP_VISUAL).depth_offset;
 }
 
-Direction AssetManager::get_clip_dir(TrapType type, Direction facing) const {
+Direction AssetManager::get_clip_dir(TrapType type, Direction facing) {
     const TrapVisual& v = lookup(TRAP_VISUALS, type, "TrapType", MISSING_TRAP_VISUAL);
     return v.directional ? facing : Direction::None;
 }
 
-const Clip& AssetManager::get_clip(const ClipId& id) const {
+const Clip& AssetManager::get_clip(const ClipId& id) {
     return lookup(CLIPS, id, "Clip", placeholders::PLACEHOLDER_CLIP);
 }
 
@@ -157,38 +157,38 @@ const Sound& AssetManager::get_sound(SoundId id) const {
     return lookup(sounds, id, "SoundId", placeholders::PLACEHOLDER_SOUND);
 }
 
-const Sprite& AssetManager::get_sprite(ItemId id) const {
+const Sprite& AssetManager::get_sprite(ItemId id) {
     return lookup(ITEMS, id, "ItemId", placeholders::PLACEHOLDER_SPRITE);
 }
-const Sprite& AssetManager::get_sprite(UiSpriteId id) const {
+const Sprite& AssetManager::get_sprite(UiSpriteId id) {
     return lookup(UI, id, "UiSpriteId", placeholders::PLACEHOLDER_SPRITE);
 }
-const Sprite& AssetManager::get_sprite(InteriorId id) const {
+const Sprite& AssetManager::get_sprite(InteriorId id) {
     return lookup(INTERIORS, id, "InteriorId", placeholders::PLACEHOLDER_SPRITE);
 }
-const Sprite& AssetManager::get_sprite(NpcId id) const {
+const Sprite& AssetManager::get_sprite(NpcId id) {
     return lookup(NPCS, id, "NpcId", placeholders::PLACEHOLDER_SPRITE);
 }
-const Sprite& AssetManager::get_sprite(EmoteId id) const {
+const Sprite& AssetManager::get_sprite(EmoteId id) {
     return lookup(EMOTES, id, "EmoteId", placeholders::PLACEHOLDER_SPRITE);
 }
-const Sprite& AssetManager::get_sprite(Quality type) const {
+const Sprite& AssetManager::get_sprite(Quality type) {
     return lookup(QUALITIES, type, "Quality", placeholders::PLACEHOLDER_SPRITE);
 }
-const Sprite& AssetManager::get_sprite(PortalId id) const {
+const Sprite& AssetManager::get_sprite(PortalId id) {
     return lookup(PORTALS, id, "PortalId", placeholders::PLACEHOLDER_SPRITE);
 }
-const Sprite& AssetManager::get_sprite(TileTextureId id) const {
+const Sprite& AssetManager::get_sprite(TileTextureId id) {
     return lookup(TILES, id, "TileTextureId", placeholders::PLACEHOLDER_SPRITE);
 }
-const Sprite& AssetManager::get_sprite(DecorId id) const {
+const Sprite& AssetManager::get_sprite(DecorId id) {
     return lookup(DECOR, id, "DecorId", placeholders::PLACEHOLDER_SPRITE);
 }
-const Sprite& AssetManager::get_sprite(BuildingId id) const {
+const Sprite& AssetManager::get_sprite(BuildingId id) {
     return lookup(BUILDINGS, id, "BuildingId", placeholders::PLACEHOLDER_SPRITE);
 }
 
-const Sprite& AssetManager::get_sprite(FramePieceId id) const {
+const Sprite& AssetManager::get_sprite(FramePieceId id) {
     return lookup(FRAMES, id, "FramePieceId", placeholders::PLACEHOLDER_SPRITE);
 }
 
@@ -206,24 +206,23 @@ const Sprite& AssetManager::get_tile_sprite(TileTextureId id, int tile_x, int ti
     return it->second[static_cast<std::size_t>(row * cols + col)];
 }
 
-const Sprite& AssetManager::get_sprite(CropType type, CropState state) const {
+const Sprite& AssetManager::get_sprite(CropType type, CropState state) {
     return lookup(CROPS, {type, state}, "Crop(type,state)", placeholders::PLACEHOLDER_SPRITE);
 }
-const Sprite& AssetManager::get_sprite(ResourceType type, ResourceState state) const {
+const Sprite& AssetManager::get_sprite(ResourceType type, ResourceState state) {
     return lookup(ORES, {type, state}, "Resource(type,state)", placeholders::PLACEHOLDER_SPRITE);
 }
 
-const FlippableSprite& AssetManager::get_sprite(FurnitureId id, Direction dir) const {
+const FlippableSprite& AssetManager::get_sprite(FurnitureId id, Direction dir) {
     return lookup(FURNITURE, {id, dir}, "Furniture(id,dir)",
                   placeholders::PLACEHOLDER_FLIPPABLESPRITE);
 }
 
-const SpriteId& AssetManager::get_sprite_id(AnimalType type) const {
+const SpriteId& AssetManager::get_sprite_id(AnimalType type) {
     return lookup(ANIMAL_SPRITE_IDS, type, "AnimalType", placeholders::PLACEHOLDER_SPRITE_ID);
 }
 
-const ToolFrame& AssetManager::get_tool_frame(ItemId item, Direction dir,
-                                              std::size_t frame_index) const {
+const ToolFrame& AssetManager::get_tool_frame(ItemId item, Direction dir, std::size_t frame_index) {
     if (dir == Direction::Left)
         dir = Direction::Right;
 

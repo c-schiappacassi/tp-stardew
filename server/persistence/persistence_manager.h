@@ -16,7 +16,7 @@ class PersistenceManager {
 public:
     explicit PersistenceManager(const std::filesystem::path& directory);
 
-    std::vector<GameIndexDTO> getGames() const;
+    const std::vector<GameIndexDTO>& getGames() const;
     bool gameExists(const std::string& gameId) const;
     std::string mapPathFor(const std::string& gameId) const;
     std::vector<GameInfoDTO> listGamesFor(const std::string& userName) const;

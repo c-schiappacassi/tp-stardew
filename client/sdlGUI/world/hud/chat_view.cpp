@@ -88,7 +88,7 @@ void ChatView::draw_input(const UiBox& box, int w, const std::string& input) {
 }
 
 std::size_t ChatView::draw(const RenderInfo& ctx, const std::string& input, bool typing,
-                           std::size_t scroll) const {
+                           std::size_t scroll) {
     const UiBox screen = UiBox::screen(ctx);
     const SDL2pp::Rect& out = screen.get_rect();
     const int w = std::min(CHAT_W, out.w / screen.get_unit() / 2);

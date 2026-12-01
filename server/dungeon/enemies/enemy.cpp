@@ -111,7 +111,7 @@ uint32_t Enemy::speed() const {
     return definition.speed;
 }
 
-CollisionBounds Enemy::bounds(const Position& pos) const { return CollisionBox{12, 8}.at(pos); }
+CollisionBounds Enemy::bounds(const Position& pos) { return CollisionBox{12, 8}.at(pos); }
 
 bool Enemy::readyToRevive(CombatTime now) const { return reviveAt && now >= *reviveAt; }
 bool Enemy::readyToRemove(CombatTime now) const { return removeAt && now >= *removeAt; }

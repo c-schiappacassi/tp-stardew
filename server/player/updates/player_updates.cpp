@@ -6,7 +6,7 @@
 PlayerUpdates::PlayerUpdates(const MovementRules& movement): movement(movement) {}
 
 void PlayerUpdates::updateToolStates(PlayerRoster& players,
-                                     std::chrono::steady_clock::time_point now) const {
+                                     std::chrono::steady_clock::time_point now) {
     for (auto& [id, record]: players) {
         if (record.isConnected()) {
             record.getPlayer().updateToolState(now);

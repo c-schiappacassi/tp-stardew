@@ -22,6 +22,6 @@ private:
                                          const std::string& field);
 
 public:
-    InteriorTemplates readFile(const std::string& path) const;
-    InteriorTemplates read(const toml::table& root) const;
+    static InteriorTemplates readFile(const std::string& path);
+    static InteriorTemplates read(const toml::table& root);
 };

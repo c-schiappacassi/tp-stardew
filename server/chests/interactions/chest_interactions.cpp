@@ -31,7 +31,7 @@ bool ChestInteractions::overlapsPlayer(const PlayerManager& players, const Playe
 }
 
 bool ChestInteractions::canAccess(const PlayerSnapshot& player, const ChestSnapshot& chest,
-                                  const ZoneMap& terrain) const {
+                                  const ZoneMap& terrain) {
     return supportsChests(player) && player.canAct() &&
            player.canReach(chest.getPosition(), INTERACTION_RANGE) &&
            terrain.hasClearPath(player.getPosition(), chest.getPosition());
@@ -40,7 +40,7 @@ bool ChestInteractions::canAccess(const PlayerSnapshot& player, const ChestSnaps
 std::optional<ChestSnapshot> ChestInteractions::findTarget(const PlayerSnapshot& player,
                                                            const ChestManager& chests,
                                                            const ZoneMap& terrain,
-                                                           Direction direction) const {
+                                                           Direction direction) {
     const Chest* closest = nullptr;
     int64_t closestDistance = std::numeric_limits<int64_t>::max();
     for (const auto& [id, chest]: chests.getChests()) {
@@ -66,7 +66,7 @@ std::optional<bool> ChestInteractions::interact(PlayerManager& players, uint16_t
                                                 ChestManager& chests, Placement& placement,
                                                 const ZoneMap& terrain, GroundItems& groundItems,
                                                 Direction direction, EntityIdGenerator& ids,
-                                                std::chrono::steady_clock::time_point now) const {
+                                                std::chrono::steady_clock::time_point now) {
     const auto player = players.snapshot(playerId);
     if (!supportsChests(player) || !player.canAct())
         return std::nullopt;
@@ -127,7 +127,7 @@ std::optional<bool> ChestInteractions::interact(PlayerManager& players, uint16_t
 }
 
 bool ChestInteractions::deposit(PlayerManager& players, uint16_t playerId, ChestManager& chests,
-                                const ZoneMap& terrain, const ItemTransferDTO& command) const {
+                                const ZoneMap& terrain, const ItemTransferDTO& command) {
     const auto player = players.snapshot(playerId);
     const auto chest = chests.snapshot(command.chestId);
     return chest && player.getOpenChestId() == command.chestId &&
@@ -137,7 +137,7 @@ bool ChestInteractions::deposit(PlayerManager& players, uint16_t playerId, Chest
 }
 
 bool ChestInteractions::withdraw(PlayerManager& players, uint16_t playerId, ChestManager& chests,
-                                 const ZoneMap& terrain, const SelectItemDTO& command) const {
+                                 const ZoneMap& terrain, const SelectItemDTO& command) {
     const auto player = players.snapshot(playerId);
     const auto chest = chests.snapshot(command.chestId);
     return chest && player.getOpenChestId() == command.chestId &&
@@ -148,7 +148,7 @@ bool ChestInteractions::withdraw(PlayerManager& players, uint16_t playerId, Ches
 
 std::optional<OpenChestData> ChestInteractions::contentsFor(const PlayerSnapshot& player,
                                                             const ChestManager& chests,
-                                                            const ZoneMap& terrain) const {
+                                                            const ZoneMap& terrain) {
     const auto id = player.getOpenChestId();
     if (!id) {
         return std::nullopt;

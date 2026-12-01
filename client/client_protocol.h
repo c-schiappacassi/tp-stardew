@@ -33,9 +33,9 @@ private:
     ProtocolBase base;
 
     Position receivePosition();
-    void writePosition(MessageBuffer& out, const Position& pos);
+    static void writePosition(MessageBuffer& out, const Position& pos);
 
-    void writeColor(MessageBuffer& out, const Color& color);
+    static void writeColor(MessageBuffer& out, const Color& color);
     Color receiveColor();
 
     Stack receiveStack();

@@ -8,16 +8,16 @@
 
 class RoomGeometry {
 private:
-    bool isPointClear(const ZoneMap& map, const RoomMinerals& minerals,
-                      const Position& point) const;
+    static bool isPointClear(const ZoneMap& map, const RoomMinerals& minerals,
+                             const Position& point);
 
 public:
-    bool canWalk(const ZoneMap& map, const RoomMinerals& minerals,
-                 const CollisionBounds& bounds) const;
-    bool isPassageCell(const ZoneMap& map, const DungeonRoomPassages& data,
-                       const Position& pos) const;
-    bool arePassagesValid(uint8_t number, const ZoneMap& map,
-                          const DungeonRoomPassages& data) const;
-    bool hasClearLine(const ZoneMap& map, const RoomMinerals& minerals, const Position& from,
-                      const Position& target) const;
+    static bool canWalk(const ZoneMap& map, const RoomMinerals& minerals,
+                        const CollisionBounds& bounds);
+    static bool isPassageCell(const ZoneMap& map, const DungeonRoomPassages& data,
+                              const Position& pos);
+    static bool arePassagesValid(uint8_t number, const ZoneMap& map,
+                                 const DungeonRoomPassages& data);
+    static bool hasClearLine(const ZoneMap& map, const RoomMinerals& minerals, const Position& from,
+                             const Position& target);
 };

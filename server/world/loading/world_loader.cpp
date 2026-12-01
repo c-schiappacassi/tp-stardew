@@ -67,7 +67,7 @@ bool WorldLoader::loadDungeon(uint8_t worldId, const std::map<uint8_t, DungeonRo
 
 bool WorldLoader::validTownDoor(const TownMap& candidate, const Position& door,
                                 const Position& returnPosition,
-                                const std::vector<Position>& registered) const {
+                                const std::vector<Position>& registered) {
     if (!candidate.canWalk(CollisionBox{entity_dimensions::PLAYER}.at(door)) ||
         !candidate.getMap().hasBasePath(door, returnPosition))
         return false;

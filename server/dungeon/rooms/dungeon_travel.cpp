@@ -6,7 +6,7 @@
 #include "player/player_manager.h"
 
 std::optional<WorldLocation> DungeonTravel::spawnFor(const PlayerSnapshot& player,
-                                                     const DungeonRooms& rooms) const {
+                                                     const DungeonRooms& rooms) {
     const auto* first = rooms.find(rooms.firstNumber());
     if (!first || !first->getPassages() ||
         !first->canWalk(player.getCollisionBounds(first->getPassages()->entry)))
@@ -15,8 +15,7 @@ std::optional<WorldLocation> DungeonTravel::spawnFor(const PlayerSnapshot& playe
                          first->getPassages()->entry};
 }
 
-bool DungeonTravel::enter(PlayerManager& players, uint16_t playerId,
-                          const DungeonRooms& rooms) const {
+bool DungeonTravel::enter(PlayerManager& players, uint16_t playerId, const DungeonRooms& rooms) {
     const auto player = players.snapshot(playerId);
     if (!player.canAct() || player.getZone() == Zone::Dungeon)
         return false;
@@ -28,7 +27,7 @@ bool DungeonTravel::enter(PlayerManager& players, uint16_t playerId,
 }
 
 bool DungeonTravel::advanceRoom(PlayerManager& players, uint16_t playerId,
-                                const DungeonRooms& rooms) const {
+                                const DungeonRooms& rooms) {
     const auto player = players.snapshot(playerId);
     if (player.getZone() != Zone::Dungeon || !player.canAct()) {
         return false;
@@ -60,7 +59,7 @@ bool DungeonTravel::advanceRoom(PlayerManager& players, uint16_t playerId,
             .applied;
 }
 
-bool DungeonTravel::canExit(const PlayerSnapshot& player, const DungeonRooms& rooms) const {
+bool DungeonTravel::canExit(const PlayerSnapshot& player, const DungeonRooms& rooms) {
     if (player.getZone() != Zone::Dungeon || !player.canAct()) {
         return false;
     }
@@ -71,7 +70,7 @@ bool DungeonTravel::canExit(const PlayerSnapshot& player, const DungeonRooms& ro
 }
 
 bool DungeonTravel::teleportToRoom(PlayerManager& players, uint16_t playerId, uint8_t number,
-                                   const DungeonRooms& rooms) const {
+                                   const DungeonRooms& rooms) {
     const auto player = players.snapshot(playerId);
     const auto* room = rooms.find(number);
     if (!room || !room->getPassages() ||

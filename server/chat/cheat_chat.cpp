@@ -61,7 +61,7 @@ CheatChat::CheatChat(WorldManager& world, std::function<void()> endDay):
         world(world), endDay(std::move(endDay)) {}
 
 std::string CheatChat::giveItem(PlayerManager& players, uint16_t playerId,
-                                const CheatCommand& command) const {
+                                const CheatCommand& command) {
     const auto item = itemNamed(command.target);
     if (!item)
         return server_constants::UNKNOWN_ITEM_USE_CHEAT_ITEMS;

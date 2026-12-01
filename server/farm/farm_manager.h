@@ -93,7 +93,7 @@ public:
     std::optional<uint32_t> animalBasePrice(AnimalSpecies species) const;
     std::optional<uint32_t> productBasePrice(ItemId item) const;
     FarmPrices prices() const;
-    FarmConfig getConfig() const;
+    const FarmConfig& getConfig() const;
     FarmData getPublicData() const;
     FarmSaveData getPersistenceData() const;
     void restoreData(const FarmRestoreData& saved);

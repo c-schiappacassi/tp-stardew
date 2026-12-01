@@ -214,8 +214,8 @@ void Game::advanceWorld(std::chrono::milliseconds elapsed) {
 }
 
 void Game::processCommands() {
-    PlayerCommand command;
     try {
+        PlayerCommand command;
         unsigned int processed = 0;
         while (should_keep_running() && processed++ < server_constants::COMMAND_QUEUE_SIZE &&
                input.try_pop(command)) {

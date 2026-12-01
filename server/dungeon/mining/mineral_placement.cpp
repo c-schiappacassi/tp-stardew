@@ -13,7 +13,7 @@
 std::optional<std::vector<Position>> MineralPlacement::choose(const DungeonRoom& room,
                                                               uint8_t densityPercent,
                                                               const std::vector<Position>& reserved,
-                                                              std::mt19937& random) const {
+                                                              std::mt19937& random) {
     const auto& map = room.getMap();
     const auto& passages = room.getPassages();
     if (densityPercent > 100 || !passages || map.isEmpty()) {
