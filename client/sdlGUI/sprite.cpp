@@ -2,9 +2,45 @@
 
 #include "render_info.h"
 
+// ---------- ScopedTint ----------
+
+ScopedTint::ScopedTint(SDL2pp::Texture& t, const std::optional<SDL_Color>& tint): texture(t), active(tint.has_value()) {
+    if (active) texture.SetColorMod(tint->r, tint->g, tint->b);
+}
+
+ScopedTint::~ScopedTint() {
+    if (active) texture.SetColorMod(255, 255, 255);
+}
+
+// ---------- ScopedAlpha ----------
+
+ScopedAlpha::ScopedAlpha(SDL2pp::Texture& t, const std::optional<Uint8>& alpha): texture(t), active(alpha.has_value()) {
+    if (active) texture.SetBlendMode(SDL_BLENDMODE_BLEND).SetAlphaMod(*alpha);
+}
+
+ScopedAlpha::~ScopedAlpha() {
+    if (active) texture.SetAlphaMod(255);
+}
+
+// ---------- Sprite ----------
+
 Sprite Sprite::from(SpriteId id, const SDL2pp::Rect& r, int anchor_dx, int anchor_dy) {
     return Sprite(id, static_cast<uint16_t>(r.x), static_cast<uint16_t>(r.y), static_cast<uint16_t>(r.w), static_cast<uint16_t>(r.h), static_cast<int16_t>(anchor_dx), static_cast<int16_t>(anchor_dy));
 }
+
+SpriteId Sprite::get_sprite_id() const { return sprite_id; }
+
+int Sprite::get_width() const { return width; }
+
+int Sprite::get_height() const { return height; }
+
+int Sprite::get_dx(bool flip) const { return flip ? -(dx + static_cast<int>(width)) : dx; }
+
+int Sprite::get_dy() const { return dy; }
+
+SDL2pp::Rect Sprite::src() const { return SDL2pp::Rect(x, y, width, height); }
+
+SDL2pp::Rect Sprite::rect_at(int px, int py, int scale) const { return SDL2pp::Rect(px, py, width * scale, height * scale); }
 
 void Sprite::blit(const RenderInfo& ctx, const SDL2pp::Rect& dst, const DrawOpts& opts) const {
     SDL2pp::Texture& texture = ctx.assets.get_texture(sprite_id);
@@ -46,14 +82,33 @@ void Sprite::draw_box(const RenderInfo& ctx, const SDL2pp::Rect& dst, int corner
     }
 }
 
+// ---------- FlippableSprite ----------
+
+const Sprite& FlippableSprite::get_sprite() const { return sprite; }
+
+bool FlippableSprite::is_flipped() const { return flip; }
+
 void FlippableSprite::draw_at(const RenderInfo& ctx, const Position& world, DrawOpts opts) const {
     opts.flip = flip;
     sprite.draw_at(ctx, world, opts);
 }
 
+// ---------- ToolFrame ----------
+
 void ToolFrame::draw(const RenderInfo& ctx, const SDL2pp::Point& anchor, bool flip) const {
     sprite.draw(ctx, anchor, {.flip = flip, .angle = angle, .pivot = pivot});
 }
+
+// ---------- AnimatedFrame ----------
+
+AnimatedFrame::AnimatedFrame(const Sprite& s, bool flipped, const LayerOffsets& layer_offsets)
+    : sprite(s), flip(flipped), offsets(layer_offsets) {}
+
+const Sprite& AnimatedFrame::get_sprite() const { return sprite; }
+
+bool AnimatedFrame::is_flipped() const { return flip; }
+
+const LayerOffsets& AnimatedFrame::get_offsets() const { return offsets; }
 
 void AnimatedFrame::draw_at(const RenderInfo& ctx, const Position& world, DrawOpts opts) const {
     opts.flip = flip;

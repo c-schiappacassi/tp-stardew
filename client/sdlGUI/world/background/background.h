@@ -13,6 +13,7 @@
 #include "protocol_types.h"
 #include "position.h"
 #include "game_time.h"
+#include "sdlGUI/world/drawable.h"
 #include "common/map/map_shapes.h"
 
 class Background {

@@ -10,6 +10,8 @@
 #include "protocol_types.h"
 #include "zone_view.h"
 #include "dtos/map_dtos.h"
+#include "drawable.h"
+
 
 class MapView : public ZoneView {
 private:

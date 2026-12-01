@@ -11,6 +11,8 @@
 
 #include "map_view.h"
 #include "player/player_view.h"
+#include "drawable.h"
+
 
 class WorldView {
 private:

@@ -8,6 +8,7 @@
 #include "sdlGUI/render_info.h"
 #include "lighting.h"
 #include "dtos/zone_dtos.h"
+#include "drawable.h"
 
 inline constexpr uint64_t ZONE_TIEBREAK_BASE = 1ull << 32;
 

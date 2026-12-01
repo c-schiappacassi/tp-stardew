@@ -8,6 +8,8 @@
 #include "item_view.h"
 #include "../zone_view.h"
 #include "../../sync_views.h"
+#include "sdlGUI/world/drawable.h"
+
 
 class BackgroundZoneView : public ZoneView {
 private:

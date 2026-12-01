@@ -11,8 +11,6 @@
 
 #include "protocol_types.h"
 
-class EntityView;
-
 #define TILE_TO_PIXEL 16
 
 enum class SpriteId : uint16_t {
@@ -111,12 +109,6 @@ enum class UiSpriteId : uint8_t {
     NightSky
 };
 
-struct Drawable {
-    float depth;
-    uint64_t tiebreak;
-    EntityView* view;
-};
-
 struct Offset { int8_t x = 0; int8_t y = 0; }; 
 struct LayerOffsets { Offset hair, shirt, pants; };
 
@@ -133,15 +125,9 @@ struct ClipId {
     std::optional<ItemId> item_id = std::nullopt;
 };
 
-inline bool operator<(const ClipId& a, const ClipId& b) {
-    return std::tie(a.sprite_id, a.action, a.direction, a.item_id) <
-           std::tie(b.sprite_id, b.action, b.direction, b.item_id);
-}
+bool operator<(const ClipId& a, const ClipId& b);
 
-inline bool operator==(const ClipId& a, const ClipId& b) {
-    return a.sprite_id == b.sprite_id && a.action == b.action &&
-           a.direction == b.direction && a.item_id == b.item_id;
-}
+bool operator==(const ClipId& a, const ClipId& b);
 
 struct Sound {
     std::shared_ptr<Mix_Chunk> chunk;

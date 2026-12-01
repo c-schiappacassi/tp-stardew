@@ -10,6 +10,13 @@ target_sources(taller_client
     send_thread.cpp
 
     sdlGUI/game.cpp
+    sdlGUI/utils.cpp
+    sdlGUI/state.cpp
+    sdlGUI/draw_helpers.cpp
+    sdlGUI/clip_player.cpp
+    sdlGUI/camera.cpp
+    sdlGUI/animator.cpp
+    sdlGUI/game.cpp
     sdlGUI/game_ui.cpp
     sdlGUI/asset_handling/asset_manager.cpp
     sdlGUI/audio/audio.cpp
@@ -129,6 +136,7 @@ target_sources(taller_client
     sdlGUI/world/map_view.h
     sdlGUI/world/zone_view.h
     sdlGUI/world/entity_view.h
+    sdlGUI/world/drawable.h
 
     sdlGUI/world/effects/visual/hit_flash.h
 
