@@ -7,8 +7,8 @@ class ChestSound : public ChestListener {
     SoundEmitter& sfx;
 
 public:
-    explicit ChestSound(SoundEmitter& sfx): sfx(sfx) {}
+    explicit ChestSound(SoundEmitter& sfx);
 
-    void on_opened(const ChestOpening& chest) override { sfx.cue(SoundId::ChestOpen, chest.pos); }
-    void on_closed(const ChestOpening& chest) override { sfx.cue(SoundId::ChestClose, chest.pos); }
+    void on_opened(const ChestOpening& chest) override;
+    void on_closed(const ChestOpening& chest) override;
 };

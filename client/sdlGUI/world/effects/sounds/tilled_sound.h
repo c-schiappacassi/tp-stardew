@@ -7,7 +7,7 @@ class TilledSound : public SoilListener {
     SoundEmitter& sfx;
 
 public:
-    explicit TilledSound(SoundEmitter& sfx): sfx(sfx) {}
+    explicit TilledSound(SoundEmitter& sfx);
 
-    void on_tilled(const SoilChange& change) override { sfx.cue(SoundId::SoilTilled, change.pos); }
+    void on_tilled(const SoilChange& change) override;
 };

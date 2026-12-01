@@ -8,9 +8,7 @@ class AnimalCallSound : public AnimalCallListener {
     SoundEmitter& sfx;
 
 public:
-    explicit AnimalCallSound(SoundEmitter& sfx): sfx(sfx) {}
+    explicit AnimalCallSound(SoundEmitter& sfx);
 
-    void on_call(const AnimalCall& call) override {
-        sfx.cue(AnimalCallTrigger::is_cow(call.type) ? SoundId::CowMoo : SoundId::ChickenCall, call.pos);
-    }
+    void on_call(const AnimalCall& call) override;
 };

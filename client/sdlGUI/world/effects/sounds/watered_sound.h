@@ -7,7 +7,7 @@ class WateredSound : public CropListener {
     SoundEmitter& sfx;
 
 public:
-    explicit WateredSound(SoundEmitter& sfx): sfx(sfx) {}
+    explicit WateredSound(SoundEmitter& sfx);
 
-    void on_watered(const CropWatering& watering) override { sfx.cue(SoundId::PlantWatered, watering.pos); }
+    void on_watered(const CropWatering& watering) override;
 };

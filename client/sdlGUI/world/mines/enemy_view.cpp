@@ -6,7 +6,7 @@
 #include "../../render_info.h"
 
 EnemyView::EnemyView(const EnemySnapshot& data) {
-    hit_flash = &health_trigger.add<HitFlash>();
+    health_trigger.add<HitFlash>(vfx);
     health_trigger.add<EnemyHurtSound>(sfx, data.type);
     frenzy_trigger.add<VampireFrenzySound>(sfx);
     attack_trigger.add<SkullFireSound>(sfx);
@@ -34,5 +34,5 @@ std::optional<float> EnemyView::depth(const RenderInfo& ctx) const {
 void EnemyView::draw(const RenderInfo& ctx) {
     sfx.flush(ctx);
 
-    clip_player.draw_at(ctx, ClipId{ctx.assets.get_sprite_id(type, frenzied), Action{state}, facing}, pos,{.tint = hit_flash->tint(ctx), .world_dy = type == EnemyType::Skull ? bob_offset(ctx) : 0});
+    clip_player.draw_at(ctx, ClipId{ctx.assets.get_sprite_id(type, frenzied), Action{state}, facing}, pos,{.tint = vfx.tint(ctx), .world_dy = type == EnemyType::Skull ? bob_offset(ctx) : 0});
 }

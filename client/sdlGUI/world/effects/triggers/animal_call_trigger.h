@@ -23,24 +23,10 @@ class AnimalCallTrigger : public Trigger<AnimalCallListener> {
     std::mt19937 rng{std::random_device{}()};
     std::optional<Clock::time_point> next_call;
 
-    Clock::time_point schedule(AnimalType type) {
-        const Gap gap = is_cow(type) ? COW_GAP : CHICKEN_GAP;
-        const int seconds = std::uniform_int_distribution<int>(gap.min_seconds, gap.max_seconds)(rng);
-        return Clock::now() + std::chrono::seconds(seconds);
-    }
+    Clock::time_point schedule(AnimalType type);
 
 public:
-    static bool is_cow(AnimalType t) { return t == AnimalType::BrownCow || t == AnimalType::WhiteCow; }
+    static bool is_cow(AnimalType t);
 
-    void observe(AnimalType type, const Position& pos) {
-        if (!next_call) {
-            next_call = schedule(type);
-            return;
-        }
-        if (Clock::now() < *next_call) return;
-
-        next_call = schedule(type);
-        const AnimalCall call{type, pos};
-        notify([&](AnimalCallListener& l) { l.on_call(call); });
-    }
+    void observe(AnimalType type, const Position& pos);
 };

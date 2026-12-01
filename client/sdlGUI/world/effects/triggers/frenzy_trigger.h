@@ -10,9 +10,5 @@ class FrenzyTrigger : public Trigger<FrenzyListener> {
     RisingEdge edge;
 
 public:
-    void observe(bool frenzied, EnemyType type, const Position& pos) {
-        if (!edge.update(frenzied)) return;
-        const FrenzyStart start{type, pos};
-        notify([&](FrenzyListener& l) { l.on_frenzy(start); });
-    }
+    void observe(bool frenzied, EnemyType type, const Position& pos);
 };

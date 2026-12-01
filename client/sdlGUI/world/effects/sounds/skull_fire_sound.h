@@ -9,9 +9,7 @@ class SkullFireSound : public AttackListener {
     SoundEmitter& sfx;
 
 public:
-    explicit SkullFireSound(SoundEmitter& sfx): sfx(sfx) {}
+    explicit SkullFireSound(SoundEmitter& sfx);
 
-    void on_attack(const AttackStart& start) override {
-        if (start.type == EnemyType::Skull) sfx.cue(SoundId::SkullFire, start.pos);
-    }
+    void on_attack(const AttackStart& start) override;
 };

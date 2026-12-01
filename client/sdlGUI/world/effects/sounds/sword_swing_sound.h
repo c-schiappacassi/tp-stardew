@@ -9,9 +9,7 @@ class SwordSwingSound : public ToolListener {
     SoundEmitter& sfx;
 
 public:
-    explicit SwordSwingSound(SoundEmitter& sfx): sfx(sfx) {}
+    explicit SwordSwingSound(SoundEmitter& sfx);
 
-    void on_tool_use(const ToolUse& use) override {
-        if (use.tool == ItemId::Sword) sfx.cue(SoundId::SwordSwing, use.pos);
-    }
+    void on_tool_use(const ToolUse& use) override;
 };

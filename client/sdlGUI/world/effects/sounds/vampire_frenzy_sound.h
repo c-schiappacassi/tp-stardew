@@ -9,11 +9,7 @@ class VampireFrenzySound : public FrenzyListener {
     SoundEmitter& sfx;
 
 public:
-    explicit VampireFrenzySound(SoundEmitter& sfx): sfx(sfx) {}
+    explicit VampireFrenzySound(SoundEmitter& sfx);
 
-    void on_frenzy(const FrenzyStart& start) override {
-        if (start.type == EnemyType::VampireMale || start.type == EnemyType::VampireFemale) {
-            sfx.cue(SoundId::VampireFrenzy, start.pos);
-        }
-    }
+    void on_frenzy(const FrenzyStart& start) override;
 };

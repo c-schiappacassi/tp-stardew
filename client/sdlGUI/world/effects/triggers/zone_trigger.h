@@ -10,10 +10,5 @@ class ZoneTrigger : public Trigger<ZoneListener> {
     std::optional<Zone> last;
 
 public:
-    void observe(Zone zone) {
-        if (last && *last == zone) return;
-        const ZoneChange change{last, zone};
-        last = zone;
-        notify([&](ZoneListener& l) { l.on_enter(change); });
-    }
+    void observe(Zone zone);
 };

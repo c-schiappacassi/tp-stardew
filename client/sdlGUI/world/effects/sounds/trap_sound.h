@@ -9,9 +9,7 @@ class TrapSound : public TrapListener {
     SoundEmitter& sfx;
 
 public:
-    explicit TrapSound(SoundEmitter& sfx): sfx(sfx) {}
+    explicit TrapSound(SoundEmitter& sfx);
 
-    void on_activated(const TrapActivation& activation) override {
-        sfx.cue(activation.type == TrapType::WallFlame ? SoundId::TrapFlame : SoundId::TrapSpikes, activation.pos);
-    }
+    void on_activated(const TrapActivation& activation) override;
 };

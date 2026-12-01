@@ -148,8 +148,15 @@ ServerProtocol::ServerProtocol(Socket&& socket) : base(std::move(socket)) {}
 
 void ServerProtocol::shutdown() { base.shutdown(); }
 
-MessageType ServerProtocol::receiveType() { 
-    return static_cast<MessageType>(base.receiveUint8()); 
+MessageType ServerProtocol::receiveType() {
+    const auto type = static_cast<MessageType>(base.receiveUint8());
+    const bool isLobbyMessage = type >= MessageType::CreateGame && type <= MessageType::ExitGame;
+    const bool isGameMessage = type >= MessageType::Move && type <= MessageType::CloseChest;
+    const bool isMultiplayerCode = type == MessageType::MultiplayerCode;
+    if (!isLobbyMessage && !isGameMessage && !isMultiplayerCode) {
+        throw ProtocolError("Unknown message type");
+    }
+    return type;
 }
 
 Position ServerProtocol::receivePosition() {

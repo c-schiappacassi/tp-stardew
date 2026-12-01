@@ -29,8 +29,8 @@ private:
     bool frenzied = false;
     uint16_t heath;
     SoundEmitter sfx;
+    TintEmitter vfx;
     HealthTrigger health_trigger;
-    HitFlash* hit_flash = nullptr;
     FrenzyTrigger frenzy_trigger;
     AttackTrigger attack_trigger;
     
