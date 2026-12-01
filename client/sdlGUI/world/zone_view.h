@@ -3,12 +3,13 @@
 #include <variant>
 #include <vector>
 
+#include "dtos/zone_dtos.h"
+#include "sdlGUI/render_info.h"
 #include "sdlGUI/state.h"
 #include "sdlGUI/utils.h"
-#include "sdlGUI/render_info.h"
-#include "lighting.h"
-#include "dtos/zone_dtos.h"
+
 #include "drawable.h"
+#include "lighting.h"
 
 inline constexpr uint64_t ZONE_TIEBREAK_BASE = 1ull << 32;
 

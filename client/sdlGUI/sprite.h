@@ -55,7 +55,9 @@ private:
     int16_t dy;
 
 public:
-    constexpr Sprite(SpriteId id, uint16_t src_x, uint16_t src_y, uint16_t w, uint16_t h, int16_t anchor_dx = 0, int16_t anchor_dy = 0) : sprite_id(id), x(src_x), y(src_y), width(w), height(h), dx(anchor_dx), dy(anchor_dy) {}
+    constexpr Sprite(SpriteId id, uint16_t src_x, uint16_t src_y, uint16_t w, uint16_t h,
+                     int16_t anchor_dx = 0, int16_t anchor_dy = 0):
+            sprite_id(id), x(src_x), y(src_y), width(w), height(h), dx(anchor_dx), dy(anchor_dy) {}
 
     static Sprite from(SpriteId id, const SDL2pp::Rect& r, int anchor_dx = 0, int anchor_dy = 0);
 
@@ -80,7 +82,8 @@ private:
     bool flip;
 
 public:
-    constexpr FlippableSprite(const Sprite& s, bool flipped = false): sprite(s), flip(flipped) {}
+    explicit constexpr FlippableSprite(const Sprite& s, bool flipped = false):
+            sprite(s), flip(flipped) {}
 
     const Sprite& get_sprite() const;
     bool is_flipped() const;
@@ -95,7 +98,8 @@ private:
     SDL2pp::Point pivot;
 
 public:
-    constexpr ToolFrame(const Sprite& s, double rotation, const SDL2pp::Point& rotation_pivot): sprite(s), angle(rotation), pivot(rotation_pivot) {}
+    constexpr ToolFrame(const Sprite& s, double rotation, const SDL2pp::Point& rotation_pivot):
+            sprite(s), angle(rotation), pivot(rotation_pivot) {}
 
     void draw(const RenderInfo& ctx, const SDL2pp::Point& anchor, bool flip) const;
 };

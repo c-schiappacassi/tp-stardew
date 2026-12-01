@@ -1,6 +1,7 @@
 #include "background_zone_view.h"
 
-BackgroundZoneView::BackgroundZoneView(const BackgroundData& data, AssetManager& assets): back(data, assets) {}
+BackgroundZoneView::BackgroundZoneView(const BackgroundData& data, AssetManager& assets):
+        back(data, assets) {}
 
 void BackgroundZoneView::update_loot(const std::vector<LootData>& data) {
     sync_views(loot, data, [](const LootData& l) { return l.id; });

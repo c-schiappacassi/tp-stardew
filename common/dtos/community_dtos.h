@@ -3,7 +3,9 @@
 #include <cstdint>
 #include <optional>
 #include <vector>
+
 #include "../protocol_types.h"
+
 #include "combat_dtos.h"
 #include "inventory_dtos.h"
 

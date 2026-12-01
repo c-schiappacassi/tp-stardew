@@ -2,11 +2,12 @@
 
 #include <optional>
 
-#include "trigger.h"
 #include "../listeners/zone_listener.h"
-#include "protocol_types.h"
 
-class ZoneTrigger : public Trigger<ZoneListener> {
+#include "protocol_types.h"
+#include "trigger.h"
+
+class ZoneTrigger: public Trigger<ZoneListener> {
     std::optional<Zone> last;
 
 public:

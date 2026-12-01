@@ -1,18 +1,17 @@
 #pragma once
 #include <optional>
 
+#include "../../clip_player.h"
 #include "../../utils.h"
 #include "../entity_view.h"
-#include "../../clip_player.h"
+#include "dtos/combat_dtos.h"
 
+#include "game_time.h"
 #include "position.h"
 #include "protocol_types.h"
 
-#include "dtos/combat_dtos.h"
-#include "game_time.h"
-
 namespace dimentions {
-    constexpr int FLAME_SIZE = 8;
+constexpr int FLAME_SIZE = 8;
 }
 
 class ProjectileView: public EntityView {

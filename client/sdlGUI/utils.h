@@ -3,9 +3,9 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <variant>
 #include <vector>
-#include <tuple>
 
 #include <SDL2pp/SDL2pp.hh>
 
@@ -15,7 +15,7 @@
 
 enum class SpriteId : uint16_t {
     PlaceHolder,
-    
+
     FarmerBase,
     Hairstyles,
     Pants,
@@ -30,14 +30,14 @@ enum class SpriteId : uint16_t {
     Clock,
     Minimap,
     LightGlow,
-    
+
     BronwCow,
     WhiteCow,
     BronwChicken,
     WhiteChicken,
     BlueChicken,
     VoidChicken,
-    
+
     OutdoorsSpring,
     TilledDirt,
     Trees,
@@ -53,7 +53,7 @@ enum class SpriteId : uint16_t {
     MinesTiles,
     LevelPortals,
     Furniture,
-    
+
     Skeleton,
     StoneGolem,
     FrostBat,
@@ -82,7 +82,7 @@ enum class SpriteId : uint16_t {
     Pierre,
     Clint,
     Robin,
-    
+
     Harvest,
     Craftables,
     NightSky,
@@ -109,14 +109,20 @@ enum class UiSpriteId : uint8_t {
     NightSky
 };
 
-struct Offset { int8_t x = 0; int8_t y = 0; }; 
-struct LayerOffsets { Offset hair, shirt, pants; };
+struct Offset {
+    int8_t x = 0;
+    int8_t y = 0;
+};
+struct LayerOffsets {
+    Offset hair, shirt, pants;
+};
 
 enum class ChestState : uint8_t { Closed, Opening, Closing };
 
 enum class JunimoState : uint8_t { DanceSlow, Dance, DanceFast };
 
-using Action = std::variant<PlayerState, AnimalState, EnemyState, TrapState, FlameType, ChestState, JunimoState>;
+using Action = std::variant<PlayerState, AnimalState, EnemyState, TrapState, FlameType, ChestState,
+                            JunimoState>;
 
 struct ClipId {
     SpriteId sprite_id;
@@ -133,7 +139,7 @@ struct Sound {
     std::shared_ptr<Mix_Chunk> chunk;
     float gain = 1.0f;
 };
- 
+
 enum class SoundId : uint16_t {
     StepGrass,
     StepStone,

@@ -34,7 +34,8 @@ private:
     GroundItems groundItems;
 
 public:
-    explicit FarmManager(const FarmConfig& config = FarmConfig{}, uint32_t seed = std::random_device{}());
+    explicit FarmManager(const FarmConfig& config = FarmConfig{},
+                         uint32_t seed = std::random_device()());
     FarmManager(const FarmManager&) = delete;
     FarmManager& operator=(const FarmManager&) = delete;
     FarmManager(FarmManager&&) noexcept;
@@ -50,7 +51,8 @@ public:
     bool sameBaseCell(const Position& first, const Position& second) const;
     std::vector<TileData> backgroundData() const;
 
-    bool useSelectedItem(PlayerManager& players, uint16_t playerId, Direction direction, EntityIdGenerator& entityIds, std::chrono::steady_clock::time_point now);
+    bool useSelectedItem(PlayerManager& players, uint16_t playerId, Direction direction,
+                         EntityIdGenerator& entityIds, std::chrono::steady_clock::time_point now);
     bool collectNearbyItems(PlayerManager& players, uint16_t playerId);
     bool tillSoil(const Position& position);
     bool isTilled(const Position& position) const;
@@ -62,13 +64,18 @@ public:
     bool removeAnimal(EntityId id);
     std::optional<FarmProduct> collectFromAnimal(EntityId id);
     bool dropAnimalProduct(EntityId id, EntityIdGenerator& entityIds);
-    bool buyAnimals(AnimalSpecies species, uint16_t quantity, std::optional<AnimalType> variant, EntityIdGenerator& ids, std::mt19937& variants);
+    bool buyAnimals(AnimalSpecies species, uint16_t quantity, std::optional<AnimalType> variant,
+                    EntityIdGenerator& ids, std::mt19937& variants);
     bool sellAnimals(AnimalSpecies species, uint16_t quantity);
-    bool placeDecoration(EntityId id, const Position& position, ItemId item, Direction direction = Direction::Down);
+    bool placeDecoration(EntityId id, const Position& position, ItemId item,
+                         Direction direction = Direction::Down);
     std::optional<ItemId> removeDecoration(EntityId id);
-    bool placeChest(EntityId id, const Position& position, const std::map<uint8_t, Stack>& items = {});
+    bool placeChest(EntityId id, const Position& position,
+                    const std::map<uint8_t, Stack>& items = {});
     bool removeEmptyChest(EntityId id);
-    std::optional<bool> interactWithChest(PlayerManager& players, uint16_t playerId, Direction direction, EntityIdGenerator& ids, std::chrono::steady_clock::time_point now);
+    std::optional<bool> interactWithChest(PlayerManager& players, uint16_t playerId,
+                                          Direction direction, EntityIdGenerator& ids,
+                                          std::chrono::steady_clock::time_point now);
     std::optional<OpenChestData> openChestFor(const PlayerSnapshot& player) const;
     bool depositInChest(PlayerManager& players, uint16_t playerId, const ItemTransferDTO& command);
     bool withdrawFromChest(PlayerManager& players, uint16_t playerId, const SelectItemDTO& command);
@@ -86,7 +93,7 @@ public:
     std::optional<uint32_t> animalBasePrice(AnimalSpecies species) const;
     std::optional<uint32_t> productBasePrice(ItemId item) const;
     FarmPrices prices() const;
-    FarmConfig getConfig() const;
+    const FarmConfig& getConfig() const;
     FarmData getPublicData() const;
     FarmSaveData getPersistenceData() const;
     void restoreData(const FarmRestoreData& saved);

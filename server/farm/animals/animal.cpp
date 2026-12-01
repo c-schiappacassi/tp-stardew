@@ -1,13 +1,18 @@
 #include "animal.h"
 
-#include "server_constants.h"
-
-#include <limits>
 #include <algorithm>
+#include <limits>
 #include <stdexcept>
 
-Animal::Animal(EntityId id, const Position& position, AnimalType type,std::chrono::milliseconds productionInterval, const AnimalMovementConfig& movementConfig):
-    id(id), type(type), movement(position, movementConfig), productionInterval(productionInterval) {
+#include "server_constants.h"
+
+Animal::Animal(EntityId id, const Position& position, AnimalType type,
+               std::chrono::milliseconds productionInterval,
+               const AnimalMovementConfig& movementConfig):
+        id(id),
+        type(type),
+        movement(position, movementConfig),
+        productionInterval(productionInterval) {
     if (id == 0 || productionInterval.count() <= 0) {
         throw std::invalid_argument(server_constants::INVALID_ANIMAL_IDENTIFIER_OR_TIME);
     }

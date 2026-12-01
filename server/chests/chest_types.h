@@ -5,9 +5,10 @@
 #include <variant>
 
 #include "dtos/inventory_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
+
 #include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
 
 struct ChestSpawn {
     Position base;
@@ -23,6 +24,6 @@ struct Withdraw {
     uint8_t slot;
     uint16_t quantity;
 };
-}
+}  // namespace chest_action
 
 using ChestAction = std::variant<chest_action::Deposit, chest_action::Withdraw>;

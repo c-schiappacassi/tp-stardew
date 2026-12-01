@@ -2,7 +2,8 @@
 
 #include <QPainter>
 
-SpriteButton::SpriteButton(const QPixmap& normal, const QPixmap& hover, QWidget* parent): QAbstractButton(parent), normal(normal), hover(hover) {
+SpriteButton::SpriteButton(const QPixmap& normal, const QPixmap& hover, QWidget* parent):
+        QAbstractButton(parent), normal(normal), hover(hover) {
     setAttribute(Qt::WA_Hover);
 }
 

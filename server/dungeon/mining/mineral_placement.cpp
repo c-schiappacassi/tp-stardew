@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <iterator>
 #include <limits>
 #include <set>
 
@@ -9,7 +10,10 @@
 #include "dungeon/rooms/room_geometry.h"
 #include "entities/collision_box.h"
 
-std::optional<std::vector<Position>> MineralPlacement::choose(const DungeonRoom& room, uint8_t densityPercent, const std::vector<Position>& reserved, std::mt19937& random) const {
+std::optional<std::vector<Position>> MineralPlacement::choose(const DungeonRoom& room,
+                                                              uint8_t densityPercent,
+                                                              const std::vector<Position>& reserved,
+                                                              std::mt19937& random) {
     const auto& map = room.getMap();
     const auto& passages = room.getPassages();
     if (densityPercent > 100 || !passages || map.isEmpty()) {
@@ -26,15 +30,16 @@ std::optional<std::vector<Position>> MineralPlacement::choose(const DungeonRoom&
 
     const RoomGeometry geometry;
     std::vector<Position> candidates;
+    const auto walkable = map.walkableBasePositions();
+    std::copy_if(walkable.begin(), walkable.end(), std::back_inserter(candidates),
+                 [&](const auto& position) {
+                     return room.canWalk(CollisionBox{entity_dimensions::MINERAL}.at(position)) &&
+                            !geometry.isPassageCell(map, *passages, position) &&
+                            !forbidden.contains(*map.baseCellAt(position));
+                 });
 
-    for (const auto& position: map.walkableBasePositions()) {
-        if (room.canWalk(CollisionBox{entity_dimensions::MINERAL}.at(position)) && !geometry.isPassageCell(map, *passages, position) &&
-            !forbidden.contains(*map.baseCellAt(position))) {
-            candidates.push_back(position);
-        }
-    }
-
-    const std::size_t count = (candidates.size() / 100) * densityPercent + ((candidates.size() % 100) * densityPercent) / 100;
+    const std::size_t count = (candidates.size() / 100) * densityPercent +
+                              ((candidates.size() % 100) * densityPercent) / 100;
 
     if (count > std::numeric_limits<uint16_t>::max()) {
         return std::nullopt;
@@ -46,10 +51,11 @@ std::optional<std::vector<Position>> MineralPlacement::choose(const DungeonRoom&
     std::shuffle(candidates.begin(), candidates.end(), random);
     candidates.erase(candidates.begin() + static_cast<std::ptrdiff_t>(count), candidates.end());
 
-    for (const auto& position: candidates) {
-        if (position.getX() > std::numeric_limits<uint16_t>::max() || position.getY() > std::numeric_limits<uint16_t>::max()) {
-            return std::nullopt;
-        }
+    if (std::any_of(candidates.begin(), candidates.end(), [](const auto& position) {
+            return position.getX() > std::numeric_limits<uint16_t>::max() ||
+                   position.getY() > std::numeric_limits<uint16_t>::max();
+        })) {
+        return std::nullopt;
     }
     return candidates;
 }

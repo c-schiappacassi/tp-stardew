@@ -1,5 +1,4 @@
-#ifndef CLIENT_HANDLER_H
-#define CLIENT_HANDLER_H
+#pragma once
 
 #include <functional>
 #include <map>
@@ -7,15 +6,16 @@
 #include <unordered_map>
 
 #include "game/game_manager.h"
-#include "client_sender.h"
 #include "game/game_types.h"
+
+#include "client_sender.h"
 #include "protocol_types.h"
 #include "server_protocol.h"
 #include "socket.h"
 #include "thread.h"
 
 
-class ClientHandler : public Thread {
+class ClientHandler: public Thread {
 private:
     using Receiver = std::function<std::shared_ptr<CommandDTO>()>;
     using Action = std::function<void()>;
@@ -46,5 +46,3 @@ public:
     void run() override;
     void stop() override;
 };
-
-#endif

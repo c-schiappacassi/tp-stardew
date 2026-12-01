@@ -7,7 +7,8 @@
 PlayerSnapshot::PlayerSnapshot(const Player& player, const PlayerConfig& config,
                                std::chrono::steady_clock::time_point readyAt):
         data(player.getPublicData()),
-        vitals{player.vitals.getHealth(), player.vitals.getMaxHealth(), player.vitals.getEnergy(),player.vitals.getMaxEnergy()},
+        vitals{player.vitals.getHealth(), player.vitals.getMaxHealth(), player.vitals.getEnergy(),
+               player.vitals.getMaxEnergy()},
         gold(player.getGold()),
         inventoryCapacity(player.inventory.getCapacity()),
         selectedSlot(player.getSelectedSlot()),

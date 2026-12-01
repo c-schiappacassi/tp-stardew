@@ -2,13 +2,15 @@
 
 #include "effects/sounds/ambience_music.h"
 #include "farm/farm_view.h"
-#include "game_time.h"
 #include "interiors/interiors_view.h"
-#include "lighting.h"
 #include "mines/mine_view.h"
 #include "town/town_view.h"
 
-MapView::MapView(const ConstMapData& data, AssetManager& assets, Audio& audio): current_time(game_time::START_MINUTES) {
+#include "game_time.h"
+#include "lighting.h"
+
+MapView::MapView(const ConstMapData& data, AssetManager& assets, Audio& audio):
+        current_time(game_time::START_MINUTES) {
     views.emplace(Zone::Dungeon, std::make_unique<MinesView>(data.levels, assets));
     views.emplace(Zone::Farm, std::make_unique<FarmView>(data.farm, assets));
     views.emplace(Zone::Town, std::make_unique<TownView>(data.town, assets));
@@ -33,19 +35,23 @@ void MapView::update(const State& data) {
 }
 
 void MapView::draw_background(const RenderInfo& ctx) {
-    if (ZoneView* view = current_view()) view->draw_background(ctx);
+    if (ZoneView* view = current_view())
+        view->draw_background(ctx);
 }
 
 void MapView::collect_drawables(const RenderInfo& ctx, std::vector<Drawable>& out) {
-    if (ZoneView* view = current_view()) view->collect_drawables(ctx, out);
+    if (ZoneView* view = current_view())
+        view->collect_drawables(ctx, out);
 }
 
 std::optional<SDL2pp::Point> MapView::world_size() const {
-    if (const ZoneView* view = current_view()) return view->world_size();
+    if (const ZoneView* view = current_view())
+        return view->world_size();
     return std::nullopt;
 }
 
 SDL_Color MapView::ambient_light(const RenderInfo& ctx) {
-    if (ZoneView* view = current_view()) return view->ambient_light(ctx);
+    if (ZoneView* view = current_view())
+        return view->ambient_light(ctx);
     return lighting::DAYLIGHT;
 }

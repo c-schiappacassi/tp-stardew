@@ -7,34 +7,35 @@
 #include <utility>
 
 namespace {
-    constexpr int HOTBAR_SLOTS = 9;
+constexpr int HOTBAR_SLOTS = 9;
 
-    const std::map<Key, Direction> DIRECTION_KEYS{
-        {Key::W, Direction::Up},    {Key::Up, Direction::Up},
-        {Key::S, Direction::Down},  {Key::Down, Direction::Down},
-        {Key::A, Direction::Left},  {Key::Left, Direction::Left},
-        {Key::D, Direction::Right}, {Key::Right, Direction::Right},
-    };
+const std::map<Key, Direction> DIRECTION_KEYS{
+        {Key::W, Direction::Up},      {Key::Up, Direction::Up},       {Key::S, Direction::Down},
+        {Key::Down, Direction::Down}, {Key::A, Direction::Left},      {Key::Left, Direction::Left},
+        {Key::D, Direction::Right},   {Key::Right, Direction::Right},
+};
 
-    std::optional<Direction> direction_of(Key key) {
-        const auto it = DIRECTION_KEYS.find(key);
-        return it != DIRECTION_KEYS.end() ? std::optional<Direction>{it->second} : std::nullopt;
-    }
-
-    std::optional<uint8_t> slot_of(Key key) {
-        const int index = static_cast<int>(key) - static_cast<int>(Key::Num1);
-        if (index < 0 || index >= HOTBAR_SLOTS) {
-            return std::nullopt;
-        }
-        return static_cast<uint8_t>(index);
-    }
+std::optional<Direction> direction_of(Key key) {
+    const auto it = DIRECTION_KEYS.find(key);
+    return it != DIRECTION_KEYS.end() ? std::optional<Direction>{it->second} : std::nullopt;
 }
+
+std::optional<uint8_t> slot_of(Key key) {
+    const int index = static_cast<int>(key) - static_cast<int>(Key::Num1);
+    if (index < 0 || index >= HOTBAR_SLOTS) {
+        return std::nullopt;
+    }
+    return static_cast<uint8_t>(index);
+}
+}  // namespace
 
 WorldInput::WorldInput(std::string name): player_name(std::move(name)) {}
 
 Direction WorldInput::current() const { return held.empty() ? Direction::None : held.back(); }
 
-void WorldInput::release(Direction d) { held.erase(std::remove(held.begin(), held.end(), d), held.end()); }
+void WorldInput::release(Direction d) {
+    held.erase(std::remove(held.begin(), held.end(), d), held.end());
+}
 
 void WorldInput::key_down(Key key, Out& out) {
     if (const auto dir = direction_of(key)) {
@@ -70,7 +71,8 @@ void WorldInput::handle(const InputEvent& e, Out& out) {
                 interact(out);
             }
             break;
-        default: break;
+        default:
+            break;
     }
 }
 

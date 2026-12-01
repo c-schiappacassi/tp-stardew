@@ -2,7 +2,9 @@
 
 #include <cstdint>
 #include <string>
+
 #include "../protocol_types.h"
+
 #include "player_dtos.h"
 
 struct GameInfoDTO {

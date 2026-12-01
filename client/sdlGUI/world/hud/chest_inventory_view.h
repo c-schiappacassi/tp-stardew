@@ -7,14 +7,14 @@
 
 #include "../../state.h"
 #include "../../ui/hitboxes.h"
-#include "ui_box.h"
-#include "slot_view.h"
-
 #include "dtos/inventory_dtos.h"
 #include "dtos/player_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
+
 #include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
+#include "slot_view.h"
+#include "ui_box.h"
 
 class ChestInventoryView {
 private:

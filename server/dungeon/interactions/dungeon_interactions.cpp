@@ -6,8 +6,9 @@
 #include "player/player_manager.h"
 #include "world/zone_map.h"
 
-DungeonInteractions::DungeonInteractions(DungeonRooms& rooms, DungeonMining& mining, MineralGenerator& generator, DungeonCombat& combat):
-    rooms(rooms), mining(mining), generator(generator), combat(combat) {}
+DungeonInteractions::DungeonInteractions(DungeonRooms& rooms, DungeonMining& mining,
+                                         MineralGenerator& generator, DungeonCombat& combat):
+        rooms(rooms), mining(mining), generator(generator), combat(combat) {}
 
 bool DungeonInteractions::completeMining(DungeonRoom& room, const MiningResult& result) const {
     if (result.droppedSilver)
@@ -15,7 +16,9 @@ bool DungeonInteractions::completeMining(DungeonRoom& room, const MiningResult& 
     return result.acted;
 }
 
-bool DungeonInteractions::mineMineral(PlayerManager& players, uint16_t playerId, EntityId id, EntityIdGenerator& ids, std::chrono::steady_clock::time_point now) const {
+bool DungeonInteractions::mineMineral(PlayerManager& players, uint16_t playerId, EntityId id,
+                                      EntityIdGenerator& ids,
+                                      std::chrono::steady_clock::time_point now) const {
     const auto player = players.snapshot(playerId);
     auto* room = rooms.find(player.getDungeonLevel());
     if (!room)
@@ -23,7 +26,10 @@ bool DungeonInteractions::mineMineral(PlayerManager& players, uint16_t playerId,
     return completeMining(*room, mining.mine(players, playerId, *room, id, generator, ids, now));
 }
 
-bool DungeonInteractions::useSelectedItem(PlayerManager& players, uint16_t playerId, Direction direction, std::chrono::steady_clock::time_point now, EntityIdGenerator& ids) const {
+bool DungeonInteractions::useSelectedItem(PlayerManager& players, uint16_t playerId,
+                                          Direction direction,
+                                          std::chrono::steady_clock::time_point now,
+                                          EntityIdGenerator& ids) const {
     const auto player = players.snapshot(playerId);
     if (player.getZone() != Zone::Dungeon || !player.canAct())
         return false;
@@ -37,7 +43,8 @@ bool DungeonInteractions::useSelectedItem(PlayerManager& players, uint16_t playe
         return false;
     if (item && item->item_id == ItemId::Sword)
         return combat.attack(players, playerId, *room, direction, ids, now);
-    return completeMining(*room, mining.useSelectedItem(players, playerId, *room, generator, ids, direction, now));
+    return completeMining(*room, mining.useSelectedItem(players, playerId, *room, generator, ids,
+                                                        direction, now));
 }
 
 bool DungeonInteractions::collectNearbyItems(PlayerManager& players, uint16_t playerId) const {
@@ -47,15 +54,20 @@ bool DungeonInteractions::collectNearbyItems(PlayerManager& players, uint16_t pl
     auto* room = rooms.find(player.getDungeonLevel());
     if (!room)
         return false;
-    const bool stored = room->getStorageItems().collect(
-        players, playerId, [&](const Position& position) { return room->getMap().hasClearPath(player.getPosition(), position); });
-    const bool collected = room->getGroundItems().collect(players, playerId, [&](const Position& position) {
-        return room->hasClearLine(player.getCollisionCenter(), Position{position.getX(), position.getY() - 1});
-    });
+    const bool stored =
+            room->getStorageItems().collect(players, playerId, [&](const Position& position) {
+                return room->getMap().hasClearPath(player.getPosition(), position);
+            });
+    const bool collected =
+            room->getGroundItems().collect(players, playerId, [&](const Position& position) {
+                return room->hasClearLine(player.getCollisionCenter(),
+                                          Position{position.getX(), position.getY() - 1});
+            });
     return collected || stored;
 }
 
-bool DungeonInteractions::depositInChest(PlayerManager& players, uint16_t playerId, const ItemTransferDTO& command) const {
+bool DungeonInteractions::depositInChest(PlayerManager& players, uint16_t playerId,
+                                         const ItemTransferDTO& command) const {
     const auto player = players.snapshot(playerId);
     if (player.getZone() != Zone::Dungeon) {
         return false;
@@ -64,7 +76,8 @@ bool DungeonInteractions::depositInChest(PlayerManager& players, uint16_t player
     return room && room->getChests().deposit(players, playerId, room->getMap(), command);
 }
 
-bool DungeonInteractions::withdrawFromChest(PlayerManager& players, uint16_t playerId, const SelectItemDTO& command) const {
+bool DungeonInteractions::withdrawFromChest(PlayerManager& players, uint16_t playerId,
+                                            const SelectItemDTO& command) const {
     const auto player = players.snapshot(playerId);
     if (player.getZone() != Zone::Dungeon) {
         return false;

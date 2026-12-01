@@ -1,6 +1,7 @@
 #pragma once
 
 #include <set>
+#include <vector>
 
 #include "entities/placement/placement_space.h"
 #include "farm/loading/farm_layout.h"

@@ -1,32 +1,36 @@
 #include "quit_layer.h"
 
 #include <memory>
+#include <string>
 #include <utility>
 
 #include "../../render_info.h"
 #include "../../world/hud/dialog_view.h"
-
-#include <string>
 #include "dtos/command_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
+
 #include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
 
 namespace {
-    const DialogView::Spec DIALOG{{"Quit the game?"}, {UiSpriteId::OkButton, UiSpriteId::CancelButton}, 14};
+const DialogView::Spec DIALOG{
+        {"Quit the game?"}, {UiSpriteId::OkButton, UiSpriteId::CancelButton}, 14};
 }
 
 QuitLayer::QuitLayer(std::string name): player_name(std::move(name)) {}
 
 void QuitLayer::confirm(Out& out) {
-    if (confirmed) return;
+    if (confirmed)
+        return;
     confirmed = true;
     out.push_back(std::make_shared<DisconnectDTO>(player_name));
 }
 
 Focus QuitLayer::on_key(Key key, Out& out) {
-    if (key == Key::Escape) return Focus::Release;
-    if (key == Key::Enter) confirm(out);
+    if (key == Key::Escape)
+        return Focus::Release;
+    if (key == Key::Enter)
+        confirm(out);
     return Focus::Keep;
 }
 

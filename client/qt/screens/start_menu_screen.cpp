@@ -5,9 +5,9 @@
 #include <QPixmap>
 #include <QVBoxLayout>
 
-#include "qt/widgets/sprite_button.h"
 #include "qt/common/menu_helpers.h"
 #include "qt/qt_constants.h"
+#include "qt/widgets/sprite_button.h"
 
 namespace {
 const QSize buttonSize(74, 55);
@@ -23,7 +23,7 @@ SpriteButton* makeButton(const QPixmap& source, int column, QWidget* parent) {
     button->setFixedSize(scaledButtonSize);
     return button;
 }
-}
+}  // namespace
 
 StartMenuScreen::StartMenuScreen(QWidget* parent): QWidget(parent) {
     const MenuHelpers menu;

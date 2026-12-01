@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numeric>
 #include <stdexcept>
 
 std::size_t Animator::current_frame_index(const Clip& clip) {
@@ -22,11 +23,11 @@ std::size_t Animator::current_frame_index(const Clip& clip) {
     }
 
     if (clip.loop) {
-        float total_duration = 0.0f;
-
-        for (const ClipFrame& frame: clip.sequence) {
-            total_duration += static_cast<float>(std::max(1, frame.duration_ms));
-        }
+        const float total_duration = std::accumulate(
+                clip.sequence.begin(), clip.sequence.end(), 0.0f,
+                [](float total, const ClipFrame& frame) {
+                    return total + static_cast<float>(std::max(1, frame.duration_ms));
+                });
 
         if (total_duration > 0.0f) {
             elapsed_ms = std::fmod(elapsed_ms, total_duration);

@@ -1,5 +1,7 @@
 #include "interiors_view.h"
 
+#include <vector>
+
 InteriorView* InteriorsView::find_view(const InteriorData& d) {
     if (d.interior_id == InteriorId::PlayerHouse) {
         const auto it = houses.find(d.house_index);
@@ -10,7 +12,7 @@ InteriorView* InteriorsView::find_view(const InteriorData& d) {
 }
 
 InteriorsView::InteriorsView(const ConstMapData& data, AssetManager& assets) {
-    for (std::size_t i = 0; i < data.farm_houses.size(); ++i){
+    for (std::size_t i = 0; i < data.farm_houses.size(); ++i) {
         houses.try_emplace(static_cast<uint8_t>(i), data.farm_houses[i], assets);
     }
     shops.try_emplace(InteriorId::PierresShop, data.pierres, assets);
@@ -22,16 +24,19 @@ InteriorsView::InteriorsView(const ConstMapData& data, AssetManager& assets) {
 
 void InteriorsView::update(const InteriorData& d) {
     current = find_view(d);
-    if (current) current->update(d);
+    if (current)
+        current->update(d);
 }
 void InteriorsView::update_zone(const ZoneData& data) { update_with<InteriorData>(*this, data); }
 
-std::optional<SDL2pp::Point> InteriorsView::world_size() const  {
+std::optional<SDL2pp::Point> InteriorsView::world_size() const {
     return current ? current->world_size() : std::nullopt;
 }
 void InteriorsView::draw_background(const RenderInfo& ctx) {
-    if (current) current->draw_background(ctx);
+    if (current)
+        current->draw_background(ctx);
 }
 void InteriorsView::collect_drawables(const RenderInfo& ctx, std::vector<Drawable>& out) {
-    if (current) current->collect_drawables(ctx, out);
+    if (current)
+        current->collect_drawables(ctx, out);
 }

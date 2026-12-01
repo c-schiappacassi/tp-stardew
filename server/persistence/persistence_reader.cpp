@@ -1,24 +1,24 @@
 #include "persistence_reader.h"
 
-#include "server_constants.h"
-
+#include <algorithm>
 #include <cctype>
 #include <stdexcept>
 
 #include "persistence_deserializer.h"
+#include "server_constants.h"
 
-PersistenceReader::PersistenceReader(const std::filesystem::path& directory)
-    : directory(directory) {}
+PersistenceReader::PersistenceReader(const std::filesystem::path& directory):
+        directory(directory) {}
 
 void PersistenceReader::validateId(const std::string& gameId) {
     if (gameId.empty()) {
         throw std::invalid_argument(server_constants::GAME_ID_CANNOT_BE_EMPTY);
     }
 
-    for (unsigned char character : gameId) {
-        if (!std::isalnum(character) && character != '_' && character != '-') {
-            throw std::invalid_argument(server_constants::INVALID_GAME_ID_PREFIX + gameId);
-        }
+    if (std::any_of(gameId.begin(), gameId.end(), [](unsigned char character) {
+            return !std::isalnum(character) && character != '_' && character != '-';
+        })) {
+        throw std::invalid_argument(server_constants::INVALID_GAME_ID_PREFIX + gameId);
     }
 
     if (gameId == server_constants::INDEX) {
@@ -36,7 +36,8 @@ toml::table PersistenceReader::readToml(const std::filesystem::path& path) {
         return toml::parse_file(path.string());
     } catch (const toml::parse_error& error) {
         throw std::runtime_error(server_constants::CANNOT_PARSE_TOML_FILE + path.string() +
-                                 server_constants::QUOTED_VALUE_SEPARATOR + std::string(error.description()));
+                                 server_constants::QUOTED_VALUE_SEPARATOR +
+                                 std::string(error.description()));
     }
 }
 
@@ -54,10 +55,11 @@ std::vector<GameIndexDTO> PersistenceReader::readIndex() const {
     }
 
     std::vector<GameIndexDTO> result;
-    for (const auto& game : *games) {
+    for (const auto& game: *games) {
         const toml::table* table = game.as_table();
         if (table == nullptr) {
-            throw std::runtime_error(server_constants::INVALID_INDEX_TOML_EACH_GAME_MUST_BE_A_TABLE);
+            throw std::runtime_error(
+                    server_constants::INVALID_INDEX_TOML_EACH_GAME_MUST_BE_A_TABLE);
         }
         GameIndexDTO dto = PersistenceDeserializer::deserializeIndex(*table);
         validateId(dto.id);
@@ -74,7 +76,8 @@ PersistenceDTO PersistenceReader::readGame(const std::string& gameId) const {
 
     PersistenceDTO dto = PersistenceDeserializer::deserializeGame(readToml(path));
     if (dto.id != gameId) {
-        throw std::runtime_error(server_constants::GAME_ID_DOES_NOT_MATCH_FILENAME_PREFIX + path.string());
+        throw std::runtime_error(server_constants::GAME_ID_DOES_NOT_MATCH_FILENAME_PREFIX +
+                                 path.string());
     }
     return dto;
 }

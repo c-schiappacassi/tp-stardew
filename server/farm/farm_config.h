@@ -1,15 +1,16 @@
 #pragma once
 
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
-#include <chrono>
 #include <optional>
 #include <vector>
 
 #include "animals/animal_definition.h"
 #include "crops/crop_definition.h"
-#include "game_time.h"
 #include "queries/farm_prices.h"
+
+#include "game_time.h"
 
 class FarmConfig {
 public:

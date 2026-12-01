@@ -1,23 +1,24 @@
 #include "game_ui.h"
 
 namespace {
-    constexpr int WINDOW_W = 1920;
-    constexpr int WINDOW_H = 1280;
-    constexpr int CAMERA_ZOOM = 3;
-    constexpr const char* WINDOW_TITLE = "Stardew Valley";
-    constexpr const char* ASSETS_ROOT = ASSETS_DIR;
-}
+constexpr int WINDOW_W = 1920;
+constexpr int WINDOW_H = 1280;
+constexpr int CAMERA_ZOOM = 3;
+constexpr const char* WINDOW_TITLE = "Stardew Valley";
+constexpr const char* ASSETS_ROOT = ASSETS_DIR;
+}  // namespace
 
-GameUI::GameUI(const std::string& local_player, const std::string& gameId, const ConstMapData& map_data):
+GameUI::GameUI(const std::string& local_player, const std::string& gameId,
+               const ConstMapData& map_data):
         sdl(SDL_INIT_VIDEO),
-        window(std::string(WINDOW_TITLE) + " | Codigo: " + gameId,   SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, WINDOW_W, WINDOW_H,  SDL_WINDOW_RESIZABLE),
+        window(std::string(WINDOW_TITLE) + " | Codigo: " + gameId, SDL_WINDOWPOS_UNDEFINED,
+               SDL_WINDOWPOS_UNDEFINED, WINDOW_W, WINDOW_H, SDL_WINDOW_RESIZABLE),
         renderer(window, -1, SDL_RENDERER_ACCELERATED),
         asset_manager(renderer, ASSETS_ROOT),
         cam(WINDOW_W, WINDOW_H, CAMERA_ZOOM),
         local_player(local_player),
         world(local_player, map_data, asset_manager, audio),
         ui(local_player, gameId, audio) {
-
     SDL_StartTextInput();
 }
 
@@ -46,7 +47,7 @@ void GameUI::update_camera(const State& state) {
     }
 }
 
-void GameUI::update(const State& state, long long it) {
+void GameUI::update(const State& state, int64_t it) {
     world.update(state);
     update_camera(state);
 

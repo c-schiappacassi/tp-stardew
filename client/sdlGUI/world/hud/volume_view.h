@@ -3,6 +3,7 @@
 #include <string>
 
 #include "../../ui/hitboxes.h"
+
 #include "ui_box.h"
 
 class VolumeView {
@@ -32,5 +33,6 @@ private:
     static void bar(const UiBox& b, int lit);
 
 public:
-    static void draw(const RenderInfo& ctx, const std::array<int, 2>& levels, int max_level, Hitboxes& hits);
+    static void draw(const RenderInfo& ctx, const std::array<int, 2>& levels, int max_level,
+                     Hitboxes& hits);
 };

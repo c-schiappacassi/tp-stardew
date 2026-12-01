@@ -1,6 +1,7 @@
 #pragma once
 
 #include <map>
+#include <vector>
 
 #include "dungeon/mining/mineral.h"
 #include "world/zone_map.h"

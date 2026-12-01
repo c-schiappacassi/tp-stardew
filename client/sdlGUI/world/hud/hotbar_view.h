@@ -5,10 +5,10 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../../state.h"
-#include "ui_box.h"
-#include "slot_view.h"
 
 #include "protocol_types.h"
+#include "slot_view.h"
+#include "ui_box.h"
 
 class HotbarView {
 private:

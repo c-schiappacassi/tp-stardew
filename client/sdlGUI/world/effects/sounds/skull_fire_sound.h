@@ -1,11 +1,11 @@
 #pragma once
 
-#include "../listeners/attack_listener.h"
 #include "../../../audio/sound_emitter.h"
+#include "../listeners/attack_listener.h"
 
 #include "protocol_types.h"
 
-class SkullFireSound : public AttackListener {
+class SkullFireSound: public AttackListener {
     SoundEmitter& sfx;
 
 public:

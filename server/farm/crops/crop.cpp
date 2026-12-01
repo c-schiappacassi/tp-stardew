@@ -1,20 +1,26 @@
 #include "crop.h"
 
-#include "server_constants.h"
-
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
 
+#include "server_constants.h"
+
 Crop::Crop(EntityId id, const Position& position, const CropDefinition& definition,
-    std::chrono::milliseconds dayLength):
-    id(id), position(position), definition(definition),
-    quality(dayLength, definition.wateringInterval), growthDuration(definition.growthTime),
-    remainingDryTolerance(0) {
-    const bool invalidTolerance = definition.toleratedMissedWaterings != 0 &&
-        definition.wateringInterval.count() > std::numeric_limits<int64_t>::max() / definition.toleratedMissedWaterings;
+           std::chrono::milliseconds dayLength):
+        id(id),
+        position(position),
+        definition(definition),
+        quality(dayLength, definition.wateringInterval),
+        growthDuration(definition.growthTime),
+        remainingDryTolerance(0) {
+    const bool invalidTolerance =
+            definition.toleratedMissedWaterings != 0 &&
+            definition.wateringInterval.count() >
+                    std::numeric_limits<int64_t>::max() / definition.toleratedMissedWaterings;
     if (id == 0 || position.getX() < 0 || position.getY() <= 0 ||
-        definition.growthTime.count() <= 0 || definition.regrowthTime.count() < 0 ||invalidTolerance) {
+        definition.growthTime.count() <= 0 || definition.regrowthTime.count() < 0 ||
+        invalidTolerance) {
         throw std::invalid_argument(server_constants::INVALID_CROP_IDENTIFIER_POSITION_OR_TIMES);
     }
     remainingDryTolerance = definition.wateringInterval * definition.toleratedMissedWaterings;
@@ -96,7 +102,8 @@ void Crop::update(std::chrono::milliseconds elapsed) {
 }
 
 void Crop::finishDay() {
-    if (isWatered()) quality.recordWaterRequest();
+    if (isWatered())
+        quality.recordWaterRequest();
     remainingWaterTime = std::chrono::milliseconds{0};
 }
 
@@ -109,7 +116,8 @@ bool Crop::water() {
 }
 
 void Crop::growFully() {
-    if (harvested) return;
+    if (harvested)
+        return;
     growthElapsed = growthDuration;
     remainingWaterTime = std::chrono::milliseconds{0};
     quality.reset();
@@ -145,14 +153,13 @@ std::optional<FarmProduct> Crop::harvest(double luck) {
 }
 
 void Crop::restoreProgress(std::chrono::milliseconds growth, std::chrono::milliseconds water,
-    bool wasHarvested, bool wasRegrowing) {
+                           bool wasHarvested, bool wasRegrowing) {
     auto restoredDuration = definition.growthTime;
     if (wasRegrowing) {
         restoredDuration = definition.regrowthTime;
     }
     if (restoredDuration.count() <= 0 || growth.count() < 0 || water.count() < 0 ||
-        growth > restoredDuration ||
-        water > definition.wateringInterval) {
+        growth > restoredDuration || water > definition.wateringInterval) {
         throw std::invalid_argument(server_constants::INVALID_SAVED_CROP_PROGRESS);
     }
     regrowing = wasRegrowing;

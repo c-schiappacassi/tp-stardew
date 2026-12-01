@@ -1,12 +1,14 @@
 #include "room_minerals.h"
 
 #include <utility>
+#include <vector>
 
 bool RoomMinerals::add(Mineral mineral, const ZoneMap& terrain) {
     const auto cell = terrain.baseCellAt(mineral.getPosition());
     const EntityId id = mineral.getId();
 
-    if (!cell || !terrain.isWalkable(mineral.getCollisionBounds()) || minerals.contains(id) || byCell.contains(*cell) || blocks(mineral.getCollisionBounds())) {
+    if (!cell || !terrain.isWalkable(mineral.getCollisionBounds()) || minerals.contains(id) ||
+        byCell.contains(*cell) || blocks(mineral.getCollisionBounds())) {
         return false;
     }
 

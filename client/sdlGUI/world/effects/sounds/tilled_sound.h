@@ -1,9 +1,9 @@
 #pragma once
 
-#include "../listeners/soil_listener.h"
 #include "../../../audio/sound_emitter.h"
+#include "../listeners/soil_listener.h"
 
-class TilledSound : public SoilListener {
+class TilledSound: public SoilListener {
     SoundEmitter& sfx;
 
 public:

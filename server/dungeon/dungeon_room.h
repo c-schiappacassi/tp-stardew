@@ -3,12 +3,13 @@
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <vector>
 
-#include "dtos/map_dtos.h"
 #include "chests/chest_manager.h"
 #include "chests/chest_types.h"
 #include "combat/combat_types.h"
 #include "contracts/dungeon_room_passages.h"
+#include "dtos/map_dtos.h"
 #include "entities/placement/placement_space.h"
 #include "items/ground_items.h"
 #include "rooms/room_geometry.h"
@@ -29,7 +30,9 @@ private:
 
 public:
     explicit DungeonRoom(uint8_t number);
-    bool initialize(const ZoneMap& map, const DungeonRoomPassages& data, const std::vector<Position>& reserved, const std::vector<ChestSpawn>& initial, EntityIdGenerator& ids);
+    bool initialize(const ZoneMap& map, const DungeonRoomPassages& data,
+                    const std::vector<Position>& reserved, const std::vector<ChestSpawn>& initial,
+                    EntityIdGenerator& ids);
     uint8_t getNumber() const;
     uint8_t getVisitDepth() const;
     void setVisitDepth(uint8_t depth);
@@ -52,5 +55,7 @@ public:
     ChestManager& getChests();
     const ChestManager& getChests() const;
     GroundItems& getStorageItems();
-    std::optional<bool> interactWithChest(PlayerManager& players, uint16_t playerId, Direction direction, EntityIdGenerator& ids, std::chrono::steady_clock::time_point now);
+    std::optional<bool> interactWithChest(PlayerManager& players, uint16_t playerId,
+                                          Direction direction, EntityIdGenerator& ids,
+                                          std::chrono::steady_clock::time_point now);
 };

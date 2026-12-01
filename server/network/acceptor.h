@@ -1,15 +1,13 @@
-#ifndef ACCEPTOR_H
-#define ACCEPTOR_H
+#pragma once
 
 #include <list>
 #include <memory>
 
+#include "client_handler.h"
 #include "socket.h"
 #include "thread.h"
 
-#include "client_handler.h"
-
-class Acceptor : public Thread {
+class Acceptor: public Thread {
 private:
     Socket& listenSocket;
     GameManager& manager;
@@ -24,5 +22,3 @@ public:
     void run() override;
     void stop() override;
 };
-
-#endif

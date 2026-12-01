@@ -20,12 +20,17 @@ private:
     std::mt19937 random;
     std::map<uint8_t, DungeonRoomLayout> layouts;
 
-    bool generateVisit(const std::map<uint8_t, DungeonRoomLayout>& layout, DungeonRooms& rooms, MineralGenerator& generator, DungeonCombat& combat, EntityIdGenerator& ids);
-    bool load(const std::map<uint8_t, DungeonRoomLayout>& layout, DungeonRooms& rooms, MineralGenerator& generator, EntityIdGenerator& ids, std::mt19937& placementRandom) const;
+    bool generateVisit(const std::map<uint8_t, DungeonRoomLayout>& layout, DungeonRooms& rooms,
+                       MineralGenerator& generator, DungeonCombat& combat, EntityIdGenerator& ids);
+    bool load(const std::map<uint8_t, DungeonRoomLayout>& layout, DungeonRooms& rooms,
+              MineralGenerator& generator, EntityIdGenerator& ids,
+              std::mt19937& placementRandom) const;
     static std::map<uint8_t, Stack> chestLoot(std::mt19937& random);
 
 public:
     DungeonLoader(const DungeonConfig& config, uint32_t seed);
-    bool initialize(const std::map<uint8_t, DungeonRoomLayout>& layout, DungeonRooms& rooms, MineralGenerator& generator, DungeonCombat& combat, EntityIdGenerator& ids);
-    bool regenerate(DungeonRooms& rooms, MineralGenerator& generator, DungeonCombat& combat, EntityIdGenerator& ids);
+    bool initialize(const std::map<uint8_t, DungeonRoomLayout>& layout, DungeonRooms& rooms,
+                    MineralGenerator& generator, DungeonCombat& combat, EntityIdGenerator& ids);
+    bool regenerate(DungeonRooms& rooms, MineralGenerator& generator, DungeonCombat& combat,
+                    EntityIdGenerator& ids);
 };

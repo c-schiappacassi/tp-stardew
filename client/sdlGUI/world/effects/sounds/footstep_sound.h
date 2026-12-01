@@ -1,11 +1,11 @@
 #pragma once
 
-#include "../listeners/step_listener.h"
 #include "../../../audio/sound_emitter.h"
+#include "../listeners/step_listener.h"
 
 #include "protocol_types.h"
 
-class FootstepSound : public StepListener {
+class FootstepSound: public StepListener {
     SoundEmitter& sfx;
 
     static SoundId sound_for(Zone zone);

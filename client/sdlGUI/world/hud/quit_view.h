@@ -1,9 +1,12 @@
 #pragma once
+#include <string>
+#include <vector>
+
 #include "dialog_view.h"
 
 class QuitView {
 private:
-    inline static const std::string QUIT    = "Quit the game?";
+    inline static const std::string QUIT = "Quit the game?";
     DialogView dialog;
 
 public:

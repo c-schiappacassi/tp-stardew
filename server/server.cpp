@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "config/interior_toml_reader.h"
+
 #include "server_constants.h"
 
 GameManager Server::loadGameManager() {
@@ -19,12 +20,15 @@ GameManager Server::loadGameManager() {
         if (directory == directory.root_path())
             break;
     }
-    throw std::runtime_error(std::string(server_constants::INTERIORS_TOML_NOT_FOUND_PREFIX) + server_constants::INTERIORS_TOML_PATH);
+    throw std::runtime_error(std::string(server_constants::INTERIORS_TOML_NOT_FOUND_PREFIX) +
+                             server_constants::INTERIORS_TOML_PATH);
 }
 
 Server::Server(std::string port):
-    port(std::move(port)), manager(loadGameManager()), listener(this->port.c_str()),
-    acceptor(listener, manager) {}
+        port(std::move(port)),
+        manager(loadGameManager()),
+        listener(this->port.c_str()),
+        acceptor(listener, manager) {}
 
 Server::~Server() {
     if (started) {
@@ -42,6 +46,5 @@ void Server::exe() {
     std::cout << server_constants::SERVER_LISTENING_ON_PREFIX << port << '\n';
 
     std::string command;
-    while (std::getline(std::cin, command) && command != server_constants::Q) {
-    }
+    while (std::getline(std::cin, command) && command != server_constants::Q) {}
 }

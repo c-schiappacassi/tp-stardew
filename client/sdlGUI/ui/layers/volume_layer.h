@@ -6,7 +6,7 @@
 
 class Audio;
 
-class VolumeLayer : public ModalLayer {
+class VolumeLayer: public ModalLayer {
 private:
     Audio& audio;
     std::size_t selected = 0;

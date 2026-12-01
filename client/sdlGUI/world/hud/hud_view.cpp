@@ -1,6 +1,7 @@
 #include "hud_view.h"
 
-void HudView::update(const PlayerDataLocal& player, const uint16_t& time, const std::set<ItemId>& to_alert) {
+void HudView::update(const PlayerDataLocal& player, const uint16_t& time,
+                     const std::set<ItemId>& to_alert) {
     hot_bar.update(player);
     energy_bar.update(player.energy, player.maxEnergy);
     health_bar.update(player.health, player.maxHealth);

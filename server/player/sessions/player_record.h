@@ -23,7 +23,8 @@ private:
     std::optional<CommunityDonationReceipt> lastDonation{};
 
 public:
-    PlayerRecord(uint16_t id, std::string name, Player player,std::shared_ptr<OutQueue> output = nullptr);
+    PlayerRecord(uint16_t id, std::string name, Player player,
+                 std::shared_ptr<OutQueue> output = nullptr);
 
     uint16_t getId() const;
     const std::string& getName() const;

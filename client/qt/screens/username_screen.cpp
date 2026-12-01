@@ -4,15 +4,15 @@
 #include <QLineEdit>
 #include <QVBoxLayout>
 
-#include "qt/widgets/sprite_button.h"
 #include "qt/common/menu_helpers.h"
 #include "qt/qt_constants.h"
+#include "qt/widgets/sprite_button.h"
 
 namespace {
 const QSize panelSize(768, 304);
 const QSize fieldSize(480, 100);
 const QSize errorSize(640, 80);
-}
+}  // namespace
 
 UsernameScreen::UsernameScreen(QWidget* parent): QWidget(parent), input(new QLineEdit(this)) {
     const MenuHelpers menu;
@@ -27,8 +27,9 @@ UsernameScreen::UsernameScreen(QWidget* parent): QWidget(parent), input(new QLin
 
     input->setAlignment(Qt::AlignCenter);
     input->setMaxLength(16);
-    input->setStyleSheet(QString("QLineEdit { background: transparent; border: none; font: bold 38px; color: %1; }")
-        .arg(TEXT_COLOR));
+    input->setStyleSheet(QString("QLineEdit { background: transparent; border: none; font: bold "
+                                 "38px; color: %1; }")
+                                 .arg(TEXT_COLOR));
 
     QLabel* field = menu.makeInputFrame(input, FIELD_RECT, fieldSize, panel);
 
@@ -69,6 +70,4 @@ void UsernameScreen::confirm() {
     }
 }
 
-void UsernameScreen::showError(const QString& message) {
-    errorLabel->setText(message);
-}
+void UsernameScreen::showError(const QString& message) { errorLabel->setText(message); }

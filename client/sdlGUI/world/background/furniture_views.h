@@ -3,14 +3,14 @@
 #include <unordered_map>
 #include <vector>
 
-#include "chest_view.h"
-#include "furniture_view.h"
 #include "../../sync_views.h"
 #include "../../utils.h"
-
 #include "dtos/furniture_dtos.h"
-#include "position.h"
+
+#include "chest_view.h"
+#include "furniture_view.h"
 #include "game_time.h"
+#include "position.h"
 #include "protocol_types.h"
 
 class FurnitureViews {

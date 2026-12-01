@@ -1,7 +1,5 @@
 #include "client_handler.h"
 
-#include "server_constants.h"
-
 #include <iostream>
 #include <memory>
 #include <utility>
@@ -9,9 +7,11 @@
 #include <sys/socket.h>
 
 #include "game/game_manager.h"
+
 #include "liberror.h"
 #include "protocol_errors.h"
 #include "queue.h"
+#include "server_constants.h"
 
 
 template <typename DTO>
@@ -26,36 +26,45 @@ ClientHandler::ClientHandler(Socket&& socket, GameManager& manager):
         session(),
         sender() {
     gameReceivers = {
-        {MessageType::Move, receiver(&ServerProtocol::receiveMove)},
-        {MessageType::SelectSlot, receiver(&ServerProtocol::receiveSelectSlot)},
-        {MessageType::Interact, receiver(&ServerProtocol::receiveInteract)},
-        {MessageType::ItemTransfer, receiver(&ServerProtocol::receiveItemTransfer)},
-        {MessageType::SelectItem, receiver(&ServerProtocol::receiveSelectItem)},
-        {MessageType::CloseChest, receiver(&ServerProtocol::receiveCloseChest)},
-        {MessageType::DayOk, receiver(&ServerProtocol::receiveDayOk)},
-        {MessageType::DayCancel, receiver(&ServerProtocol::receiveDayCancel)},
-        {MessageType::UseItem, receiver(&ServerProtocol::receiveUseItem)},
-        {MessageType::Donate, receiver(&ServerProtocol::receiveDonate)},
-        {MessageType::Chat, receiver(&ServerProtocol::receiveChat)},
+            {MessageType::Move, receiver(&ServerProtocol::receiveMove)},
+            {MessageType::SelectSlot, receiver(&ServerProtocol::receiveSelectSlot)},
+            {MessageType::Interact, receiver(&ServerProtocol::receiveInteract)},
+            {MessageType::ItemTransfer, receiver(&ServerProtocol::receiveItemTransfer)},
+            {MessageType::SelectItem, receiver(&ServerProtocol::receiveSelectItem)},
+            {MessageType::CloseChest, receiver(&ServerProtocol::receiveCloseChest)},
+            {MessageType::DayOk, receiver(&ServerProtocol::receiveDayOk)},
+            {MessageType::DayCancel, receiver(&ServerProtocol::receiveDayCancel)},
+            {MessageType::UseItem, receiver(&ServerProtocol::receiveUseItem)},
+            {MessageType::Donate, receiver(&ServerProtocol::receiveDonate)},
+            {MessageType::Chat, receiver(&ServerProtocol::receiveChat)},
     };
     menuActions = {
-        {MessageType::CreateGame, [this] { session = this->manager.createGame(protocol.receiveCreateGame(), outQueue); }},
-        {MessageType::JoinGame,   [this] { session = this->manager.joinGame(protocol.receiveJoinGame(), outQueue); }},
-        {MessageType::ResumeGame, [this] { session = this->manager.resumeGame(protocol.receiveResumeGame(), outQueue); }},
+            {MessageType::CreateGame,
+             [this] {
+                 session = this->manager.createGame(protocol.receiveCreateGame(), outQueue);
+             }},
+            {MessageType::JoinGame,
+             [this] { session = this->manager.joinGame(protocol.receiveJoinGame(), outQueue); }},
+            {MessageType::ResumeGame,
+             [this] {
+                 session = this->manager.resumeGame(protocol.receiveResumeGame(), outQueue);
+             }},
     };
     qtActions = {
-        {MessageType::ListGames, [this] {
-            const ListGamesDTO dto = protocol.receiveListGames();
-            qtStatus reply;
-            reply.status = StatusCode::Ok;
-            reply.games = this->manager.listGames(dto.userName);
-            protocol.sendQtStatus(reply);
-        }},
-        {MessageType::CheckCode, [this] {
-            const CheckCodeDTO dto = protocol.receiveCheckCode();
-            const qtStatus reply = this->manager.checkJoin(dto);
-            protocol.sendQtStatus(reply);
-        }},
+            {MessageType::ListGames,
+             [this] {
+                 const ListGamesDTO dto = protocol.receiveListGames();
+                 qtStatus reply;
+                 reply.status = StatusCode::Ok;
+                 reply.games = this->manager.listGames(dto.userName);
+                 protocol.sendQtStatus(reply);
+             }},
+            {MessageType::CheckCode,
+             [this] {
+                 const CheckCodeDTO dto = protocol.receiveCheckCode();
+                 const qtStatus reply = this->manager.checkJoin(dto);
+                 protocol.sendQtStatus(reply);
+             }},
     };
 }
 
@@ -68,10 +77,12 @@ void ClientHandler::run() {
     } catch (const ClosedQueue&) {
     } catch (const LibError& e) {
         if (should_keep_running()) {
-            std::cerr << server_constants::SOCKET_ERROR_PREFIX << e.what() << server_constants::NEWLINE;
+            std::cerr << server_constants::SOCKET_ERROR_PREFIX << e.what()
+                      << server_constants::NEWLINE;
         }
     } catch (const std::exception& e) {
-        std::cerr << server_constants::UNEXPECTED_ERROR_PREFIX << e.what() << server_constants::NEWLINE;
+        std::cerr << server_constants::UNEXPECTED_ERROR_PREFIX << e.what()
+                  << server_constants::NEWLINE;
     } catch (...) {
         std::cerr << server_constants::UNKNOWN_ERROR_IN_CLIENT_HANDLER;
     }
@@ -93,9 +104,11 @@ bool ClientHandler::runMenu() {
         }
 
         const auto it = menuActions.find(type);
-        if (it == menuActions.end()) throw ProtocolError(server_constants::UNEXPECTED_MESSAGE);
+        if (it == menuActions.end())
+            throw ProtocolError(server_constants::UNEXPECTED_MESSAGE);
         it->second();
-        if (answerEntry()) return true;
+        if (answerEntry())
+            return true;
     }
     return false;
 }
@@ -112,8 +125,10 @@ void ClientHandler::runGame() {
             return;
         }
         const auto it = gameReceivers.find(type);
-        if (it == gameReceivers.end()) throw ProtocolError(server_constants::UNEXPECTED_MESSAGE);
-        if (manager.enqueueCommand(session.gameId, session.playerId, it->second()) != CommandSubmission::Enqueued)
+        if (it == gameReceivers.end())
+            throw ProtocolError(server_constants::UNEXPECTED_MESSAGE);
+        if (manager.enqueueCommand(session.gameId, session.playerId, it->second()) !=
+            CommandSubmission::Enqueued)
             return;
     }
 }
@@ -124,7 +139,8 @@ bool ClientHandler::answerEntry() {
     if (joined) {
         protocol.sendConstMap(*session.map);
     }
-    if (!joined) session = GameSession();
+    if (!joined)
+        session = GameSession();
     return joined;
 }
 
@@ -132,8 +148,7 @@ void ClientHandler::stop() {
     Thread::stop();
     try {
         protocol.shutdown();
-    } catch (const std::exception&) {
-    }
+    } catch (const std::exception&) {}
 }
 
 void ClientHandler::disconnect() {
@@ -143,15 +158,14 @@ void ClientHandler::disconnect() {
     stop();
     try {
         outQueue->close();
-    } catch (const std::runtime_error&) {
-        
-    }
+    } catch (const std::runtime_error&) {}
     try {
         if (session.playerId != 0) {
             manager.disconnectPlayer(session.gameId, session.playerId);
         }
     } catch (const std::exception& e) {
-        std::cerr << server_constants::UNEXPECTED_ERROR_PREFIX << e.what() << server_constants::NEWLINE;
+        std::cerr << server_constants::UNEXPECTED_ERROR_PREFIX << e.what()
+                  << server_constants::NEWLINE;
     } catch (...) {
         std::cerr << server_constants::UNKNOWN_ERROR_IN_CLIENT_HANDLER;
     }

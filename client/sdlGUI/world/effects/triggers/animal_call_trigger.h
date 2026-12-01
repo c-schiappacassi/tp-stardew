@@ -4,12 +4,13 @@
 #include <optional>
 #include <random>
 
-#include "trigger.h"
 #include "../listeners/animal_call_listener.h"
+
 #include "position.h"
 #include "protocol_types.h"
+#include "trigger.h"
 
-class AnimalCallTrigger : public Trigger<AnimalCallListener> {
+class AnimalCallTrigger: public Trigger<AnimalCallListener> {
     using Clock = std::chrono::steady_clock;
 
     struct Gap {
@@ -20,7 +21,7 @@ class AnimalCallTrigger : public Trigger<AnimalCallListener> {
     static constexpr Gap COW_GAP{25, 70};
     static constexpr Gap CHICKEN_GAP{15, 45};
 
-    std::mt19937 rng{std::random_device{}()};
+    std::mt19937 rng{std::random_device()()};
     std::optional<Clock::time_point> next_call;
 
     Clock::time_point schedule(AnimalType type);

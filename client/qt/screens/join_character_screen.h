@@ -1,9 +1,8 @@
-#ifndef JOINCHARACTERSCREEN_H
-#define JOINCHARACTERSCREEN_H
+#pragma once
 
 #include "character_screen.h"
 
-class JoinCharacterScreen : public CharacterScreen {
+class JoinCharacterScreen: public CharacterScreen {
     Q_OBJECT
 
 public:
@@ -12,5 +11,3 @@ public:
 private:
     void confirm() override;
 };
-
-#endif  // JOINCHARACTERSCREEN_H

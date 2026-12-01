@@ -1,5 +1,8 @@
 #include "placement_space.h"
 
+#include <algorithm>
+#include <utility>
+
 const ZoneMap& PlacementSpace::getMap() const { return terrain; }
 
 bool PlacementSpace::hasMap() const { return !terrain.isEmpty(); }
@@ -16,14 +19,16 @@ bool PlacementSpace::setMap(const ZoneMap& map) {
     return true;
 }
 
-void PlacementSpace::setObstacles(const std::vector<CollisionBounds>& bounds) { obstacles = bounds; }
+void PlacementSpace::setObstacles(const std::vector<CollisionBounds>& bounds) {
+    obstacles = bounds;
+}
 
 bool PlacementSpace::setReservedPositions(const std::vector<Position>& positions) {
     if (!occupants.empty() || terrain.isEmpty()) {
         return false;
     }
     std::vector<CollisionBounds> prepared;
-    for (const auto& base : positions) {
+    for (const auto& base: positions) {
         const auto bounds = CollisionBox{entity_dimensions::CROP}.at(base);
         if (!terrain.isWalkable(bounds)) {
             return false;
@@ -42,7 +47,7 @@ std::optional<ZoneMap::Cell> PlacementSpace::cellAt(const Position& base) const 
         return terrain.baseCellAt(base);
     }
     return ZoneMap::Cell{(base.getY() - 1) / entity_dimensions::TILE_SIZE,
-        base.getX() / entity_dimensions::TILE_SIZE};
+                         base.getX() / entity_dimensions::TILE_SIZE};
 }
 
 bool PlacementSpace::isAvailable(const CollisionBounds& bounds, EntityId ignoredId) const {
@@ -50,17 +55,12 @@ bool PlacementSpace::isAvailable(const CollisionBounds& bounds, EntityId ignored
         (!terrain.isEmpty() && !terrain.isWalkable(bounds))) {
         return false;
     }
-    for (const auto& obstacle : obstacles) {
-        if (obstacle.intersects(bounds)) {
-            return false;
-        }
+    const auto intersects = [&bounds](const auto& area) { return area.intersects(bounds); };
+    if (std::any_of(obstacles.begin(), obstacles.end(), intersects) ||
+        std::any_of(reservedAreas.begin(), reservedAreas.end(), intersects)) {
+        return false;
     }
-    for (const auto& area : reservedAreas) {
-        if (area.intersects(bounds)) {
-            return false;
-        }
-    }
-    for (const auto& [id, occupant] : occupants) {
+    for (const auto& [id, occupant]: occupants) {
         if (id != ignoredId && occupant.collision.at(occupant.base).intersects(bounds)) {
             return false;
         }
@@ -78,7 +78,7 @@ bool PlacementSpace::canWalk(const CollisionBounds& bounds) const {
         (!terrain.isEmpty() && !terrain.isWalkable(bounds))) {
         return false;
     }
-    for (const auto& [id, occupant] : occupants) {
+    for (const auto& [id, occupant]: occupants) {
         if (occupant.blocksMovement && occupant.collision.at(occupant.base).intersects(bounds)) {
             return false;
         }
@@ -87,9 +87,8 @@ bool PlacementSpace::canWalk(const CollisionBounds& bounds) const {
 }
 
 bool PlacementSpace::reserve(EntityId id, const Position& base, const CollisionBox& collision,
-    bool blocksMovement) {
-    if (id == 0 || contains(id) || !collision.isValid() ||
-        !isAvailable(collision.at(base))) {
+                             bool blocksMovement) {
+    if (id == 0 || contains(id) || !collision.isValid() || !isAvailable(collision.at(base))) {
         return false;
     }
     return occupants.emplace(id, Occupant{base, collision, blocksMovement}).second;
@@ -104,8 +103,6 @@ bool PlacementSpace::move(EntityId id, const Position& base) {
     return true;
 }
 
-bool PlacementSpace::release(EntityId id) {
-    return occupants.erase(id) != 0;
-}
+bool PlacementSpace::release(EntityId id) { return occupants.erase(id) != 0; }
 
 void PlacementSpace::clearOccupants() { occupants.clear(); }

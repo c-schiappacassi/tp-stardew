@@ -8,7 +8,8 @@ NetworkManager::NetworkManager(const std::string& host, const std::string& port)
 NetworkManager::~NetworkManager() { quit(); }
 
 void NetworkManager::start() {
-    if (started || closed) throw std::logic_error("La conexion no se puede reiniciar");
+    if (started || closed)
+        throw std::logic_error("La conexion no se puede reiniciar");
     sender.start();
     try {
         receiver.start();
@@ -23,14 +24,16 @@ void NetworkManager::start() {
 bool NetworkManager::isConnected() const { return connected; }
 
 void NetworkManager::push_to_send(const std::shared_ptr<CommandDTO>& dto) {
-    if (!connected) return;
+    if (!connected)
+        return;
     send_queue.try_push(dto);
 }
 
 std::optional<ServerStatus> NetworkManager::try_pop_recv() {
     ServerStatus status;
     try {
-        if (recv_queue.try_pop(status)) return status;
+        if (recv_queue.try_pop(status))
+            return status;
     } catch (const ClosedQueue&) {
         connected = false;
     }
@@ -38,7 +41,8 @@ std::optional<ServerStatus> NetworkManager::try_pop_recv() {
 }
 
 void NetworkManager::quit() {
-    if (closed) return;
+    if (closed)
+        return;
     closed = true;
     connected = false;
     if (started) {
@@ -47,8 +51,7 @@ void NetworkManager::quit() {
     }
     try {
         protocolo.shutdown();
-    } catch (const std::exception&) {
-    }
+    } catch (const std::exception&) {}
     if (started) {
         sender.join();
         receiver.join();
@@ -69,9 +72,8 @@ qtStatus NetworkManager::handshakeQt(const CommandDTO& dto) {
     return status;
 }
 
-const ConstMapData NetworkManager::recvMap(){
+const ConstMapData NetworkManager::recvMap() {
     ConstMapData map;
     protocolo.recv(map);
     return map;
-};
-
+}

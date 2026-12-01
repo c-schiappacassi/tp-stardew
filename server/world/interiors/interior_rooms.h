@@ -1,5 +1,6 @@
 #pragma once
 
+#include <map>
 #include <ranges>
 #include <variant>
 #include <vector>
@@ -11,7 +12,7 @@ class InteriorRooms {
 private:
     using Room = std::variant<InteriorPlayer, InteriorTown>;
     using RoomView = std::ranges::transform_view<std::ranges::ref_view<const std::vector<Room>>,
-        const Interior& (*)(const Room&)>;
+                                                 const Interior& (*)(const Room&)>;
     std::vector<Room> rooms;
 
     static const Interior& commonRoom(const Room& room);
@@ -36,12 +37,14 @@ public:
     std::optional<NpcData> nearbyMerchant(const PlayerSnapshot& player, Direction direction) const;
     InteriorData dataFor(const InteriorLocation& location) const;
     void completeMap(ConstMapData& map) const;
-    bool useSelectedItem(PlayerManager& players, uint16_t playerId, Direction direction, EntityIdGenerator& ids, std::chrono::steady_clock::time_point now);
+    bool useSelectedItem(PlayerManager& players, uint16_t playerId, Direction direction,
+                         EntityIdGenerator& ids, std::chrono::steady_clock::time_point now);
     std::optional<OpenChestData> openChestFor(const PlayerSnapshot& player) const;
     void depositInChest(PlayerManager& players, uint16_t playerId, const ItemTransferDTO& command);
     void withdrawFromChest(PlayerManager& players, uint16_t playerId, const SelectItemDTO& command);
     void collectNearbyItems(PlayerManager& players, uint16_t playerId);
     std::vector<InteriorData> storageData() const;
     void saveInventories(std::map<uint32_t, std::map<uint8_t, Stack>>& inventories) const;
-    void restoreStorage(const std::vector<InteriorData>& saved, const std::map<uint32_t, std::map<uint8_t, Stack>>& inventories);
+    void restoreStorage(const std::vector<InteriorData>& saved,
+                        const std::map<uint32_t, std::map<uint8_t, Stack>>& inventories);
 };

@@ -6,22 +6,24 @@
 #include <string>
 #include <variant>
 #include <vector>
-#include "../protocol_types.h"
+
 #include "../position.h"
+#include "../protocol_types.h"
+
 #include "combat_dtos.h"
 #include "interior_dtos.h"
 #include "inventory_dtos.h"
 #include "zone_dtos.h"
 
-struct Color{
+struct Color {
     uint8_t r;
     uint8_t g;
     uint8_t b;
 };
 
-struct PlayerData{
+struct PlayerData {
     std::string characterName;
-    Position pos{0,0};
+    Position pos{0, 0};
     PlayerState state{PlayerState::Idle};
     Direction dir{Direction::None};
     uint16_t hairModel = 0;
@@ -42,7 +44,7 @@ struct ChatMessageData {
     std::string text;
 };
 
-struct PlayerDataLocal : public PlayerData {
+struct PlayerDataLocal: public PlayerData {
     std::map<uint8_t, Stack> items;
     uint8_t cap_inventory = 0;
     uint8_t current_slot = 0;

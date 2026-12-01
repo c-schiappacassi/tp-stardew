@@ -1,9 +1,9 @@
 #pragma once
 
-#include "../listeners/chest_listener.h"
 #include "../../../audio/sound_emitter.h"
+#include "../listeners/chest_listener.h"
 
-class ChestSound : public ChestListener {
+class ChestSound: public ChestListener {
     SoundEmitter& sfx;
 
 public:

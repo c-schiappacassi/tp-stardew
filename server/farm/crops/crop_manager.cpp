@@ -1,16 +1,17 @@
 #include "crop_manager.h"
 
-#include "server_constants.h"
-#include "farm/farm_config.h"
-
+#include <algorithm>
 #include <stdexcept>
 #include <utility>
 
 #include "entities/placement/placement_reservation.h"
+#include "farm/farm_config.h"
 #include "farm/spatial/farm_terrain.h"
 
+#include "server_constants.h"
+
 CropManager::CropManager(const FarmConfig& config):
-    definitions(config.crops), dayLength(config.dayLength) {
+        definitions(config.crops), dayLength(config.dayLength) {
     config.validate();
 }
 
@@ -23,31 +24,35 @@ const std::map<ZoneMap::Cell, std::chrono::milliseconds>& CropManager::getEmptyS
     return emptySoilElapsed;
 }
 
-bool CropManager::restoreEmptySoilElapsed(const Position& position,std::chrono::milliseconds elapsed, const Placement& placement) {
+bool CropManager::restoreEmptySoilElapsed(const Position& position,
+                                          std::chrono::milliseconds elapsed,
+                                          const Placement& placement) {
     const auto cell = placement.cellAt(position);
-    if (!cell || elapsed.count() < 0 || elapsed >= 2 * dayLength) return false;
+    if (!cell || elapsed.count() < 0 || elapsed >= 2 * dayLength)
+        return false;
     const auto it = emptySoilElapsed.find(*cell);
-    if (it == emptySoilElapsed.end()) return false;
+    if (it == emptySoilElapsed.end())
+        return false;
     it->second = elapsed;
     return true;
 }
 
 const CropDefinition* CropManager::findDefinition(CropType type) const {
-    for (const auto& definition : definitions) {
-        if (definition.type == type) {
-            return &definition;
-        }
-    }
-    return nullptr;
+    const auto found =
+            std::find_if(definitions.begin(), definitions.end(),
+                         [type](const auto& definition) { return definition.type == type; });
+    return found != definitions.end() ? &*found : nullptr;
 }
 
 bool CropManager::tillSoil(const Position& position, const FarmTerrain& terrain) {
     const auto& placement = terrain.getSpace();
     const auto cell = placement.cellAt(position);
-    if (!cell || !terrain.isCultivable(position) || !placement.isAvailable(CollisionBox{entity_dimensions::CROP}.at(position))) {
+    if (!cell || !terrain.isCultivable(position) ||
+        !placement.isAvailable(CollisionBox{entity_dimensions::CROP}.at(position))) {
         return false;
     }
-    if (!tilledSoil.insert(*cell).second) return false;
+    if (!tilledSoil.insert(*cell).second)
+        return false;
     emptySoilElapsed.emplace(*cell, std::chrono::milliseconds{0});
     return true;
 }
@@ -58,7 +63,7 @@ bool CropManager::isTilled(const Position& position, const Placement& placement)
 }
 
 bool CropManager::plant(EntityId id, const Position& position, CropType type,
-    Placement& placement) {
+                        Placement& placement) {
     const auto* definition = findDefinition(type);
     const auto cell = placement.cellAt(position);
     if (!definition || id == 0 || placement.contains(id) || !cell || !tilledSoil.contains(*cell) ||
@@ -66,7 +71,8 @@ bool CropManager::plant(EntityId id, const Position& position, CropType type,
         return false;
     }
     Crop crop{id, position, *definition, dayLength};
-    PlacementReservation reservation{placement, id, position, CollisionBox{entity_dimensions::CROP}};
+    PlacementReservation reservation{placement, id, position,
+                                     CollisionBox{entity_dimensions::CROP}};
     if (!reservation.isReserved() || !crops.emplace(id, std::move(crop)).second) {
         return false;
     }
@@ -83,8 +89,7 @@ bool CropManager::water(EntityId id) {
     return it->second.water();
 }
 
-std::optional<FarmProduct> CropManager::harvest(EntityId id, Placement& placement,
-    double luck) {
+std::optional<FarmProduct> CropManager::harvest(EntityId id, Placement& placement, double luck) {
     const auto it = crops.find(id);
     if (it == crops.end()) {
         return std::nullopt;
@@ -92,7 +97,8 @@ std::optional<FarmProduct> CropManager::harvest(EntityId id, Placement& placemen
     auto product = it->second.harvest(luck);
     if (it->second.isHarvested()) {
         const auto cell = placement.cellAt(it->second.getPosition());
-        if (cell) emptySoilElapsed[*cell] = std::chrono::milliseconds{0};
+        if (cell)
+            emptySoilElapsed[*cell] = std::chrono::milliseconds{0};
         placement.release(id);
         crops.erase(it);
     }
@@ -100,7 +106,8 @@ std::optional<FarmProduct> CropManager::harvest(EntityId id, Placement& placemen
 }
 
 void CropManager::update(std::chrono::milliseconds elapsed) {
-    if (elapsed.count() < 0) throw std::invalid_argument(server_constants::NEGATIVE_TIME);
+    if (elapsed.count() < 0)
+        throw std::invalid_argument(server_constants::NEGATIVE_TIME);
     for (auto it = emptySoilElapsed.begin(); it != emptySoilElapsed.end();) {
         if (elapsed >= 2 * dayLength - it->second) {
             tilledSoil.erase(it->first);
@@ -110,13 +117,13 @@ void CropManager::update(std::chrono::milliseconds elapsed) {
             ++it;
         }
     }
-    for (auto& [id, crop] : crops) {
+    for (auto& [id, crop]: crops) {
         crop.update(elapsed);
     }
 }
 
 void CropManager::finishDay() {
-    for (auto& [id, crop] : crops) crop.finishDay();
+    for (auto& [id, crop]: crops) crop.finishDay();
 }
 
 const Crop* CropManager::find(EntityId id) const {
@@ -156,7 +163,8 @@ std::vector<Position> CropManager::tilledPositions(const ZoneMap& map) const {
     return result;
 }
 
-std::vector<std::pair<Position, uint64_t>> CropManager::emptySoilElapsedData(const ZoneMap& map) const {
+std::vector<std::pair<Position, uint64_t>> CropManager::emptySoilElapsedData(
+        const ZoneMap& map) const {
     std::vector<std::pair<Position, uint64_t>> result;
     for (const auto& [cell, elapsed]: emptySoilElapsed) {
         if (const auto base = map.baseAt(cell))

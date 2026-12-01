@@ -2,9 +2,12 @@
 
 #include <map>
 #include <set>
+#include <utility>
 #include <vector>
-#include "crop.h"
+
 #include "entities/placement/placement.h"
+
+#include "crop.h"
 
 class FarmConfig;
 class FarmTerrain;
@@ -38,5 +41,6 @@ public:
     const std::map<EntityId, Crop>& getCrops() const;
     const std::set<ZoneMap::Cell>& getTilledSoil() const;
     const std::map<ZoneMap::Cell, std::chrono::milliseconds>& getEmptySoilElapsed() const;
-    bool restoreEmptySoilElapsed(const Position& position, std::chrono::milliseconds elapsed,const Placement& placement);
+    bool restoreEmptySoilElapsed(const Position& position, std::chrono::milliseconds elapsed,
+                                 const Placement& placement);
 };

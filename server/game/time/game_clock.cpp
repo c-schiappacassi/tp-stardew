@@ -1,8 +1,8 @@
 #include "game_clock.h"
 
-#include "server_constants.h"
-
 #include <stdexcept>
+
+#include "server_constants.h"
 
 GameClock::GameClock(std::chrono::steady_clock::time_point now): previous(now) {}
 

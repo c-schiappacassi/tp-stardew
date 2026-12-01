@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "common/map/map_data.h"
+
 #include "world_map.h"
 
 std::vector<bool> bakedWalkability(const ZoneMap& zone);

@@ -10,7 +10,7 @@
 #include "furniture_utils.h"
 #include "protocol_errors.h"
 
-ClientProtocol::ClientProtocol(Socket&& socket) : base(std::move(socket)) {}
+ClientProtocol::ClientProtocol(Socket&& socket): base(std::move(socket)) {}
 
 
 void ClientProtocol::shutdown() { base.shutdown(); }
@@ -173,7 +173,8 @@ PlayerData ClientProtocol::receivePlayerData() {
     data.hairColor = receiveColor();
     data.pantsColor = receiveColor();
     data.currentZone = static_cast<Zone>(base.receiveUint8());
-    if (data.currentZone > Zone::InsideHouse) throw ProtocolError(PROTOCOL_UNKNOWN_ZONE_MSG);
+    if (data.currentZone > Zone::InsideHouse)
+        throw ProtocolError(PROTOCOL_UNKNOWN_ZONE_MSG);
     if (data.currentZone == Zone::Dungeon) {
         data.dungeonLevel = base.receiveUint8();
     }
@@ -187,7 +188,8 @@ PlayerData ClientProtocol::receivePlayerData() {
         data.interior = inside;
     }
     const uint16_t heldItem = base.receiveUint16();
-    if (heldItem != 0) data.heldItem = static_cast<ItemId>(heldItem);
+    if (heldItem != 0)
+        data.heldItem = static_cast<ItemId>(heldItem);
     data.health = base.receiveUint16();
     data.maxHealth = base.receiveUint16();
     return data;
@@ -314,23 +316,38 @@ InteriorData ClientProtocol::receiveInteriorData() {
 
 ZoneData ClientProtocol::receiveZoneData(Zone currentZone) {
     switch (currentZone) {
-        case Zone::Dungeon: return ZoneData{receiveMineData()};
-        case Zone::Farm:    return ZoneData{receiveFarmData()};
-        case Zone::Town:    return ZoneData{std::monostate{}};
-        case Zone::InsideHouse: return ZoneData{receiveInteriorData()};
+        case Zone::Dungeon:
+            return ZoneData{receiveMineData()};
+        case Zone::Farm:
+            return ZoneData{receiveFarmData()};
+        case Zone::Town:
+            return ZoneData{std::monostate{}};
+        case Zone::InsideHouse:
+            return ZoneData{receiveInteriorData()};
     }
     throw ProtocolError(PROTOCOL_UNKNOWN_ZONEDATA_MSG);
 }
 
 // SENDERS
 
+// cppcheck-suppress functionStatic
 void ClientProtocol::send(const CommandDTO& dto) {
     switch (dto.type()) {
-        case MessageType::CreateGame: send(static_cast<const CreateGameDTO&>(dto)); break;
-        case MessageType::JoinGame: send(static_cast<const JoinGameDTO&>(dto)); break;
-        case MessageType::ResumeGame: send(static_cast<const ResumeGameDTO&>(dto)); break;
-        case MessageType::Move: send(static_cast<const MoveDTO&>(dto)); break;
-        case MessageType::Interact: send(static_cast<const InteractDTO&>(dto)); break;
+        case MessageType::CreateGame:
+            send(static_cast<const CreateGameDTO&>(dto));
+            break;
+        case MessageType::JoinGame:
+            send(static_cast<const JoinGameDTO&>(dto));
+            break;
+        case MessageType::ResumeGame:
+            send(static_cast<const ResumeGameDTO&>(dto));
+            break;
+        case MessageType::Move:
+            send(static_cast<const MoveDTO&>(dto));
+            break;
+        case MessageType::Interact:
+            send(static_cast<const InteractDTO&>(dto));
+            break;
         case MessageType::ItemTransfer:
             send(static_cast<const ItemTransferDTO&>(dto));
             break;
@@ -340,17 +357,38 @@ void ClientProtocol::send(const CommandDTO& dto) {
         case MessageType::CloseChest:
             send(static_cast<const CloseChestDTO&>(dto));
             break;
-        case MessageType::DayOk:send(static_cast<const DayOkDTO&>(dto));break;
-        case MessageType::DayCancel:send(static_cast<const DayCancelDTO&>(dto));break;
-        case MessageType::Donate: send(static_cast<const DonateDTO&>(dto)); break;
-        case MessageType::Chat: send(static_cast<const ChatDTO&>(dto)); break;
-        case MessageType::UseItem: send(static_cast<const UseItemDTO&>(dto)); break;
-        case MessageType::MultiplayerCode: send(static_cast<const RequestMultiplayerCodeDTO&>(dto)); break;
-        case MessageType::ExitGame: send(static_cast<const DisconnectDTO&>(dto)); break;
-        case MessageType::SelectSlot: send(static_cast<const SelectSlotDTO&>(dto)); break;
-        case MessageType::ListGames: send(static_cast<const ListGamesDTO&>(dto)); break;
-        case MessageType::CheckCode: send(static_cast<const CheckCodeDTO&>(dto)); break;
-        default: throw std::invalid_argument("ClientProtocol: unsupported command");
+        case MessageType::DayOk:
+            send(static_cast<const DayOkDTO&>(dto));
+            break;
+        case MessageType::DayCancel:
+            send(static_cast<const DayCancelDTO&>(dto));
+            break;
+        case MessageType::Donate:
+            send(static_cast<const DonateDTO&>(dto));
+            break;
+        case MessageType::Chat:
+            send(static_cast<const ChatDTO&>(dto));
+            break;
+        case MessageType::UseItem:
+            send(static_cast<const UseItemDTO&>(dto));
+            break;
+        case MessageType::MultiplayerCode:
+            send(static_cast<const RequestMultiplayerCodeDTO&>(dto));
+            break;
+        case MessageType::ExitGame:
+            send(static_cast<const DisconnectDTO&>(dto));
+            break;
+        case MessageType::SelectSlot:
+            send(static_cast<const SelectSlotDTO&>(dto));
+            break;
+        case MessageType::ListGames:
+            send(static_cast<const ListGamesDTO&>(dto));
+            break;
+        case MessageType::CheckCode:
+            send(static_cast<const CheckCodeDTO&>(dto));
+            break;
+        default:
+            throw std::invalid_argument("ClientProtocol: unsupported command");
     }
 }
 
@@ -514,7 +552,9 @@ std::optional<OpenChestData> ClientProtocol::receiveOpenChest() {
     for (uint8_t i = 0; i < count; ++i) {
         const auto slot = base.receiveUint8();
         const auto stack = receiveStack();
-        if (slot >= chest.capacity || stack.quantity == 0 || stack.quantity > INVENTORY_STACK_LIMIT || stack.qual > Quality::Perfect || !chest.items.emplace(slot, stack).second) {
+        if (slot >= chest.capacity || stack.quantity == 0 ||
+            stack.quantity > INVENTORY_STACK_LIMIT || stack.qual > Quality::Perfect ||
+            !chest.items.emplace(slot, stack).second) {
             throw ProtocolError(PROTOCOL_INVALID_CHEST_SLOT_MSG);
         }
     }
@@ -586,17 +626,20 @@ void ClientProtocol::recv(qtStatus& status) {
 NpcData ClientProtocol::receiveNpcData() {
     const Position pos = receivePosition();
     const auto id = static_cast<NpcId>(base.receiveUint8());
-    if (id > NpcId::Clint) throw ProtocolError(PROTOCOL_UNKNOWN_NPC_MSG);
+    if (id > NpcId::Clint)
+        throw ProtocolError(PROTOCOL_UNKNOWN_NPC_MSG);
     return NpcData{pos, id};
 }
 
 InteriorBackgroundData ClientProtocol::receiveInteriorBackground() {
     const Position pos = receivePosition();
     const auto id = static_cast<InteriorId>(base.receiveUint8());
-    if (id > InteriorId::ComunityCenter) throw ProtocolError(PROTOCOL_UNKNOWN_INTERIOR_MSG);
+    if (id > InteriorId::ComunityCenter)
+        throw ProtocolError(PROTOCOL_UNKNOWN_INTERIOR_MSG);
 
     InteriorBackgroundData interior{pos, id, std::nullopt};
-    if (base.receiveUint8() != 0) interior.npc = receiveNpcData();
+    if (base.receiveUint8() != 0)
+        interior.npc = receiveNpcData();
     return interior;
 }
 
@@ -604,19 +647,20 @@ BackgroundData ClientProtocol::receiveBackgroundData() {
     BackgroundData bg;
 
     const uint32_t nFloor = base.receiveUint32();
-    if (nFloor > PROTOCOL_MAX_FLOOR) throw ProtocolError(PROTOCOL_FLOOR_TOO_LARGE_MSG);
+    if (nFloor > PROTOCOL_MAX_FLOOR)
+        throw ProtocolError(PROTOCOL_FLOOR_TOO_LARGE_MSG);
     bg.floor.reserve(nFloor);
     for (uint32_t i = 0; i < nFloor; ++i) {
         TileData t;
         t.pos = receivePosition();
-        t.id  = static_cast<TileTextureId>(base.receiveUint8());
+        t.id = static_cast<TileTextureId>(base.receiveUint8());
         bg.floor.push_back(t);
     }
     uint16_t n = base.receiveUint16();
     for (uint16_t i = 0; i < n; ++i) {
         DecorData d;
         d.pos = receivePosition();
-        d.id  = static_cast<DecorId>(base.receiveUint8());
+        d.id = static_cast<DecorId>(base.receiveUint8());
         bg.decor.push_back(d);
     }
     n = base.receiveUint16();
@@ -634,14 +678,14 @@ BackgroundData ClientProtocol::receiveBackgroundData() {
     for (uint16_t i = 0; i < n; ++i) {
         BuildingData b;
         b.pos = receivePosition();
-        b.id  = static_cast<BuildingId>(base.receiveUint8());
+        b.id = static_cast<BuildingId>(base.receiveUint8());
         bg.buildings.push_back(b);
     }
     n = base.receiveUint16();
     for (uint16_t i = 0; i < n; ++i) {
         StaticFurnitureData f;
         f.pos = receivePosition();
-        f.id  = static_cast<FurnitureId>(base.receiveUint8());
+        f.id = static_cast<FurnitureId>(base.receiveUint8());
         f.dir = static_cast<Direction>(base.receiveUint8());
         bg.furniture.push_back(f);
     }
@@ -656,7 +700,8 @@ BackgroundData ClientProtocol::receiveBackgroundData() {
         }
         bg.portals.push_back(portal);
     }
-    if (base.receiveUint8() != 0) bg.interior = receiveInteriorBackground();
+    if (base.receiveUint8() != 0)
+        bg.interior = receiveInteriorBackground();
     return bg;
 }
 
@@ -669,10 +714,9 @@ void ClientProtocol::recv(ConstMapData& map) {
     map.farm_houses.clear();
     for (uint8_t i = 0; i < n; ++i) map.farm_houses.push_back(receiveBackgroundData());
     map.pierres = receiveBackgroundData();
-    map.robins  = receiveBackgroundData();
-    map.clints  = receiveBackgroundData();
+    map.robins = receiveBackgroundData();
+    map.clints = receiveBackgroundData();
     map.marnies = receiveBackgroundData();
     map.community_center = receiveBackgroundData();
-    map.town    = receiveBackgroundData();
+    map.town = receiveBackgroundData();
 }
-

@@ -2,7 +2,6 @@
 #include <cstdint>
 
 enum class MessageType : uint8_t {
-
     CreateGame = 0x01,
     JoinGame = 0x02,
     ListGames = 0x03,
@@ -34,10 +33,7 @@ enum class MessageType : uint8_t {
     CommunityState = 0x88,
 };
 
-enum class StatusCode : uint8_t { 
-    Ok = 0, 
-    Error = 1 
-};
+enum class StatusCode : uint8_t { Ok = 0, Error = 1 };
 
 enum class CommunityBundle : uint8_t { Crops, Metals, Animals, Combat, Money };
 enum class MarketDiscount : uint8_t { None, Pending, Active };
@@ -56,13 +52,7 @@ enum class CommunityDonationError : uint8_t {
     InvalidSlot
 };
 
-enum class Direction : uint8_t {
-    None = 0,
-    Up = 1,
-    Down = 2,
-    Left = 3,
-    Right = 4
-};
+enum class Direction : uint8_t { None = 0, Up = 1, Down = 2, Left = 3, Right = 4 };
 
 enum class Zone : uint8_t {
     Farm = 0,
@@ -112,33 +102,20 @@ enum class TrapType : uint8_t { Spikes = 0, WallFlame = 1 };
 enum class TrapState : uint8_t { Inactive = 0, Warning = 1, Active = 2 };
 
 // PLANTS
-enum class CropType : uint8_t {
-    Strawberry = 0,
-    Scallion = 1,
-    Potato = 2,
-    Pumpkin = 3
-};
+enum class CropType : uint8_t { Strawberry = 0, Scallion = 1, Potato = 2, Pumpkin = 3 };
 
-enum class CropState : uint8_t {
-    JustPlanted,
-    Sprouting,
-    Growing,
-    Ready
-};
+enum class CropState : uint8_t { JustPlanted, Sprouting, Growing, Ready };
 
 enum class Quality : uint8_t {
     None = 0,
-    Base = 1,       // x1
-    Good = 2,       // x1.25
-    Excellent = 3,  // x2
-    Incredible = 4, // x4
-    Perfect = 5     // x8
+    Base = 1,        // x1
+    Good = 2,        // x1.25
+    Excellent = 3,   // x2
+    Incredible = 4,  // x4
+    Perfect = 5      // x8
 };
 
-enum class LootKind : uint8_t {
-    Item = 0,
-    Gold = 1
-};
+enum class LootKind : uint8_t { Item = 0, Gold = 1 };
 
 // ANIMALS
 enum class AnimalType : uint8_t {
@@ -156,22 +133,14 @@ enum class AnimalState : uint8_t {
 };
 
 // ROCKS
-enum class ResourceType : uint8_t {
-    CoalRock,
-    LapisRock,
-    SilverRock,
-    GoldRock
-};
+enum class ResourceType : uint8_t { CoalRock, LapisRock, SilverRock, GoldRock };
 
 enum class ResourceState : uint8_t {
     Intact = 0,
     Broken = 1,
 };
 
-enum class MineralState : uint8_t {
-    Intact = 0,
-    Broken = 1
-};
+enum class MineralState : uint8_t { Intact = 0, Broken = 1 };
 
 // ITEMS
 enum class ItemId : uint16_t {
@@ -226,9 +195,7 @@ enum class ItemId : uint16_t {
     BrownArmCouch,
 };
 
-enum class EmoteId : uint16_t {
-    Alert
-};
+enum class EmoteId : uint16_t { Alert };
 
 // CHEATS
 enum class CheatType : uint8_t {
@@ -239,7 +206,7 @@ enum class CheatType : uint8_t {
     NextLevel = 5,
 };
 
-enum class TileTextureId : uint8_t{
+enum class TileTextureId : uint8_t {
     Grass,
     Dirt,
     StoneCliftTop,
@@ -273,7 +240,7 @@ enum class TileTextureId : uint8_t{
     DungeonInnerCornerTopLeft,
 };
 
-enum class FramePieceId : uint8_t{
+enum class FramePieceId : uint8_t {
     StoneCliftTop,
     StoneCliftTopLeftCorner,
     StoneCliftDropRight,
@@ -296,7 +263,7 @@ enum class FramePieceId : uint8_t{
     DungeonTopWallEndLeft,
 };
 
-enum class DecorId : uint8_t{
+enum class DecorId : uint8_t {
     MapleTree,
     PineTree,
     MushroomTree,
@@ -354,13 +321,13 @@ enum class DecorId : uint8_t{
     SignPost,
 };
 
-enum class PortalId : uint8_t{
+enum class PortalId : uint8_t {
     FarmToMine,
     ToNextLevel,
     MineToFarm,
 };
 
-enum class FurnitureId : uint8_t{
+enum class FurnitureId : uint8_t {
     Chair,
     Table,
     Bed,
@@ -398,7 +365,7 @@ enum class FurnitureId : uint8_t{
     RobinPlantTable,
 };
 
-enum class BuildingId : uint8_t{
+enum class BuildingId : uint8_t {
     FarmHouse,
     StoneCabin,
     WoodCabin,
@@ -410,7 +377,7 @@ enum class BuildingId : uint8_t{
     ComunityCenter,
 };
 
-enum class InteriorId : uint8_t{
+enum class InteriorId : uint8_t {
     PlayerHouse,
     MarniesShop,
     PierresShop,
@@ -419,7 +386,7 @@ enum class InteriorId : uint8_t{
     ComunityCenter,
 };
 
-enum class NpcId : uint8_t{
+enum class NpcId : uint8_t {
     Marnie,
     Pierre,
     Robin,

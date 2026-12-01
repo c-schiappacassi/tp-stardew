@@ -1,11 +1,11 @@
 #pragma once
 
-#include "../listeners/tool_listener.h"
 #include "../../../audio/sound_emitter.h"
+#include "../listeners/tool_listener.h"
 
 #include "protocol_types.h"
 
-class SwordSwingSound : public ToolListener {
+class SwordSwingSound: public ToolListener {
     SoundEmitter& sfx;
 
 public:

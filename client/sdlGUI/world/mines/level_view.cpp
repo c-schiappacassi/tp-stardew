@@ -1,6 +1,12 @@
 #include "level_view.h"
 
-LevelView::LevelView(uint8_t number, const BackgroundData& data, AssetManager& assets) : BackgroundZoneView(data, assets), number(number), stairs_up(Position(0, 0)), stairs_down(Position(0, 0)) {}
+#include <vector>
+
+LevelView::LevelView(uint8_t number, const BackgroundData& data, AssetManager& assets):
+        BackgroundZoneView(data, assets),
+        number(number),
+        stairs_up(Position(0, 0)),
+        stairs_down(Position(0, 0)) {}
 
 void LevelView::update(const LevelData& level) {
     sync_views(ores, level.minerals, [](const MineralData& d) { return d.id; });
@@ -16,5 +22,5 @@ void LevelView::collect_entities(const RenderInfo& ctx, std::vector<Drawable>& o
     collect_from(ctx, enemies, out, tie);
     collect_from(ctx, traps, out, tie);
     collect_from(ctx, projectiles, out, tie);
-    furniture.collect(ctx, out,tie);
+    furniture.collect(ctx, out, tie);
 }

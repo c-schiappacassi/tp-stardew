@@ -9,22 +9,24 @@
 #include "../../world/hud/volume_view.h"
 
 namespace {
-    constexpr std::size_t MUSIC_ROW = 0;
-    constexpr std::size_t SFX_ROW = 1;
-    constexpr std::size_t ROW_COUNT = 2;
+constexpr std::size_t MUSIC_ROW = 0;
+constexpr std::size_t SFX_ROW = 1;
+constexpr std::size_t ROW_COUNT = 2;
 
-    const std::set<Key> CLOSE_KEYS{Key::V, Key::Escape, Key::Enter};
+const std::set<Key> CLOSE_KEYS{Key::V, Key::Escape, Key::Enter};
 
-    const std::map<Key, std::size_t> ROW_KEYS{
+const std::map<Key, std::size_t> ROW_KEYS{
         {Key::Up, MUSIC_ROW},
         {Key::Down, SFX_ROW},
-    };
+};
 
-    const std::map<Key, int> STEP_KEYS{
-        {Key::Left, -1}, {Key::Minus, -1},
-        {Key::Right, +1}, {Key::Plus, +1},
-    };
-}
+const std::map<Key, int> STEP_KEYS{
+        {Key::Left, -1},
+        {Key::Minus, -1},
+        {Key::Right, +1},
+        {Key::Plus, +1},
+};
+}  // namespace
 
 VolumeLayer::VolumeLayer(Audio& audio_): audio(audio_) {}
 
@@ -34,7 +36,8 @@ int VolumeLayer::level_of(std::size_t row) const {
 
 void VolumeLayer::adjust(std::size_t row, int delta) {
     const int next = std::clamp(level_of(row) + delta, 0, audio_volumes::MAX_LEVEL);
-    if (next == level_of(row)) return;
+    if (next == level_of(row))
+        return;
     if (row == MUSIC_ROW) {
         audio.set_music_level(next);
     } else {

@@ -6,14 +6,15 @@
 #include <optional>
 #include <vector>
 
+#include "dtos/map_dtos.h"
 #include "effects/triggers/zone_trigger.h"
+
+#include "drawable.h"
 #include "protocol_types.h"
 #include "zone_view.h"
-#include "dtos/map_dtos.h"
-#include "drawable.h"
 
 
-class MapView : public ZoneView {
+class MapView: public ZoneView {
 private:
     Zone current = Zone::Farm;
     uint16_t current_time;

@@ -1,17 +1,18 @@
 #include "main_window.h"
 
-#include <QStackedWidget>
 #include <QApplication>
 #include <QMessageBox>
+#include <QStackedWidget>
 
-#include "qt/screens/start_menu_screen.h"
-#include "qt/screens/username_screen.h"
+#include "qt/qt_constants.h"
+#include "qt/screens/join_character_screen.h"
 #include "qt/screens/join_screen.h"
 #include "qt/screens/load_screen.h"
 #include "qt/screens/new_game_screen.h"
-#include "qt/screens/join_character_screen.h"
+#include "qt/screens/start_menu_screen.h"
+#include "qt/screens/username_screen.h"
+
 #include "network.h"
-#include "qt/qt_constants.h"
 
 namespace {
 template <typename Dto>
@@ -23,13 +24,16 @@ void fillCharacter(Dto& dto, const CharacterScreen& screen) {
     dto.hairColor = screen.hairColor();
     dto.pantsColor = screen.pantsColor();
 }
-}
+}  // namespace
 
-MainWindow::MainWindow(NetworkManager& net, QWidget *parent) : QMainWindow(parent), stack(new QStackedWidget(this)), net(net) {
+MainWindow::MainWindow(NetworkManager& net, QWidget* parent):
+        QMainWindow(parent), stack(new QStackedWidget(this)), net(net) {
     setWindowTitle("Stardew Valley");
     setMinimumSize(1600, 900);
     resize(1920, 1200);
-    setStyleSheet(QString("MainWindow { border-image: url(\"%1day_sky.png\") 0 0 0 0 stretch stretch; }").arg(MENUS_PATH));
+    setStyleSheet(
+            QString("MainWindow { border-image: url(\"%1day_sky.png\") 0 0 0 0 stretch stretch; }")
+                    .arg(MENUS_PATH));
     setCentralWidget(stack);
 
     UsernameScreen* usernameScreen = new UsernameScreen(this);
@@ -54,25 +58,26 @@ MainWindow::MainWindow(NetworkManager& net, QWidget *parent) : QMainWindow(paren
 }
 
 void MainWindow::wireUsername(UsernameScreen* usernameScreen, StartMenuScreen* startMenu) {
-    connect(usernameScreen, &UsernameScreen::usernameConfirmed, this, [this, usernameScreen, startMenu](const QString& name) {
-        const std::string user = name.toStdString();
-        const qtStatus reply = sendQt(ListGamesDTO(user));
-        if (reply.status == StatusCode::Ok) {
-            username = user;
-            games = reply.games;
-            stack->setCurrentWidget(startMenu);
-        } else {
-            usernameScreen->showError(QString::fromStdString(reply.errorMsg));
-        }
-    });
+    connect(usernameScreen, &UsernameScreen::usernameConfirmed, this,
+            [this, usernameScreen, startMenu](const QString& name) {
+                const std::string user = name.toStdString();
+                const qtStatus reply = sendQt(ListGamesDTO(user));
+                if (reply.status == StatusCode::Ok) {
+                    username = user;
+                    games = reply.games;
+                    stack->setCurrentWidget(startMenu);
+                } else {
+                    usernameScreen->showError(QString::fromStdString(reply.errorMsg));
+                }
+            });
 }
 
-void MainWindow::wireStartMenu(StartMenuScreen* startMenu, JoinScreen* joinScreen, LoadScreen* loadScreen, NewGameScreen* newGameScreen) {
+void MainWindow::wireStartMenu(StartMenuScreen* startMenu, JoinScreen* joinScreen,
+                               LoadScreen* loadScreen, NewGameScreen* newGameScreen) {
     connect(startMenu, &StartMenuScreen::exitRequested, this, &QWidget::close);
 
-    connect(startMenu, &StartMenuScreen::joinGameRequested, this, [this, joinScreen]() {
-        stack->setCurrentWidget(joinScreen);
-    });
+    connect(startMenu, &StartMenuScreen::joinGameRequested, this,
+            [this, joinScreen]() { stack->setCurrentWidget(joinScreen); });
 
     connect(startMenu, &StartMenuScreen::loadGameRequested, this, [this, loadScreen]() {
         const qtStatus reply = sendQt(ListGamesDTO(username));
@@ -85,44 +90,44 @@ void MainWindow::wireStartMenu(StartMenuScreen* startMenu, JoinScreen* joinScree
         stack->setCurrentWidget(loadScreen);
     });
 
-    connect(startMenu, &StartMenuScreen::newGameRequested, this, [this, newGameScreen]() {
-        stack->setCurrentWidget(newGameScreen);
-    });
+    connect(startMenu, &StartMenuScreen::newGameRequested, this,
+            [this, newGameScreen]() { stack->setCurrentWidget(newGameScreen); });
 }
 
-void MainWindow::wireJoin(JoinScreen* joinScreen, JoinCharacterScreen* joinCharacterScreen, StartMenuScreen* startMenu) {
-    connect(joinScreen, &JoinScreen::joinRequested, this, [this, joinScreen, joinCharacterScreen](const QString& code) {
-        CheckCodeDTO dto(username);
-        dto.code = code.toStdString();
-        const qtStatus reply = sendQt(dto);
-        if (reply.status == StatusCode::Ok) {
-            joinCode = dto.code;
-            stack->setCurrentWidget(joinCharacterScreen);
-        } else {
-            joinScreen->showError(QString::fromStdString(reply.errorMsg));
-        }
-    });
+void MainWindow::wireJoin(JoinScreen* joinScreen, JoinCharacterScreen* joinCharacterScreen,
+                          StartMenuScreen* startMenu) {
+    connect(joinScreen, &JoinScreen::joinRequested, this,
+            [this, joinScreen, joinCharacterScreen](const QString& code) {
+                CheckCodeDTO dto(username);
+                dto.code = code.toStdString();
+                const qtStatus reply = sendQt(dto);
+                if (reply.status == StatusCode::Ok) {
+                    joinCode = dto.code;
+                    stack->setCurrentWidget(joinCharacterScreen);
+                } else {
+                    joinScreen->showError(QString::fromStdString(reply.errorMsg));
+                }
+            });
 
-    connect(joinCharacterScreen, &JoinCharacterScreen::confirmed, this, [this, joinCharacterScreen]() {
-        JoinGameDTO dto(username);
-        fillCharacter(dto, *joinCharacterScreen);
-        dto.code = joinCode;
+    connect(joinCharacterScreen, &JoinCharacterScreen::confirmed, this,
+            [this, joinCharacterScreen]() {
+                JoinGameDTO dto(username);
+                fillCharacter(dto, *joinCharacterScreen);
+                dto.code = joinCode;
 
-        const ServerStatus reply = send(dto);
-        if (reply.status == StatusCode::Ok) {
-            enterGame(reply);
-        } else {
-            joinCharacterScreen->showError(QString::fromStdString(reply.errorMsg));
-        }
-    });
+                const ServerStatus reply = send(dto);
+                if (reply.status == StatusCode::Ok) {
+                    enterGame(reply);
+                } else {
+                    joinCharacterScreen->showError(QString::fromStdString(reply.errorMsg));
+                }
+            });
 
-    connect(joinCharacterScreen, &JoinCharacterScreen::backRequested, this, [this, joinScreen]() {
-        stack->setCurrentWidget(joinScreen);
-    });
+    connect(joinCharacterScreen, &JoinCharacterScreen::backRequested, this,
+            [this, joinScreen]() { stack->setCurrentWidget(joinScreen); });
 
-    connect(joinScreen, &JoinScreen::backRequested, this, [this, startMenu]() {
-        stack->setCurrentWidget(startMenu);
-    });
+    connect(joinScreen, &JoinScreen::backRequested, this,
+            [this, startMenu]() { stack->setCurrentWidget(startMenu); });
 }
 
 void MainWindow::wireLoad(LoadScreen* loadScreen, StartMenuScreen* startMenu) {
@@ -137,15 +142,13 @@ void MainWindow::wireLoad(LoadScreen* loadScreen, StartMenuScreen* startMenu) {
         }
     });
 
-    connect(loadScreen, &LoadScreen::backRequested, this, [this, startMenu]() {
-        stack->setCurrentWidget(startMenu);
-    });
+    connect(loadScreen, &LoadScreen::backRequested, this,
+            [this, startMenu]() { stack->setCurrentWidget(startMenu); });
 }
 
 void MainWindow::wireNewGame(NewGameScreen* newGameScreen, StartMenuScreen* startMenu) {
-    connect(newGameScreen, &NewGameScreen::backRequested, this, [this, startMenu]() {
-        stack->setCurrentWidget(startMenu);
-    });
+    connect(newGameScreen, &NewGameScreen::backRequested, this,
+            [this, startMenu]() { stack->setCurrentWidget(startMenu); });
 
     connect(newGameScreen, &NewGameScreen::confirmed, this, [this, newGameScreen]() {
         CreateGameDTO dto(username);

@@ -41,10 +41,12 @@ private:
 
     static void draw_line(const UiBox& row, const Line& line);
 
-    static std::size_t draw_messages(const RenderInfo& ctx, const UiBox& log, int w, std::size_t visible, std::size_t scroll);
+    static std::size_t draw_messages(const RenderInfo& ctx, const UiBox& log, int w,
+                                     std::size_t visible, std::size_t scroll);
 
     static void draw_input(const UiBox& box, int w, const std::string& input);
 
 public:
-    std::size_t draw(const RenderInfo& ctx, const std::string& input, bool typing, std::size_t scroll) const;
+    static std::size_t draw(const RenderInfo& ctx, const std::string& input, bool typing,
+                            std::size_t scroll);
 };

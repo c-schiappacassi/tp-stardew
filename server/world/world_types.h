@@ -6,13 +6,13 @@
 #include <vector>
 
 #include "chests/chest_types.h"
-
 #include "dtos/interior_dtos.h"
 #include "dtos/map_dtos.h"
+#include "world/zone_map.h"
+
 #include "game_time.h"
 #include "position.h"
 #include "protocol_types.h"
-#include "world/zone_map.h"
 
 // Location & Portals
 struct WorldLocation {

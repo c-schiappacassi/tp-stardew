@@ -5,9 +5,10 @@
 
 #include "dtos/interior_dtos.h"
 #include "dtos/player_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
+
 #include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
 
 class PlayerLocation {
 private:
@@ -17,7 +18,6 @@ private:
     std::optional<InteriorLocation> interior;
 
 public:
-
     explicit PlayerLocation(const PlayerData& data);
 
     const Position& getPosition() const;

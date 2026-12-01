@@ -2,11 +2,10 @@
 #include <sys/socket.h>
 
 #include "liberror.h"
-#include "protocol_base.h"
-
 #include "message_buffer.h"
-#include "protocol_errors.h"
+#include "protocol_base.h"
 #include "protocol_connection.h"
+#include "protocol_errors.h"
 
 TEST(BufferProtocolTest, NetworkByteOrder) {
     MessageBuffer buffer;

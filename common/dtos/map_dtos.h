@@ -3,22 +3,23 @@
 #include <cstdint>
 #include <optional>
 #include <vector>
-#include "../protocol_types.h"
+
 #include "../position.h"
+#include "../protocol_types.h"
 
 struct TileData {
-    Position pos{0,0};
+    Position pos{0, 0};
     TileTextureId id = TileTextureId::Grass;
 };
 
 struct StaticFurnitureData {
-    Position pos{0,0};
+    Position pos{0, 0};
     FurnitureId id = FurnitureId::Chair;
     Direction dir = Direction::None;
 };
 
 struct DecorData {
-    Position pos{0,0};
+    Position pos{0, 0};
     DecorId id = DecorId::MapleTree;
 };
 
@@ -28,7 +29,7 @@ struct FramePieceData {
 };
 
 struct BuildingData {
-    Position pos{0,0};
+    Position pos{0, 0};
     BuildingId id = BuildingId::FarmHouse;
 };
 
@@ -37,19 +38,18 @@ struct PortalData {
     PortalId id = PortalId::FarmToMine;
 };
 
-struct NpcData{
-    Position pos{0,0};
+struct NpcData {
+    Position pos{0, 0};
     NpcId id = NpcId::Marnie;
 };
 
-struct InteriorBackgroundData
-{
-    Position pos{0,0};
+struct InteriorBackgroundData {
+    Position pos{0, 0};
     InteriorId interior_id = InteriorId::PlayerHouse;
     std::optional<NpcData> npc;
 };
 
-struct BackgroundData{
+struct BackgroundData {
     std::vector<TileData> floor;
     std::vector<DecorData> decor;
     std::vector<FramePieceData> frame;
@@ -59,7 +59,7 @@ struct BackgroundData{
     std::optional<InteriorBackgroundData> interior;
 };
 
-struct ConstMapData{
+struct ConstMapData {
     BackgroundData farm;
     std::vector<BackgroundData> levels;
     std::vector<BackgroundData> farm_houses;

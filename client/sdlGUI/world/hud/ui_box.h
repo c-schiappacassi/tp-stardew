@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <optional>
 #include <string>
 #include <type_traits>
@@ -10,6 +11,7 @@
 #include "../../draw_helpers.h"
 #include "../../render_info.h"
 #include "../../sprite.h"
+
 #include "chat_pixel_font.h"
 #include "pixel_font.h"
 
@@ -26,17 +28,20 @@ class PixelFont {
 public:
     static int width(const std::string& t, int px);
     static int height(int px);
-    static void draw(const RenderInfo& ctx, const std::string& t, int x, int y, int px, const SDL_Color& c);
+    static void draw(const RenderInfo& ctx, const std::string& t, int x, int y, int px,
+                     const SDL_Color& c);
 };
 
 class ChatFont {
 public:
     static int width(const std::string& t, int px);
     static int height(int px);
-    static void draw(const RenderInfo& ctx, const std::string& t, int x, int y, int px, const SDL_Color& c);
+    static void draw(const RenderInfo& ctx, const std::string& t, int x, int y, int px,
+                     const SDL_Color& c);
 };
 
-SDL2pp::Rect anchored_rect(const SDL2pp::Rect& area, int w, int h, Anchor a, int mx = 0, int my = 0);
+SDL2pp::Rect anchored_rect(const SDL2pp::Rect& area, int w, int h, Anchor a, int mx = 0,
+                           int my = 0);
 
 class UiBox {
 private:
@@ -44,9 +49,12 @@ private:
     SDL2pp::Rect rect;
     int unit;
 
-    template <class S> const Sprite& sprite_ref(const S& s) const {
-        if constexpr (std::is_same_v<S, Sprite>) return s;
-        else return ctx.assets.get_sprite(s);
+    template <class S>
+    const Sprite& sprite_ref(const S& s) const {
+        if constexpr (std::is_same_v<S, Sprite>)
+            return s;
+        else
+            return ctx.assets.get_sprite(s);
     }
     UiBox scaled_to(const Sprite& s, bool cover, const DrawOpts& opts) const;
 
@@ -63,12 +71,25 @@ public:
 
     void fill(const SDL_Color& c) const;
 
-    template <class S> void blit(const S& s, const DrawOpts& opts = {}) const { sprite_ref(s).blit(ctx, rect, opts); }
-    template <class S> UiBox fit(const S& s, const DrawOpts& opts = {}) const { return scaled_to(sprite_ref(s), false, opts); }
-    template <class S> UiBox cover(const S& s, const DrawOpts& opts = {}) const { return scaled_to(sprite_ref(s), true, opts); }
-    template <class S> void frame(const S& s, int corner, int k = 1) const { sprite_ref(s).draw_box(ctx, rect, corner, unit * k); }
     template <class S>
-    UiBox sprite(const S& s, int k, Anchor a = Anchor::Center, int mx = 0, int my = 0, const DrawOpts& opts = {}) const {
+    void blit(const S& s, const DrawOpts& opts = {}) const {
+        sprite_ref(s).blit(ctx, rect, opts);
+    }
+    template <class S>
+    UiBox fit(const S& s, const DrawOpts& opts = {}) const {
+        return scaled_to(sprite_ref(s), false, opts);
+    }
+    template <class S>
+    UiBox cover(const S& s, const DrawOpts& opts = {}) const {
+        return scaled_to(sprite_ref(s), true, opts);
+    }
+    template <class S>
+    void frame(const S& s, int corner, int k = 1) const {
+        sprite_ref(s).draw_box(ctx, rect, corner, unit * k);
+    }
+    template <class S>
+    UiBox sprite(const S& s, int k, Anchor a = Anchor::Center, int mx = 0, int my = 0,
+                 const DrawOpts& opts = {}) const {
         const Sprite& spr = sprite_ref(s);
         const UiBox box = place(spr.get_width() * k, spr.get_height() * k, a, mx, my);
         spr.blit(ctx, box.rect, opts);
@@ -76,12 +97,16 @@ public:
     }
 
     template <class Font = PixelFont>
-    void text(const std::string& t, const TextStyle& style, Anchor a = Anchor::Center, int mx = 0, int my = 0) const {
-        if (t.empty()) return;
+    void text(const std::string& t, const TextStyle& style, Anchor a = Anchor::Center, int mx = 0,
+              int my = 0) const {
+        if (t.empty())
+            return;
         const int px = style.size * unit;
-        const SDL2pp::Rect r = anchored_rect(rect, Font::width(t, px), Font::height(px), a, mx * unit, my * unit);
+        const SDL2pp::Rect r =
+                anchored_rect(rect, Font::width(t, px), Font::height(px), a, mx * unit, my * unit);
         if (style.shadow) {
-            const int d = style.shadow_offset > 0 ? style.shadow_offset * unit : std::max(1, px / 2);
+            const int d =
+                    style.shadow_offset > 0 ? style.shadow_offset * unit : std::max(1, px / 2);
             Font::draw(ctx, t, r.x + d, r.y + d, px, *style.shadow);
         }
         Font::draw(ctx, t, r.x, r.y, px, style.color);

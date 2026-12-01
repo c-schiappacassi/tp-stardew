@@ -1,5 +1,7 @@
 #pragma once
 
+#include <map>
+
 #include "entities/entity_id.h"
 #include "inventory/inventory.h"
 #include "queries/chest_snapshot.h"

@@ -1,17 +1,16 @@
-#ifndef ZONE_CANVAS_H
-#define ZONE_CANVAS_H
-
-#include <optional>
+#pragma once
 
 #include <QGraphicsView>
+#include <optional>
 
 #include "../model/zone_map.h"
+
 #include "sprites.h"
 
 class QGraphicsPixmapItem;
 class QGraphicsRectItem;
 
-class ZoneCanvas : public QGraphicsView {
+class ZoneCanvas: public QGraphicsView {
     Q_OBJECT
 
 public:
@@ -50,5 +49,3 @@ private:
     QGraphicsRectItem* ghostArea;
     QGraphicsPixmapItem* ghostSprite;
 };
-
-#endif  // ZONE_CANVAS_H

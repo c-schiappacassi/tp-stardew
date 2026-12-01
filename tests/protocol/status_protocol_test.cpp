@@ -136,4 +136,3 @@ TEST(StatusProtocolTest, MultiplePlayers) {
     EXPECT_EQ(received.players.at("sam").pos.getY(), 40);
     EXPECT_FALSE(received.players.at("sam").heldItem.has_value());
 }
-

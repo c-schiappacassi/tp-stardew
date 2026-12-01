@@ -3,7 +3,7 @@
 #include "../../world/hud/hud_view.h"
 #include "../ui_layer.h"
 
-class HudLayer : public UiLayer {
+class HudLayer: public UiLayer {
 private:
     HudView hud;
 

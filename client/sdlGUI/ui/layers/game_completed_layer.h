@@ -5,7 +5,7 @@
 #include "../../world/hud/game_completed_view.h"
 #include "../ui_layer.h"
 
-class GameCompletedLayer : public UiLayer {
+class GameCompletedLayer: public UiLayer {
 private:
     std::string player_name;
     GameCompletedView view;

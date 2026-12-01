@@ -11,11 +11,14 @@ repos:
     hooks:
       - id: cpplint
         files: ^(.*[.]cpp|.*[.]h)$
+        args:
+          - --linelength=100
+          - --filter=-legal/copyright,-build/include_subdir,-build/include_order,-build/c++11,-runtime/references,-whitespace/indent,-whitespace/forcolon
   - repo: https://github.com/pocc/pre-commit-hooks
     rev: 9a9bbc00895bbdb7670231c2565d4f1309c42905  # SHA of v1.3.5
     hooks:
       - id: cppcheck
         files: ^(.*[.]cpp|.*[.]h)$
         #exclude: ^common_src/thread[.]h$
-        args: ["--inline-suppr", "--enable=all", "--suppress=missingIncludeSystem", "--suppress=missingInclude", "--suppress=unusedFunction", "--suppress=unmatchedSuppression", "--suppress=unusedStructMember", "--language=c++", "--std=c++20", "--error-exitcode=1"]
+        args: ["--inline-suppr", "--enable=all", "--suppress=missingIncludeSystem", "--suppress=missingInclude", "--suppress=unusedFunction", "--suppress=unmatchedSuppression", "--suppress=unusedStructMember", "--suppress=normalCheckLevelMaxBranches", "--language=c++", "--std=c++20", "--error-exitcode=1"]
 

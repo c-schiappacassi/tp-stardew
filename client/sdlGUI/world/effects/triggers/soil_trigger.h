@@ -4,11 +4,12 @@
 #include <utility>
 #include <vector>
 
-#include "trigger.h"
 #include "../listeners/soil_listener.h"
-#include "position.h"
 
-class SoilTrigger : public Trigger<SoilListener> {
+#include "position.h"
+#include "trigger.h"
+
+class SoilTrigger: public Trigger<SoilListener> {
     std::set<std::pair<int, int>> known;
     bool primed = false;
 

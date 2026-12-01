@@ -3,7 +3,7 @@
 #include "../../world/hud/minimap_view.h"
 #include "../ui_layer.h"
 
-class MinimapLayer : public UiLayer {
+class MinimapLayer: public UiLayer {
 private:
     MinimapView view;
 

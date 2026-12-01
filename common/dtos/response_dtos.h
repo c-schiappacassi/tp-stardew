@@ -4,8 +4,10 @@
 #include <map>
 #include <string>
 #include <vector>
-#include "../protocol_types.h"
+
 #include "../game_time.h"
+#include "../protocol_types.h"
+
 #include "game_dtos.h"
 #include "player_dtos.h"
 

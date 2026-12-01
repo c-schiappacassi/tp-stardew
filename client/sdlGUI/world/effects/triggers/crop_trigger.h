@@ -2,12 +2,13 @@
 
 #include <optional>
 
-#include "trigger.h"
 #include "../listeners/crop_listener.h"
+
 #include "position.h"
 #include "protocol_types.h"
+#include "trigger.h"
 
-class CropTrigger : public Trigger<CropListener> {
+class CropTrigger: public Trigger<CropListener> {
     std::optional<bool> last_watered;
 
 public:

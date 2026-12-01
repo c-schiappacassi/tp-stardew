@@ -6,7 +6,8 @@ void StepTrigger::observe(PlayerState state, const Position& pos, Zone zone) {
         return;
     }
     const auto now = Clock::now();
-    if (next_step && now < *next_step) return;
+    if (next_step && now < *next_step)
+        return;
 
     next_step = now + INTERVAL;
     const Step step{pos, zone};

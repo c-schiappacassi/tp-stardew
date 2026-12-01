@@ -14,7 +14,8 @@ PlayerState PlayerActivity::getState() const { return state; }
 Direction PlayerActivity::getDirection() const { return direction; }
 
 bool PlayerActivity::canAct() const {
-    return state == PlayerState::Idle || state == PlayerState::Walking || state == PlayerState::LookingChest;
+    return state == PlayerState::Idle || state == PlayerState::Walking ||
+           state == PlayerState::LookingChest;
 }
 
 bool PlayerActivity::isResting() const {
@@ -76,7 +77,8 @@ void PlayerActivity::stopMovementAfterRelocation() {
 
 void PlayerActivity::resumeMovement() { setMovement(movementDirection); }
 
-void PlayerActivity::startCooldown(std::chrono::steady_clock::time_point now,std::chrono::milliseconds interval) {
+void PlayerActivity::startCooldown(std::chrono::steady_clock::time_point now,
+                                   std::chrono::milliseconds interval) {
     nextActionTime = now + interval;
 }
 
@@ -120,9 +122,7 @@ bool PlayerActivity::cancelSleep() {
     return true;
 }
 
-void PlayerActivity::wakeUp() {
-    reset();
-}
+void PlayerActivity::wakeUp() { reset(); }
 
 void PlayerActivity::reset() {
     closeChest();

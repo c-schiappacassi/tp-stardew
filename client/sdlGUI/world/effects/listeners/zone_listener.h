@@ -1,6 +1,7 @@
 #pragma once
 
 #include <optional>
+
 #include "protocol_types.h"
 
 struct ZoneChange {

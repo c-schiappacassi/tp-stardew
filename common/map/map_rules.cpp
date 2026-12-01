@@ -29,12 +29,18 @@ struct Anchor {
 
 const char* shopName(BuildingId shop) {
     switch (shop) {
-        case BuildingId::MarniesShop: return "Marnie's ranch";
-        case BuildingId::PierresShop: return "Pierre's general store";
-        case BuildingId::RobinsShop: return "Robin's carpenter shop";
-        case BuildingId::ClintsShop: return "Clint's blacksmith";
-        case BuildingId::ComunityCenter: return "Community center";
-        default: return "building";
+        case BuildingId::MarniesShop:
+            return "Marnie's ranch";
+        case BuildingId::PierresShop:
+            return "Pierre's general store";
+        case BuildingId::RobinsShop:
+            return "Robin's carpenter shop";
+        case BuildingId::ClintsShop:
+            return "Clint's blacksmith";
+        case BuildingId::ComunityCenter:
+            return "Community center";
+        default:
+            return "building";
     }
 }
 
@@ -42,19 +48,22 @@ std::string at(const TilePosition& tile) {
     return "(" + std::to_string(tile.x) + ", " + std::to_string(tile.y) + ")";
 }
 
-bool buildGrid(const EditorZoneData& zone, const std::string& name, Grid& grid, std::vector<std::string>& errors) {
+bool buildGrid(const EditorZoneData& zone, const std::string& name, Grid& grid,
+               std::vector<std::string>& errors) {
     if (zone.width <= 0 || zone.height <= 0) {
         errors.push_back(name + ": invalid dimensions");
         return false;
     }
     grid.width = zone.width;
     grid.height = zone.height;
-    grid.walkable.assign(static_cast<std::size_t>(zone.width) * static_cast<std::size_t>(zone.height), false);
+    grid.walkable.assign(
+            static_cast<std::size_t>(zone.width) * static_cast<std::size_t>(zone.height), false);
     std::vector<bool> seen(grid.walkable.size(), false);
 
     int invalid = 0;
     for (const FloorTile& tile: zone.background) {
-        if (!grid.inside(tile.x, tile.y) || seen[static_cast<std::size_t>(tile.y * grid.width + tile.x)]) {
+        if (!grid.inside(tile.x, tile.y) ||
+            seen[static_cast<std::size_t>(tile.y * grid.width + tile.x)]) {
             ++invalid;
             continue;
         }
@@ -63,7 +72,8 @@ bool buildGrid(const EditorZoneData& zone, const std::string& name, Grid& grid, 
     }
     const auto missing = static_cast<int>(std::count(seen.begin(), seen.end(), false));
     if (invalid > 0) {
-        errors.push_back(name + ": " + std::to_string(invalid) + " floor tiles are outside the map or duplicated");
+        errors.push_back(name + ": " + std::to_string(invalid) +
+                         " floor tiles are outside the map or duplicated");
     }
     if (missing > 0) {
         errors.push_back(name + ": " + std::to_string(missing) + " floor tiles are missing");
@@ -71,8 +81,8 @@ bool buildGrid(const EditorZoneData& zone, const std::string& name, Grid& grid, 
     return invalid == 0 && missing == 0;
 }
 
-bool requireWalkable(const Grid& grid, const std::string& name, const std::string& label, const TilePosition& tile,
-                     std::vector<std::string>& errors) {
+bool requireWalkable(const Grid& grid, const std::string& name, const std::string& label,
+                     const TilePosition& tile, std::vector<std::string>& errors) {
     if (!grid.inside(tile.x, tile.y)) {
         errors.push_back(name + ": " + label + " " + at(tile) + " is outside the map");
         return false;
@@ -84,17 +94,19 @@ bool requireWalkable(const Grid& grid, const std::string& name, const std::strin
     return true;
 }
 
-std::optional<Anchor> checkPortal(const Grid& grid, const std::string& name, const char* key, PortalId portal,
-                                  const std::optional<TilePosition>& door, std::vector<Anchor>& anchors,
-                                  std::vector<std::string>& errors) {
+std::optional<Anchor> checkPortal(const Grid& grid, const std::string& name, const char* key,
+                                  PortalId portal, const std::optional<TilePosition>& door,
+                                  std::vector<Anchor>& anchors, std::vector<std::string>& errors) {
     if (!door) {
         errors.push_back(name + ": missing " + key);
         return std::nullopt;
     }
     const Shape& shape = shapeOf(portal);
     const TilePosition origin = originOf(shape, *door);
-    if (!grid.inside(origin.x, origin.y) || !grid.inside(origin.x + shape.width() - 1, origin.y + shape.height() - 1)) {
-        errors.push_back(name + ": the portal of " + key + " " + at(*door) + " does not fit inside the map");
+    if (!grid.inside(origin.x, origin.y) ||
+        !grid.inside(origin.x + shape.width() - 1, origin.y + shape.height() - 1)) {
+        errors.push_back(name + ": the portal of " + key + " " + at(*door) +
+                         " does not fit inside the map");
         return std::nullopt;
     }
     for (int dy = 0; dy < shape.height(); ++dy) {
@@ -138,13 +150,15 @@ std::optional<Anchor> checkFixedDoor(const Grid& grid, const std::string& name, 
 }
 
 template <typename IsAllowed>
-void checkBuildings(const EditorZoneData& zone, const Grid& grid, const std::string& name, IsAllowed isAllowed,
-                    std::vector<Anchor>& anchors, std::vector<std::string>& errors) {
+void checkBuildings(const EditorZoneData& zone, const Grid& grid, const std::string& name,
+                    IsAllowed isAllowed, std::vector<Anchor>& anchors,
+                    std::vector<std::string>& errors) {
     std::vector<int> owner(static_cast<std::size_t>(grid.width * grid.height), -1);
 
     for (std::size_t index = 0; index < zone.buildings.size(); ++index) {
         const EditorBuildingData& building = zone.buildings[index];
-        const std::string label = "building " + std::to_string(index + 1) + " (id " + std::to_string(building.id) + ")";
+        const std::string label = "building " + std::to_string(index + 1) + " (id " +
+                                  std::to_string(building.id) + ")";
         if (!isAllowed(building.id)) {
             errors.push_back(name + ": " + label + " is not allowed here");
             continue;
@@ -188,7 +202,8 @@ void checkBuildings(const EditorZoneData& zone, const Grid& grid, const std::str
 
         const std::vector<TilePosition> doors = doorsOf(shape, building.x, building.y);
         for (std::size_t door = 0; door < doors.size(); ++door) {
-            const std::string doorLabel = label + (door == 0 ? " door" : " door " + std::to_string(door + 1));
+            const std::string doorLabel =
+                    label + (door == 0 ? " door" : " door " + std::to_string(door + 1));
             if (requireWalkable(grid, name, doorLabel, doors[door], errors)) {
                 anchors.push_back({doorLabel, doors[door]});
             }
@@ -225,8 +240,9 @@ void checkConnected(const Grid& grid, const std::string& name, const std::vector
     for (std::size_t i = 1; i < anchors.size(); ++i) {
         const TilePosition tile = anchors[i].tile;
         if (!reached[static_cast<std::size_t>(tile.y * grid.width + tile.x)]) {
-            errors.push_back(name + ": " + anchors[i].label + " " + at(tile) + " is not connected with " +
-                             anchors.front().label + " " + at(anchors.front().tile));
+            errors.push_back(name + ": " + anchors[i].label + " " + at(tile) +
+                             " is not connected with " + anchors.front().label + " " +
+                             at(anchors.front().tile));
         }
     }
 }
@@ -262,7 +278,8 @@ void validateFarm(const EditorZoneData& zone, std::vector<std::string>& errors) 
     const int houses = static_cast<int>(zone.buildings.size());
     if (houses < MIN_FARM_HOUSES || houses > MAX_FARM_HOUSES) {
         errors.push_back(name + ": needs between " + std::to_string(MIN_FARM_HOUSES) + " and " +
-                         std::to_string(MAX_FARM_HOUSES) + " houses (has " + std::to_string(houses) + ")");
+                         std::to_string(MAX_FARM_HOUSES) + " houses (has " +
+                         std::to_string(houses) + ")");
     }
     if (zone.playerHouses && *zone.playerHouses != houses) {
         errors.push_back(name + ": player_houses (" + std::to_string(*zone.playerHouses) +
@@ -286,11 +303,12 @@ void validateTown(const EditorZoneData& zone, std::vector<std::string>& errors) 
 
     for (BuildingId shop: {BuildingId::PierresShop, BuildingId::ClintsShop, BuildingId::MarniesShop,
                            BuildingId::RobinsShop, BuildingId::ComunityCenter}) {
-        const auto total = std::count_if(zone.buildings.begin(), zone.buildings.end(), [&](const EditorBuildingData& b) {
-            return b.id == static_cast<int>(shop);
-        });
+        const auto total = std::count_if(
+                zone.buildings.begin(), zone.buildings.end(),
+                [&](const EditorBuildingData& b) { return b.id == static_cast<int>(shop); });
         if (total != 1) {
-            errors.push_back(name + ": needs exactly one " + shopName(shop) + " (has " + std::to_string(total) + ")");
+            errors.push_back(name + ": needs exactly one " + shopName(shop) + " (has " +
+                             std::to_string(total) + ")");
         }
     }
 
@@ -302,7 +320,8 @@ void validateTown(const EditorZoneData& zone, std::vector<std::string>& errors) 
     checkConnected(grid, name, anchors, errors);
 }
 
-void validateLevel(const EditorZoneData& zone, std::size_t index, bool last, std::vector<std::string>& errors) {
+void validateLevel(const EditorZoneData& zone, std::size_t index, bool last,
+                   std::vector<std::string>& errors) {
     const std::string name = "Level " + std::to_string(index + 1);
     Grid grid;
     if (!buildGrid(zone, name, grid, errors)) {
@@ -310,14 +329,15 @@ void validateLevel(const EditorZoneData& zone, std::size_t index, bool last, std
     }
 
     std::vector<Anchor> anchors;
-    const auto exit = checkPortal(grid, name, "door_exit", PortalId::MineToFarm, zone.doorExit, anchors, errors);
+    const auto exit = checkPortal(grid, name, "door_exit", PortalId::MineToFarm, zone.doorExit,
+                                  anchors, errors);
     if (last) {
         if (zone.doorNextLevel) {
             errors.push_back(name + ": the last level cannot have a ladder to the next level");
         }
     } else {
-        const auto next = checkPortal(grid, name, "door_next_level", PortalId::ToNextLevel, zone.doorNextLevel, anchors,
-                                      errors);
+        const auto next = checkPortal(grid, name, "door_next_level", PortalId::ToNextLevel,
+                                      zone.doorNextLevel, anchors, errors);
         if (exit && next && exit->tile.x == next->tile.x && exit->tile.y == next->tile.y) {
             errors.push_back(name + ": door_exit and door_next_level cannot be the same tile");
         }
@@ -325,7 +345,7 @@ void validateLevel(const EditorZoneData& zone, std::size_t index, bool last, std
     checkConnected(grid, name, anchors, errors);
 }
 
-}
+}  // namespace
 
 std::vector<TilePosition> passageTiles(const TilePosition& door) {
     std::vector<TilePosition> tiles;
@@ -337,11 +357,13 @@ std::vector<TilePosition> passageTiles(const TilePosition& door) {
 }
 
 bool isFarmBuilding(int id) {
-    return id >= static_cast<int>(BuildingId::FarmHouse) && id <= static_cast<int>(BuildingId::BrickCabin);
+    return id >= static_cast<int>(BuildingId::FarmHouse) &&
+           id <= static_cast<int>(BuildingId::BrickCabin);
 }
 
 bool isTownBuilding(int id) {
-    return id >= static_cast<int>(BuildingId::MarniesShop) && id <= static_cast<int>(BuildingId::ComunityCenter);
+    return id >= static_cast<int>(BuildingId::MarniesShop) &&
+           id <= static_cast<int>(BuildingId::ComunityCenter);
 }
 
 std::vector<std::string> validateMap(const MapData& map) {
@@ -350,8 +372,8 @@ std::vector<std::string> validateMap(const MapData& map) {
     validateTown(map.town, errors);
 
     if (static_cast<int>(map.mineLevels.size()) != MINE_LEVEL_COUNT) {
-        errors.push_back("Mine: needs exactly " + std::to_string(MINE_LEVEL_COUNT) + " levels (has " +
-                         std::to_string(map.mineLevels.size()) + ")");
+        errors.push_back("Mine: needs exactly " + std::to_string(MINE_LEVEL_COUNT) +
+                         " levels (has " + std::to_string(map.mineLevels.size()) + ")");
     }
     for (std::size_t i = 0; i < map.mineLevels.size(); ++i) {
         validateLevel(map.mineLevels[i], i, i + 1 == map.mineLevels.size(), errors);
@@ -367,4 +389,4 @@ std::string joinErrors(const std::vector<std::string>& errors) {
     return joined;
 }
 
-}
+}  // namespace map_rules

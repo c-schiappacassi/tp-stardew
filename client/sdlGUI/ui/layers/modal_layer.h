@@ -5,7 +5,7 @@
 #include "../hitboxes.h"
 #include "../ui_layer.h"
 
-class ModalLayer : public UiLayer {
+class ModalLayer: public UiLayer {
 protected:
     Hitboxes hits;
 

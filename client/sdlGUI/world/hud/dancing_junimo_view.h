@@ -8,8 +8,9 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../../clip_player.h"
-#include "ui_box.h"
 #include "../../utils.h"
+
+#include "ui_box.h"
 
 class DancingJunimoView {
 private:
@@ -31,7 +32,8 @@ private:
     std::size_t last_index = 0;
 
 public:
-    DancingJunimoView(double nx, double ny, const SDL_Color& tint, int tier, JunimoState dance, double appear_ms, bool mirrored);
+    DancingJunimoView(double nx, double ny, const SDL_Color& tint, int tier, JunimoState dance,
+                      double appear_ms, bool mirrored);
 
     double depth() const;
 

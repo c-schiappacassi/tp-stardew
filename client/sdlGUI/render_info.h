@@ -1,11 +1,11 @@
 #pragma once
 #include <SDL2pp/SDL2pp.hh>
 
-#include "state.h"
-
 #include "asset_handling/asset_manager.h"
 #include "audio/audio.h"
+
 #include "camera.h"
+#include "state.h"
 
 struct RenderInfo {
     SDL2pp::Renderer& r;
@@ -13,6 +13,6 @@ struct RenderInfo {
     const State& state;
     const Camera& cam;
     Zone currentZone;
-    long long it;
+    int64_t it;
     Audio& audio;
 };

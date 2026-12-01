@@ -2,16 +2,17 @@
 
 #include <chrono>
 #include <optional>
-
 #include <stdexcept>
+
 #include "dtos/farm_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
-#include "game_time.h"
 #include "entities/entity_id.h"
-#include "crop_definition.h"
 #include "farm/farm_product.h"
+
+#include "crop_definition.h"
 #include "crop_quality.h"
+#include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
 
 class Crop {
 private:
@@ -31,7 +32,7 @@ private:
 
 public:
     Crop(EntityId id, const Position& position, const CropDefinition& definition,
-        std::chrono::milliseconds dayLength);
+         std::chrono::milliseconds dayLength);
     EntityId getId() const;
     const Position& getPosition() const;
     CropType getType() const;
@@ -42,7 +43,7 @@ public:
     bool isWatered() const;
     std::chrono::milliseconds getGrowthElapsed() const;
     void restoreProgress(std::chrono::milliseconds growth, std::chrono::milliseconds water,
-        bool wasHarvested, bool wasRegrowing = false);
+                         bool wasHarvested, bool wasRegrowing = false);
     std::chrono::milliseconds getRemainingWaterTime() const;
     CropData getPublicData() const;
     void update(std::chrono::milliseconds elapsed);

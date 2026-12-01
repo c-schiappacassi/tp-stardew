@@ -1,9 +1,8 @@
-#ifndef STARTMENUSCREEN_H
-#define STARTMENUSCREEN_H
+#pragma once
 
 #include <QWidget>
 
-class StartMenuScreen : public QWidget {
+class StartMenuScreen: public QWidget {
     Q_OBJECT
 
 public:
@@ -15,5 +14,3 @@ signals:
     void joinGameRequested();
     void exitRequested();
 };
-
-#endif // STARTMENUSCREEN_H

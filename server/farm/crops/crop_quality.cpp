@@ -1,11 +1,11 @@
 #include "crop_quality.h"
 
-#include "server_constants.h"
-
 #include <algorithm>
 #include <cmath>
 #include <limits>
 #include <stdexcept>
+
+#include "server_constants.h"
 
 void CropQuality::accumulate(std::chrono::milliseconds& total, std::chrono::milliseconds elapsed) {
     if (elapsed.count() < 0) {
@@ -14,8 +14,9 @@ void CropQuality::accumulate(std::chrono::milliseconds& total, std::chrono::mill
     total += std::min(elapsed, std::chrono::milliseconds::max() - total);
 }
 
-CropQuality::CropQuality(std::chrono::milliseconds dayLength,std::chrono::milliseconds wateringInterval):
-    dayLength(dayLength), wateringInterval(wateringInterval) {
+CropQuality::CropQuality(std::chrono::milliseconds dayLength,
+                         std::chrono::milliseconds wateringInterval):
+        dayLength(dayLength), wateringInterval(wateringInterval) {
     if (dayLength.count() <= 0 || wateringInterval.count() <= 0) {
         throw std::invalid_argument(server_constants::CROP_TIMES_MUST_BE_POSITIVE);
     }
@@ -45,7 +46,7 @@ Quality CropQuality::evaluate(double luck) const {
         throw std::invalid_argument(server_constants::LUCK_MUST_BE_FINITE_AND_NONNEGATIVE);
     }
     const double waterPenalty = static_cast<double>(wateringDelay.count()) /
-        (static_cast<double>(waterRequests) * wateringInterval.count());
+                                (static_cast<double>(waterRequests) * wateringInterval.count());
     const double harvestPenalty = static_cast<double>(harvestDelay.count()) / dayLength.count();
     const double careScore = std::clamp(1.0 - waterPenalty - harvestPenalty, 0.0, 1.0);
     const double score = std::clamp(careScore * luck, 0.0, 1.0);

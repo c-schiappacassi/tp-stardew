@@ -14,10 +14,11 @@ private:
     State currentState;
     GameUI ui;
 
-    void loopInternalLogic(long long it);
+    void loopInternalLogic(int64_t it);
 
 public:
-    Game(NetworkManager& net, const std::string& player_name, const ServerStatus& initialStatus, const ConstMapData& map);
+    Game(NetworkManager& net, const std::string& player_name, const ServerStatus& initialStatus,
+         const ConstMapData& map);
 
     Game(const Game&) = delete;
     Game& operator=(const Game&) = delete;

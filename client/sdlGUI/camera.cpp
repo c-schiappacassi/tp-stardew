@@ -2,7 +2,8 @@
 
 #include <algorithm>
 
-Camera::Camera(int viewport_w, int viewport_h, int zoom): viewport_w(viewport_w), viewport_h(viewport_h), zoom(zoom) {}
+Camera::Camera(int viewport_w, int viewport_h, int zoom):
+        viewport_w(viewport_w), viewport_h(viewport_h), zoom(zoom) {}
 
 int Camera::clamp_axis(int target, int world, int viewport) const {
     const int half = (viewport + 2 * zoom - 1) / (2 * zoom);
@@ -39,16 +40,19 @@ void Camera::center_on(int world_x, int world_y) {
 }
 
 SDL2pp::Point Camera::world_to_screen(int world_x, int world_y) const {
-    return SDL2pp::Point(viewport_w / 2 + (to_texels(world_x) - to_texels(center_x)) * zoom, viewport_h / 2 + (to_texels(world_y) - to_texels(center_y)) * zoom);
+    return SDL2pp::Point(viewport_w / 2 + (to_texels(world_x) - to_texels(center_x)) * zoom,
+                         viewport_h / 2 + (to_texels(world_y) - to_texels(center_y)) * zoom);
 }
 
 SDL2pp::Point Camera::screen_to_world(int screen_x, int screen_y) const {
-    return SDL2pp::Point(center_x + floor_div(screen_x - viewport_w / 2, zoom), center_y + floor_div(screen_y - viewport_h / 2, zoom));
+    return SDL2pp::Point(center_x + floor_div(screen_x - viewport_w / 2, zoom),
+                         center_y + floor_div(screen_y - viewport_h / 2, zoom));
 }
 
 bool Camera::is_visible(int world_x, int world_y, int radius_px) const {
     const SDL2pp::Point p = world_to_screen(world_x, world_y);
-    return p.x + radius_px >= 0 && p.x - radius_px <= viewport_w && p.y + radius_px >= 0 && p.y - radius_px <= viewport_h;
+    return p.x + radius_px >= 0 && p.x - radius_px <= viewport_w && p.y + radius_px >= 0 &&
+           p.y - radius_px <= viewport_h;
 }
 
 int Camera::get_zoom() const { return zoom; }

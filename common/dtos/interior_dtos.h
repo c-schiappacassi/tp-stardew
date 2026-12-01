@@ -2,7 +2,9 @@
 
 #include <cstdint>
 #include <vector>
+
 #include "../protocol_types.h"
+
 #include "furniture_dtos.h"
 #include "loot_dtos.h"
 

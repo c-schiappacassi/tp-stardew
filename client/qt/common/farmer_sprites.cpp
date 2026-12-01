@@ -59,7 +59,7 @@ std::vector<int> validModels(const QPixmap& sheet, const SheetLayout& layout) {
     }
     return models;
 }
-}
+}  // namespace
 
 FarmerSprites::FarmerSprites() {
     const QPixmap farmerSheet(CHARACTERS_PATH + "farmer_base.png");
@@ -70,19 +70,14 @@ FarmerSprites::FarmerSprites() {
     pantsSheet = QPixmap(CHARACTERS_PATH + "pants.png");
 }
 
-std::vector<int> FarmerSprites::hairModels() const {
-    return validModels(hairSheet, hairLayout);
-}
+std::vector<int> FarmerSprites::hairModels() const { return validModels(hairSheet, hairLayout); }
 
-std::vector<int> FarmerSprites::shirtModels() const {
-    return validModels(shirtSheet, shirtLayout);
-}
+std::vector<int> FarmerSprites::shirtModels() const { return validModels(shirtSheet, shirtLayout); }
 
-std::vector<int> FarmerSprites::pantsModels() const {
-    return validModels(pantsSheet, pantsLayout);
-}
+std::vector<int> FarmerSprites::pantsModels() const { return validModels(pantsSheet, pantsLayout); }
 
-QPixmap FarmerSprites::drawCharacter(int hairModel, const QColor& hairColor, int shirtModel, int pantsModel, const QColor& pantsColor) const {
+QPixmap FarmerSprites::drawCharacter(int hairModel, const QColor& hairColor, int shirtModel,
+                                     int pantsModel, const QColor& pantsColor) const {
     QPixmap character(bodyRect.size());
     character.fill(Qt::transparent);
     {
@@ -90,7 +85,8 @@ QPixmap FarmerSprites::drawCharacter(int hairModel, const QColor& hairColor, int
         painter.drawPixmap(0, 0, body);
         painter.drawPixmap(0, 0, tinted(pantsSheet.copy(pantsLayout.cell(pantsModel)), pantsColor));
         painter.drawPixmap(shirtOffset, shirtSheet.copy(shirtLayout.cell(shirtModel)));
-        painter.drawPixmap(hairOffset, tinted(hairSheet.copy(hairLayout.cell(hairModel)), hairColor));
+        painter.drawPixmap(hairOffset,
+                           tinted(hairSheet.copy(hairLayout.cell(hairModel)), hairColor));
         painter.drawPixmap(0, 0, arms);
     }
     return character;
