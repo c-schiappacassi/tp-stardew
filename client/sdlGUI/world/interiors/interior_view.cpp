@@ -1,5 +1,7 @@
 #include "interior_view.h"
 
+#include <vector>
+
 namespace community_stars {
 inline constexpr std::array<std::array<int, 2>, 5> ORIGINS = {{
         {172, 14},
@@ -16,7 +18,7 @@ inline void draw(const RenderInfo& ctx, const Position& origin, uint8_t complete
         const int y = origin.getY() + ORIGINS[i][1] - star.get_dy();
         star.draw_at(ctx, Position(x, y));
     }
-};
+}
 };  // namespace community_stars
 
 InteriorView::InteriorView(const BackgroundData& d, AssetManager& a): BackgroundZoneView(d, a) {

@@ -1,4 +1,7 @@
 #pragma once
+#include <map>
+#include <vector>
+
 #include "../zone_view.h"
 
 #include "interior_view.h"

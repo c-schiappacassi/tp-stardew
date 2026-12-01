@@ -1,6 +1,8 @@
 #pragma once
 
 #include <chrono>
+#include <map>
+#include <vector>
 
 #include "chests/chest_manager.h"
 #include "farm/decorations/decoration_manager.h"

@@ -36,10 +36,10 @@ SDL2pp::Rect scaled_rect(const SDL2pp::Rect& area, const Sprite& s, bool cover) 
                 std::max(static_cast<double>(area.w) / sw, static_cast<double>(area.h) / sh);
         w = static_cast<int>(std::ceil(sw * k));
         h = static_cast<int>(std::ceil(sh * k));
-    } else if (static_cast<long long>(area.w) * sh <= static_cast<long long>(area.h) * sw) {
-        h = static_cast<int>(static_cast<long long>(sh) * area.w / sw);
+    } else if (static_cast<int64_t>(area.w) * sh <= static_cast<int64_t>(area.h) * sw) {
+        h = static_cast<int>(static_cast<int64_t>(sh) * area.w / sw);
     } else {
-        w = static_cast<int>(static_cast<long long>(sw) * area.h / sh);
+        w = static_cast<int>(static_cast<int64_t>(sw) * area.h / sh);
     }
     w = std::max(1, w);
     h = std::max(1, h);

@@ -1,5 +1,4 @@
-#ifndef LOADSCREEN_H
-#define LOADSCREEN_H
+#pragma once
 
 #include <QWidget>
 #include <string>
@@ -33,5 +32,3 @@ private:
     QPixmap frames;
     FarmerSprites sprites;
 };
-
-#endif  // LOADSCREEN_H

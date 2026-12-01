@@ -21,7 +21,7 @@ class AnimalCallTrigger: public Trigger<AnimalCallListener> {
     static constexpr Gap COW_GAP{25, 70};
     static constexpr Gap CHICKEN_GAP{15, 45};
 
-    std::mt19937 rng{std::random_device{}()};
+    std::mt19937 rng{std::random_device()()};
     std::optional<Clock::time_point> next_call;
 
     Clock::time_point schedule(AnimalType type);

@@ -1,7 +1,9 @@
 #include "farm_terrain.h"
 
+#include <algorithm>
 #include <limits>
 #include <stdexcept>
+#include <vector>
 
 #include "player/queries/player_snapshot.h"
 
@@ -16,10 +18,10 @@ bool FarmTerrain::validBase(const Position& base) {
 bool FarmTerrain::initialize(const FarmLayout& layout) {
     if (!validBase(layout.spawn))
         return false;
-    for (const auto& base: layout.terrain.walkableBasePositions()) {
-        if (!validBase(base))
-            return false;
-    }
+    const auto walkable = layout.terrain.walkableBasePositions();
+    if (!std::all_of(walkable.begin(), walkable.end(),
+                     [this](const auto& base) { return validBase(base); }))
+        return false;
     auto reserved = layout.reservedPositions;
     reserved.push_back(layout.spawn);
     std::vector<Position> triggers;
@@ -87,11 +89,13 @@ std::optional<WorldLocation> FarmTerrain::spawnFor(const PlayerSnapshot& player)
         return std::nullopt;
     if (canWalk(player.getCollisionBounds(spawnPosition)))
         return WorldLocation{Zone::Farm, 0, std::nullopt, spawnPosition};
-    for (const auto& position: getMap().walkableBasePositions()) {
-        if (canWalk(player.getCollisionBounds(position)))
-            return WorldLocation{Zone::Farm, 0, std::nullopt, position};
-    }
-    return std::nullopt;
+    const auto positions = getMap().walkableBasePositions();
+    const auto found = std::find_if(positions.begin(), positions.end(), [&](const auto& position) {
+        return canWalk(player.getCollisionBounds(position));
+    });
+    if (found == positions.end())
+        return std::nullopt;
+    return WorldLocation{Zone::Farm, 0, std::nullopt, *found};
 }
 
 std::vector<TileData> FarmTerrain::backgroundData() const {

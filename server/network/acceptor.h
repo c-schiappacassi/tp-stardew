@@ -1,5 +1,4 @@
-#ifndef ACCEPTOR_H
-#define ACCEPTOR_H
+#pragma once
 
 #include <list>
 #include <memory>
@@ -23,5 +22,3 @@ public:
     void run() override;
     void stop() override;
 };
-
-#endif

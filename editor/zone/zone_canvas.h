@@ -1,5 +1,4 @@
-#ifndef ZONE_CANVAS_H
-#define ZONE_CANVAS_H
+#pragma once
 
 #include <QGraphicsView>
 #include <optional>
@@ -50,5 +49,3 @@ private:
     QGraphicsRectItem* ghostArea;
     QGraphicsPixmapItem* ghostSprite;
 };
-
-#endif  // ZONE_CANVAS_H

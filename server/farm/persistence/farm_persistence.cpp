@@ -1,5 +1,6 @@
 #include "farm_persistence.h"
 
+#include <algorithm>
 #include <stdexcept>
 
 #include "chests/chest_manager.h"
@@ -56,10 +57,10 @@ void FarmPersistence::restore(const FarmRestoreData& saved, const FarmConfig& co
     groundItems = GroundItems();
     auto& space = terrain.getSpace();
     space.clearOccupants();
-    for (const Position& position: saved.farm.tilledSoil) {
-        if (!crops.tillSoil(position, terrain))
-            throw std::runtime_error(server_constants::FAILED_TO_RESTORE_TILLED_SOIL);
-    }
+    const auto& tilledSoil = saved.farm.tilledSoil;
+    if (!std::all_of(tilledSoil.begin(), tilledSoil.end(),
+                     [&](const Position& position) { return crops.tillSoil(position, terrain); }))
+        throw std::runtime_error(server_constants::FAILED_TO_RESTORE_TILLED_SOIL);
     for (const CropData& data: saved.farm.crops) {
         if (!crops.plant(data.id, data.pos, data.type, space))
             throw std::runtime_error(server_constants::FAILED_TO_RESTORE_CROP);

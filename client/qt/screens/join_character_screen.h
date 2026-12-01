@@ -1,5 +1,4 @@
-#ifndef JOINCHARACTERSCREEN_H
-#define JOINCHARACTERSCREEN_H
+#pragma once
 
 #include "character_screen.h"
 
@@ -12,5 +11,3 @@ public:
 private:
     void confirm() override;
 };
-
-#endif  // JOINCHARACTERSCREEN_H

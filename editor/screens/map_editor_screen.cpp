@@ -9,6 +9,9 @@
 #include <QPushButton>
 #include <QTabWidget>
 #include <QVBoxLayout>
+#include <numeric>
+#include <string>
+#include <vector>
 
 #include "model/map_validator.h"
 #include "model/map_wriiter.h"
@@ -67,10 +70,11 @@ MapEditorScreen::MapEditorScreen(const WorldMap& startingMap, const QString& fil
 void MapEditorScreen::saveMap() {
     const std::vector<std::string> errors = validateMap(map);
     if (!errors.empty()) {
-        QString message = "The map can't be saved yet:\n";
-        for (const std::string& error: errors) {
-            message += "\n- " + QString::fromStdString(error);
-        }
+        const QString message = std::accumulate(
+                errors.begin(), errors.end(), QString("The map can't be saved yet:\n"),
+                [](const QString& text, const std::string& error) {
+                    return text + "\n- " + QString::fromStdString(error);
+                });
         QMessageBox::warning(this, "Save map", message);
         return;
     }

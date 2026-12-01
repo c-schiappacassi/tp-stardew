@@ -1,5 +1,4 @@
-#ifndef MAPSELECTOR_H
-#define MAPSELECTOR_H
+#pragma once
 
 #include <QString>
 #include <QWidget>
@@ -26,5 +25,3 @@ private:
     QLabel* customLabel;
     QString customMap;
 };
-
-#endif  // MAPSELECTOR_H

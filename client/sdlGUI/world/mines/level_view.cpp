@@ -1,5 +1,7 @@
 #include "level_view.h"
 
+#include <vector>
+
 LevelView::LevelView(uint8_t number, const BackgroundData& data, AssetManager& assets):
         BackgroundZoneView(data, assets),
         number(number),

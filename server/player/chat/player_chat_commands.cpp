@@ -29,9 +29,7 @@ void PlayerChat::listCheats(PlayerRecord& sender) const {
     reply(sender,
           server_constants::
                   COMMAND_CHEAT_WARP_FARM_TOWN_HOME_CENTER_PIERRE_MARNIE_ROBIN_CLINT_MINE_LEVEL);
-    reply(sender,
-          server_constants::
-                  COMMAND_CHEAT_SPAWN_ENEMY_SKELETON_ORC_VAMPIRE_MALE_VAMPIRE_FEMALE_VAMPIRE_PAIR_SKULL);
+    reply(sender, server_constants::COMMAND_CHEAT_SPAWN_ENEMY);
     reply(sender,
           server_constants::COMMAND_CHEAT_KILL_ENEMY_NEAREST_CHEAT_KILL_ENEMIES_CURRENT_MINE_FLOOR);
     reply(sender,

@@ -57,14 +57,6 @@ Position MapConverter::convertPosition(const ZoneMap& terrain, const TilePositio
     return *position;
 }
 
-Position MapConverter::findSpawn(const ZoneMap& terrain) {
-    const auto positions = terrain.walkableBasePositions();
-    if (positions.empty()) {
-        throw std::invalid_argument(server_constants::MAP_DOES_NOT_CONTAIN_ANY_WALKABLE_SPAWN_TILE);
-    }
-    return positions.front();
-}
-
 std::vector<Position> MapConverter::extraDoors(const ZoneMap& terrain,
                                                const EditorBuildingData& building,
                                                const std::string& field) {

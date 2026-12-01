@@ -1,5 +1,4 @@
-#ifndef LIB_ERROR_H
-#define LIB_ERROR_H
+#pragma once
 
 #include <exception>
 
@@ -32,5 +31,3 @@ public:
 
     virtual ~LibError();
 };
-
-#endif

@@ -1,5 +1,4 @@
-#ifndef THREAD_H_
-#define THREAD_H_
+#pragma once
 
 #include <atomic>
 #include <iostream>
@@ -68,5 +67,3 @@ public:
     Thread(Thread&& other) = delete;
     Thread& operator=(Thread&& other) = delete;
 };
-
-#endif

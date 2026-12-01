@@ -1,5 +1,7 @@
 #include "community_chat.h"
 
+#include <vector>
+
 #include "commerce/shop_products.h"
 #include "player/player_manager.h"
 
@@ -83,9 +85,8 @@ std::vector<ChatMessageData> CommunityChat::collectRewards(const ChatCommandCont
     auto messages = CommunityMessages::delivery(
             rewards.collect(context.players, context.playerId, context.userName));
     if (center.finished() && victoryRecipients.insert(context.userName).second) {
-        messages.push_back(CommunityMessages::message(
-                server_constants::
-                        CONGRATULATIONS_ALL_COMMUNITY_CENTER_BUNDLES_ARE_COMPLETE_YOU_FINISHED_THE_GAME));
+        messages.push_back(
+                CommunityMessages::message(server_constants::COMMUNITY_CENTER_COMPLETED));
     }
     return messages;
 }

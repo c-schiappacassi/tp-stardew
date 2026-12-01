@@ -1,5 +1,4 @@
-#ifndef RESOLVER_H
-#define RESOLVER_H
+#pragma once
 
 #include <netdb.h>
 #include <sys/socket.h>
@@ -77,4 +76,3 @@ public:
      * */
     ~Resolver();
 };
-#endif

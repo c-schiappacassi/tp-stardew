@@ -1,5 +1,4 @@
-#ifndef SERVER_PROTOCOL_H
-#define SERVER_PROTOCOL_H
+#pragma once
 
 #include <cstddef>
 #include <limits>
@@ -109,5 +108,3 @@ public:
     void sendConstMap(const ConstMapData& map);
     void sendQtStatus(const qtStatus& status);
 };
-
-#endif

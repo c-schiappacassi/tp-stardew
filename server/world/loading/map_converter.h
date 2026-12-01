@@ -1,5 +1,4 @@
-#ifndef SERVER_WORLD_LOADING_MAP_CONVERTER_H
-#define SERVER_WORLD_LOADING_MAP_CONVERTER_H
+#pragma once
 
 #include <cstdint>
 #include <string>
@@ -20,7 +19,6 @@ private:
     static ZoneMap convertTerrain(const EditorZoneData& zone, const std::string& name);
     static Position convertPosition(const ZoneMap& terrain, const TilePosition& tile,
                                     const std::string& field);
-    static Position findSpawn(const ZoneMap& terrain);
     static std::vector<Position> extraDoorTiles(const ZoneMap& terrain,
                                                 const std::vector<TilePosition>& doors,
                                                 const std::string& field);
@@ -32,5 +30,3 @@ private:
     static TownConfig convertTown(const EditorZoneData& zone, const InteriorTemplates& interiors);
     static DungeonRoomLayout convertRoom(const EditorZoneData& zone, uint8_t level);
 };
-
-#endif

@@ -1,5 +1,6 @@
 #include "community_persistence.h"
 
+#include <map>
 #include <stdexcept>
 #include <utility>
 

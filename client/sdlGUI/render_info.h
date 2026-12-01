@@ -13,6 +13,6 @@ struct RenderInfo {
     const State& state;
     const Camera& cam;
     Zone currentZone;
-    long long it;
+    int64_t it;
     Audio& audio;
 };

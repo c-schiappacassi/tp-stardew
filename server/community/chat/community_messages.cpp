@@ -1,5 +1,8 @@
 #include "community_messages.h"
 
+#include <algorithm>
+#include <iterator>
+
 #include "commerce/shop_products.h"
 
 #include "server_constants.h"
@@ -22,9 +25,9 @@ std::vector<ChatMessageData> CommunityMessages::status(const CommunityCenter& ce
     };
     if (name.empty()) {
         result.push_back(message(server_constants::COMMUNITY_CENTER_SHARED_PROGRESS_FOR_THIS_GAME));
-        for (const auto bundle: community_bundle::all) {
-            result.push_back(message(bundleStatus(bundle)));
-        }
+        std::transform(community_bundle::all.begin(), community_bundle::all.end(),
+                       std::back_inserter(result),
+                       [&](auto bundle) { return message(bundleStatus(bundle)); });
         result.push_back(
                 message(server_constants::DETAILS_CENTER_CROPS_METALS_ANIMALS_COMBAT_MONEY));
         result.push_back(message(

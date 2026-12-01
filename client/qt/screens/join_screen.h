@@ -1,5 +1,4 @@
-#ifndef JOINSCREEN_H
-#define JOINSCREEN_H
+#pragma once
 
 #include <QWidget>
 
@@ -23,5 +22,3 @@ private:
     QLineEdit* input;
     QLabel* errorLabel;
 };
-
-#endif  // JOINSCREEN_H

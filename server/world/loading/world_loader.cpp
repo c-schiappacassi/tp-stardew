@@ -1,6 +1,7 @@
 #include "world_loader.h"
 
 #include <algorithm>
+#include <iterator>
 #include <utility>
 
 #include "dungeon/dungeon_manager.h"
@@ -70,11 +71,12 @@ bool WorldLoader::validTownDoor(const TownMap& candidate, const Position& door,
     if (!candidate.canWalk(CollisionBox{entity_dimensions::PLAYER}.at(door)) ||
         !candidate.getMap().hasBasePath(door, returnPosition))
         return false;
-    for (const auto destination: {Zone::Farm, Zone::Dungeon}) {
-        const auto connection = candidate.connectionTo(destination);
-        if (connection && candidate.getMap().sameBaseCell(*connection, door))
-            return false;
-    }
+    constexpr Zone destinations[]{Zone::Farm, Zone::Dungeon};
+    if (std::any_of(std::begin(destinations), std::end(destinations), [&](Zone destination) {
+            const auto connection = candidate.connectionTo(destination);
+            return connection && candidate.getMap().sameBaseCell(*connection, door);
+        }))
+        return false;
     return std::none_of(registered.begin(), registered.end(), [&](const auto& other) {
         return candidate.getMap().sameBaseCell(other, door);
     });

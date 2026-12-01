@@ -1,7 +1,9 @@
 #include "chest_room.h"
 
+#include <map>
 #include <stdexcept>
 #include <utility>
+#include <vector>
 
 #include "chests/interactions/chest_interactions.h"
 #include "player/player_manager.h"

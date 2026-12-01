@@ -137,10 +137,9 @@ void ServerProtocol::validateStatus(const ServerStatus& status) {
     if (furniture) {
         validateCount(furniture->size(), MAX_U16, server_constants::FURNITURE);
         std::set<uint32_t> ids;
-        for (const auto& item: *furniture) {
-            if (!ids.insert(item.id).second)
-                throw ProtocolError(server_constants::DUPLICATE_FURNITURE_IDENTIFIER);
-        }
+        if (!std::all_of(furniture->begin(), furniture->end(),
+                         [&ids](const auto& item) { return ids.insert(item.id).second; }))
+            throw ProtocolError(server_constants::DUPLICATE_FURNITURE_IDENTIFIER);
     }
     if (const auto* inside = std::get_if<InteriorData>(&local.zoneData))
         validateLoot(inside->loot);

@@ -1,5 +1,7 @@
 #include "interiors_view.h"
 
+#include <vector>
+
 InteriorView* InteriorsView::find_view(const InteriorData& d) {
     if (d.interior_id == InteriorId::PlayerHouse) {
         const auto it = houses.find(d.house_index);

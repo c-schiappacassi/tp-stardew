@@ -1,5 +1,4 @@
-#ifndef SIDE_BAR_H
-#define SIDE_BAR_H
+#pragma once
 
 #include <QListWidget>
 #include <vector>
@@ -27,5 +26,3 @@ private:
 
     std::vector<Tool> tools;
 };
-
-#endif  // SIDE_BAR_H

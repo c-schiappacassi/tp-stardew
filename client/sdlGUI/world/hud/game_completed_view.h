@@ -16,9 +16,9 @@
 
 class GameCompletedView {
 private:
-    static const std::string TITLE;
-    static const std::string SUBTITLE;
-    static const std::string HINT;
+    static constexpr char TITLE[] = "Congratulations!";
+    static constexpr char SUBTITLE[] = "You completed the game!";
+    static constexpr char HINT[] = "Press enter to exit";
 
     static constexpr SDL_Color TITLE_COLOR{255, 213, 74, 255};
     static constexpr SDL_Color TEXT_COLOR{255, 255, 255, 255};
@@ -56,7 +56,7 @@ private:
     static constexpr Region HINT_ZONE{0.28, 0.72, 0.90, 1.00};
 
     int alpha = 0;
-    long long content_ticks = 0;
+    int64_t content_ticks = 0;
     std::vector<DancingJunimoView> junimos;
 
     static double fract(double v);

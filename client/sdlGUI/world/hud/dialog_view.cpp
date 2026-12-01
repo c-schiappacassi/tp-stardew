@@ -1,6 +1,7 @@
 #include "dialog_view.h"
 
 #include <algorithm>
+#include <numeric>
 
 int DialogView::stack(int n, int size, int gap) { return n > 0 ? n * (size + gap) - gap : 0; }
 
@@ -12,9 +13,12 @@ void DialogView::draw(const RenderInfo& ctx, const Spec& spec, Hitboxes& hits) {
     const int buttons = static_cast<int>(spec.buttons.size());
     const int line_h = pixel_font::height(TEXT.size) + LINE_GAP;
 
-    int inner_w = std::max(MIN_TEXT_W, stack(buttons, BUTTON, BUTTON_GAP));
-    for (const auto& line: spec.lines)
-        inner_w = std::max(inner_w, pixel_font::width(line, TEXT.size));
+    const int inner_w =
+            std::accumulate(spec.lines.begin(), spec.lines.end(),
+                            std::max(MIN_TEXT_W, stack(buttons, BUTTON, BUTTON_GAP)),
+                            [](int widest, const auto& line) {
+                                return std::max(widest, pixel_font::width(line, TEXT.size));
+                            });
     const int top_gap = lines > 0 && buttons > 0 ? spec.button_top_gap : 0;
     const int inner_h =
             stack(lines, line_h - LINE_GAP, LINE_GAP) + top_gap + (buttons > 0 ? BUTTON : 0);

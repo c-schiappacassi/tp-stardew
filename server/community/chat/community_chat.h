@@ -2,6 +2,7 @@
 
 #include <set>
 #include <string>
+#include <vector>
 
 #include "chat/services/community_chat_service.h"
 #include "community/application/community_donations.h"

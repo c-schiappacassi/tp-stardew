@@ -20,7 +20,6 @@ void Acceptor::run() {
             auto handler = std::make_unique<ClientHandler>(std::move(clientSocket), manager);
             clients.push_back(std::move(handler));
             clients.back()->start();
-
         } catch (const LibError& e) {
             if (should_keep_running()) {
                 std::cerr << server_constants::ACCEPT_ERROR_PREFIX << e.what()

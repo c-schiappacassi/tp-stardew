@@ -1,5 +1,4 @@
-#ifndef CLIENT_SENDER_H
-#define CLIENT_SENDER_H
+#pragma once
 
 #include <memory>
 
@@ -18,5 +17,3 @@ public:
     ClientSender(ServerProtocol& protocol, std::shared_ptr<OutQueue> output);
     void run() override;
 };
-
-#endif

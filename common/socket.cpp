@@ -25,7 +25,7 @@ Socket::Socket(const char* hostname, const char* servname) {
     Resolver resolver(hostname, servname, false);
 
     int s = -1;
-    int skt = -1;
+    int fd = -1;
     this->closed = true;
     this->stream_status = STREAM_BOTH_CLOSED;
 
@@ -44,14 +44,14 @@ Socket::Socket(const char* hostname, const char* servname) {
         /* Cerramos el socket si nos quedo abierto de la iteración
          * anterior
          * */
-        if (skt != -1)
-            ::close(skt);
+        if (fd != -1)
+            ::close(fd);
 
         /*
          * Con esta llamada creamos/obtenemos un socket.
          * */
-        skt = socket(addr->ai_family, addr->ai_socktype, addr->ai_protocol);
-        if (skt == -1) {
+        fd = socket(addr->ai_family, addr->ai_socktype, addr->ai_protocol);
+        if (fd == -1) {
             continue;
         }
 
@@ -62,7 +62,7 @@ Socket::Socket(const char* hostname, const char* servname) {
          * va a detenerse unos momentos hasta poder conectarse al server
          * o detectar y notificar de un error.
          * */
-        s = connect(skt, addr->ai_addr, addr->ai_addrlen);
+        s = connect(fd, addr->ai_addr, addr->ai_addrlen);
         if (s == -1) {
             continue;
         }
@@ -72,7 +72,7 @@ Socket::Socket(const char* hostname, const char* servname) {
          * */
         this->closed = false;
         this->stream_status = STREAM_BOTH_OPEN;
-        this->skt = skt;
+        this->skt = fd;
         return;
     }
 
@@ -83,15 +83,15 @@ Socket::Socket(const char* hostname, const char* servname) {
     int saved_errno = errno;
 
     /*
-     * Si el `skt` es -1 es por q (1) no entramos nunca al for-loop
+     * Si el `fd` es -1 es por q (1) no entramos nunca al for-loop
      * o (2) la ultima llamada `socket` fallo y retorno -1.
      * En ambos casos no debemos cerrar ningun socket.
      *
-     * Si en cambio `skt` es distinto de -1 significa q tenemos
+     * Si en cambio `fd` es distinto de -1 significa q tenemos
      * un socket abierto.
      * */
-    if (skt != -1)
-        ::close(skt);
+    if (fd != -1)
+        ::close(fd);
 
     throw LibError(saved_errno, SOCKET_CONNECT_FAILED_MSG, (hostname ? hostname : ""),
                    (servname ? servname : ""));
@@ -101,17 +101,17 @@ Socket::Socket(const char* servname) {
     Resolver resolver(nullptr, servname, true);
 
     int s = -1;
-    int skt = -1;
+    int fd = -1;
     this->closed = true;
     this->stream_status = STREAM_BOTH_CLOSED;
     while (resolver.has_next()) {
         struct addrinfo* addr = resolver.next();
 
-        if (skt != -1)
-            ::close(skt);
+        if (fd != -1)
+            ::close(fd);
 
-        skt = socket(addr->ai_family, addr->ai_socktype, addr->ai_protocol);
-        if (skt == -1) {
+        fd = socket(addr->ai_family, addr->ai_socktype, addr->ai_protocol);
+        if (fd == -1) {
             continue;
         }
 
@@ -147,7 +147,7 @@ Socket::Socket(const char* servname) {
          * De ahí el nombre "reuse address" o "SO_REUSEADDR".
          **/
         int optval = 1;
-        s = setsockopt(skt, SOL_SOCKET, SO_REUSEADDR, &optval, sizeof(optval));
+        s = setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &optval, sizeof(optval));
         if (s == -1) {
             continue;
         }
@@ -162,7 +162,7 @@ Socket::Socket(const char* servname) {
          * Con `bind` asociaremos el socket a dicha dirección local
          * y con `listen` pondremos el socket a escuchar conexiones entrantes.
          * */
-        s = bind(skt, addr->ai_addr, addr->ai_addrlen);
+        s = bind(fd, addr->ai_addr, addr->ai_addrlen);
         if (s == -1) {
             continue;
         }
@@ -173,7 +173,7 @@ Socket::Socket(const char* servname) {
          *
          * No tiene nada q ver con cuantas conexiones totales el server tendrá.
          * */
-        s = listen(skt, 20);
+        s = listen(fd, 20);
         if (s == -1) {
             continue;
         }
@@ -183,14 +183,14 @@ Socket::Socket(const char* servname) {
          * */
         this->closed = false;
         this->stream_status = STREAM_BOTH_OPEN;
-        this->skt = skt;
+        this->skt = fd;
         return;
     }
 
     int saved_errno = errno;
 
-    if (skt != -1)
-        ::close(skt);
+    if (fd != -1)
+        ::close(fd);
 
     throw LibError(saved_errno, SOCKET_LISTEN_FAILED_MSG, (servname ? servname : ""));
 }
@@ -230,7 +230,7 @@ Socket& Socket::operator=(Socket&& other) {
      * y debemos desinicializarlo primero antes de pisarle
      * el recurso con el que le robaremos al otro socket (`other`)
      * */
-    if (not this->closed) {
+    if (!this->closed) {
         ::shutdown(this->skt, 2);
         ::close(this->skt);
     }
@@ -248,7 +248,7 @@ Socket& Socket::operator=(Socket&& other) {
 
 int Socket::recvsome(void* data, unsigned int sz) {
     chk_skt_or_fail();
-    int s = recv(this->skt, (char*)data, sz, 0);
+    int s = recv(this->skt, static_cast<char*>(data), sz, 0);
     if (s == 0) {
         /*
          * Puede ser o no un error, dependerá del protocolo.
@@ -287,7 +287,7 @@ int Socket::sendsome(const void* data, unsigned int sz) {
      * Esta en nosotros luego hace el chequeo correspondiente
      * (ver más abajo).
      * */
-    int s = send(this->skt, (char*)data, sz, MSG_NOSIGNAL);
+    int s = send(this->skt, static_cast<const char*>(data), sz, MSG_NOSIGNAL);
     if (s == -1) {
         /*
          * Este es un caso especial: cuando enviamos algo pero en el medio
@@ -323,7 +323,7 @@ int Socket::recvall(void* data, unsigned int sz) {
     unsigned int received = 0;
 
     while (received < sz) {
-        int s = recvsome((char*)data + received, sz - received);
+        int s = recvsome(static_cast<char*>(data) + received, sz - received);
 
         if (s <= 0) {
             /*
@@ -358,7 +358,7 @@ int Socket::sendall(const void* data, unsigned int sz) {
     unsigned int sent = 0;
 
     while (sent < sz) {
-        int s = sendsome((char*)data + sent, sz - sent);
+        int s = sendsome(static_cast<const char*>(data) + sent, sz - sent);
 
         /* Véase los comentarios de `Socket::recvall` */
         if (s <= 0) {
@@ -442,7 +442,7 @@ int Socket::close() {
 }
 
 Socket::~Socket() {
-    if (not this->closed) {
+    if (!this->closed) {
         ::shutdown(this->skt, 2);
         ::close(this->skt);
     }

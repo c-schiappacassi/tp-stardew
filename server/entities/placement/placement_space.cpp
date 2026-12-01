@@ -1,5 +1,8 @@
 #include "placement_space.h"
 
+#include <algorithm>
+#include <utility>
+
 const ZoneMap& PlacementSpace::getMap() const { return terrain; }
 
 bool PlacementSpace::hasMap() const { return !terrain.isEmpty(); }
@@ -52,15 +55,10 @@ bool PlacementSpace::isAvailable(const CollisionBounds& bounds, EntityId ignored
         (!terrain.isEmpty() && !terrain.isWalkable(bounds))) {
         return false;
     }
-    for (const auto& obstacle: obstacles) {
-        if (obstacle.intersects(bounds)) {
-            return false;
-        }
-    }
-    for (const auto& area: reservedAreas) {
-        if (area.intersects(bounds)) {
-            return false;
-        }
+    const auto intersects = [&bounds](const auto& area) { return area.intersects(bounds); };
+    if (std::any_of(obstacles.begin(), obstacles.end(), intersects) ||
+        std::any_of(reservedAreas.begin(), reservedAreas.end(), intersects)) {
+        return false;
     }
     for (const auto& [id, occupant]: occupants) {
         if (id != ignoredId && occupant.collision.at(occupant.base).intersects(bounds)) {

@@ -1,6 +1,7 @@
 #include "interior_rooms.h"
 
 #include <algorithm>
+#include <map>
 #include <stdexcept>
 #include <utility>
 
@@ -33,10 +34,9 @@ bool InteriorRooms::initialize(const std::vector<InteriorLayout>& layouts, Entit
     InteriorRooms prepared;
     prepared.rooms.reserve(layouts.size());
     auto preparedIds = ids;
-    for (const auto& layout: layouts) {
-        if (!prepared.add(layout, preparedIds))
-            return false;
-    }
+    if (!std::all_of(layouts.begin(), layouts.end(),
+                     [&](const auto& layout) { return prepared.add(layout, preparedIds); }))
+        return false;
     *this = std::move(prepared);
     ids = preparedIds;
     return true;
@@ -50,11 +50,11 @@ bool InteriorRooms::initializeTown(const std::vector<InteriorLayout>& layouts,
                commonRoom(room).getOutside().zone == Zone::Town;
     });
     auto preparedIds = ids;
-    for (const auto& layout: layouts) {
-        if (layout.location.interior_id == InteriorId::PlayerHouse ||
-            layout.outside.zone != Zone::Town || !prepared.add(layout, preparedIds))
-            return false;
-    }
+    if (!std::all_of(layouts.begin(), layouts.end(), [&](const auto& layout) {
+            return layout.location.interior_id != InteriorId::PlayerHouse &&
+                   layout.outside.zone == Zone::Town && prepared.add(layout, preparedIds);
+        }))
+        return false;
     *this = std::move(prepared);
     ids = preparedIds;
     return true;

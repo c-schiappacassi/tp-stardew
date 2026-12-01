@@ -78,8 +78,9 @@ void ChatLayer::send(Out& out) {
 }
 
 void ChatLayer::scroll_by(int lines) {
-    const long next = static_cast<long>(scroll) + lines;
-    scroll = static_cast<std::size_t>(std::clamp<long>(next, 0, static_cast<long>(max_scroll)));
+    const int64_t next = static_cast<int64_t>(scroll) + lines;
+    scroll = static_cast<std::size_t>(
+            std::clamp<int64_t>(next, 0, static_cast<int64_t>(max_scroll)));
 }
 
 bool ChatLayer::visible() const { return focused() || peeking(); }

@@ -1,5 +1,4 @@
-#ifndef MENU_HELPERS_H
-#define MENU_HELPERS_H
+#pragma once
 
 #include <QPixmap>
 #include <QRect>
@@ -28,6 +27,3 @@ private:
     QPixmap frames;
     QPixmap titleSheet;
 };
-
-
-#endif  // MENU_HELPERS_H

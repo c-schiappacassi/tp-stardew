@@ -1,5 +1,6 @@
 #include "crop_manager.h"
 
+#include <algorithm>
 #include <stdexcept>
 #include <utility>
 
@@ -37,12 +38,10 @@ bool CropManager::restoreEmptySoilElapsed(const Position& position,
 }
 
 const CropDefinition* CropManager::findDefinition(CropType type) const {
-    for (const auto& definition: definitions) {
-        if (definition.type == type) {
-            return &definition;
-        }
-    }
-    return nullptr;
+    const auto found =
+            std::find_if(definitions.begin(), definitions.end(),
+                         [type](const auto& definition) { return definition.type == type; });
+    return found != definitions.end() ? &*found : nullptr;
 }
 
 bool CropManager::tillSoil(const Position& position, const FarmTerrain& terrain) {

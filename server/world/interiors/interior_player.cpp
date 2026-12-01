@@ -1,7 +1,9 @@
 #include "interior_player.h"
 
 #include <algorithm>
+#include <map>
 #include <stdexcept>
+#include <vector>
 
 #include "entities/entity_id_generator.h"
 #include "farm/decorations/decoration_items.h"
@@ -46,15 +48,16 @@ bool InteriorPlayer::useBed(PlayerManager& players, uint16_t playerId) const {
     const auto player = players.snapshot(playerId);
     if (!player.canAct())
         return false;
-    for (const auto& bed: beds) {
-        if (canApproachBed(player.getPosition(), bed))
-            return players
-                    .apply(playerId,
-                           player_action::Sleep{Position{
-                                   bed.getX(), bed.getY() + server_constants::BED_SLEEP_OFFSET_Y}})
-                    .applied;
-    }
-    return false;
+    const auto bed = std::find_if(beds.begin(), beds.end(), [&](const auto& candidate) {
+        return canApproachBed(player.getPosition(), candidate);
+    });
+    if (bed == beds.end())
+        return false;
+    return players
+            .apply(playerId,
+                   player_action::Sleep{Position{
+                           bed->getX(), bed->getY() + server_constants::BED_SLEEP_OFFSET_Y}})
+            .applied;
 }
 
 std::optional<WorldLocation> InteriorPlayer::recoveryFor(const PlayerSnapshot& player) const {
@@ -67,10 +70,9 @@ std::optional<WorldLocation> InteriorPlayer::recoveryFor(const PlayerSnapshot& p
         };
         if (reachable.isWalkableBase(foot) && canRecover(foot))
             return WorldLocation{Zone::InsideHouse, 0, getLocation(), foot};
-        for (const auto& position: positions) {
-            if (canRecover(position))
-                return WorldLocation{Zone::InsideHouse, 0, getLocation(), position};
-        }
+        const auto found = std::find_if(positions.begin(), positions.end(), canRecover);
+        if (found != positions.end())
+            return WorldLocation{Zone::InsideHouse, 0, getLocation(), *found};
     }
     return std::nullopt;
 }

@@ -1,6 +1,9 @@
 #include "chest_interactions.h"
 
+#include <algorithm>
+#include <cstdint>
 #include <limits>
+#include <vector>
 
 #include "chests/chest_manager.h"
 #include "entities/entity_id_generator.h"
@@ -17,15 +20,14 @@ bool ChestInteractions::supportsChests(const PlayerSnapshot& player) {
 
 bool ChestInteractions::overlapsPlayer(const PlayerManager& players, const PlayerSnapshot& player,
                                        const CollisionBounds& bounds) {
-    for (const auto id: players.connectedPlayerIds()) {
+    const std::vector<uint16_t> ids = players.connectedPlayerIds();
+    return std::any_of(ids.begin(), ids.end(), [&](uint16_t id) {
         const auto other = players.snapshot(id);
-        if (other.getZone() == player.getZone() &&
-            other.getDungeonLevel() == player.getDungeonLevel() &&
-            other.getInterior() == player.getInterior() &&
-            other.getCollisionBounds(other.getPosition()).intersects(bounds))
-            return true;
-    }
-    return false;
+        return other.getZone() == player.getZone() &&
+               other.getDungeonLevel() == player.getDungeonLevel() &&
+               other.getInterior() == player.getInterior() &&
+               other.getCollisionBounds(other.getPosition()).intersects(bounds);
+    });
 }
 
 bool ChestInteractions::canAccess(const PlayerSnapshot& player, const ChestSnapshot& chest,

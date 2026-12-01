@@ -1,5 +1,6 @@
 #include "persistence_reader.h"
 
+#include <algorithm>
 #include <cctype>
 #include <stdexcept>
 
@@ -14,10 +15,10 @@ void PersistenceReader::validateId(const std::string& gameId) {
         throw std::invalid_argument(server_constants::GAME_ID_CANNOT_BE_EMPTY);
     }
 
-    for (unsigned char character: gameId) {
-        if (!std::isalnum(character) && character != '_' && character != '-') {
-            throw std::invalid_argument(server_constants::INVALID_GAME_ID_PREFIX + gameId);
-        }
+    if (std::any_of(gameId.begin(), gameId.end(), [](unsigned char character) {
+            return !std::isalnum(character) && character != '_' && character != '-';
+        })) {
+        throw std::invalid_argument(server_constants::INVALID_GAME_ID_PREFIX + gameId);
     }
 
     if (gameId == server_constants::INDEX) {

@@ -99,20 +99,18 @@ struct ChatDTO: public CommandDTO {
 };
 
 struct UseItemDTO: public CommandDTO {
-    uint8_t itemSlot;
+    uint8_t itemSlot = 0;
 
     MessageType type() const override { return MessageType::UseItem; }
     explicit UseItemDTO(const std::string& name): CommandDTO(name) {}
 };
 
 struct RequestMultiplayerCodeDTO: public CommandDTO {
-
     MessageType type() const override { return MessageType::MultiplayerCode; }
     explicit RequestMultiplayerCodeDTO(const std::string& name): CommandDTO(name) {}
 };
 
 struct DisconnectDTO: public CommandDTO {
-
     MessageType type() const override { return MessageType::ExitGame; }
     explicit DisconnectDTO(const std::string& name): CommandDTO(name) {}
 };
@@ -148,7 +146,6 @@ struct CloseChestDTO: public CommandDTO {
 };
 
 struct ListGamesDTO: public CommandDTO {
-
     MessageType type() const override { return MessageType::ListGames; }
     explicit ListGamesDTO(const std::string& name): CommandDTO(name) {}
 };

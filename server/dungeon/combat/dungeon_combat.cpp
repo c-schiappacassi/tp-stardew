@@ -1,6 +1,7 @@
 #include "dungeon_combat.h"
 
 #include <algorithm>
+#include <iterator>
 #include <limits>
 #include <stdexcept>
 #include <utility>
@@ -192,9 +193,8 @@ void DungeonCombat::spawnPendingAmbush(DungeonRoom& room, const std::vector<Comb
         return;
     }
     auto reserved = roomReservations.at(room.getNumber());
-    for (const auto& actor: combatants) {
-        reserved.push_back(actor.player.getPosition());
-    }
+    std::transform(combatants.begin(), combatants.end(), std::back_inserter(reserved),
+                   [](const auto& actor) { return actor.player.getPosition(); });
     if (generator.spawnOrcs(room, ids, reserved)) {
         --pending;
     }
@@ -275,7 +275,7 @@ bool DungeonCombat::spawnEnemies(DungeonRoom& room, EnemyType type, uint16_t qua
 uint16_t DungeonCombat::killEnemies(PlayerManager& players, uint16_t playerId, DungeonRoom& room,
                                     bool nearestOnly, EntityIdGenerator& ids) {
     const auto player = players.snapshot(playerId);
-    Enemy* nearest = nullptr;
+    const Enemy* nearest = nullptr;
     if (nearestOnly) {
         double distance = std::numeric_limits<double>::max();
         for (auto& [id, enemy]: room.getCombat().enemies) {

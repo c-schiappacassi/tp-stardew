@@ -44,7 +44,6 @@ void GameRegistry::start(const std::string& id, const std::shared_ptr<Game>& gam
     if (!inserted)
         throw std::logic_error(server_constants::THE_GAME_IS_ALREADY_ACTIVE);
     try {
-
         game->start();
     } catch (...) {
         games.erase(it);

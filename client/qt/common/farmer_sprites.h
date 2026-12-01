@@ -1,5 +1,4 @@
-#ifndef FARMERSPRITES_H
-#define FARMERSPRITES_H
+#pragma once
 
 #include <QColor>
 #include <QPixmap>
@@ -22,5 +21,3 @@ private:
     QPixmap shirtSheet;
     QPixmap pantsSheet;
 };
-
-#endif  // FARMERSPRITES_H

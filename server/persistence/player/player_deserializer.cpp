@@ -1,6 +1,7 @@
 #include "player_deserializer.h"
 
 #include <stdexcept>
+#include <string>
 #include <utility>
 
 #include "persistence/utils/deserialization_utils.h"

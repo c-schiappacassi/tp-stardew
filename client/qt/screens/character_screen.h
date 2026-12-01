@@ -1,5 +1,4 @@
-#ifndef CHARACTERSCREEN_H
-#define CHARACTERSCREEN_H
+#pragma once
 
 #include <QPixmap>
 #include <QWidget>
@@ -70,5 +69,3 @@ private:
     QSlider* hairColorSlider = nullptr;
     QSlider* pantsColorSlider = nullptr;
 };
-
-#endif  // CHARACTERSCREEN_H

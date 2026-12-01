@@ -8,14 +8,14 @@ CropView::CropView(const CropData& data) {
 
 std::optional<float> CropView::depth(const RenderInfo& ctx) const {
     return depth_if_visible(ctx, pos, crop::CROP_HEIGHT);
-};
+}
 
 void CropView::draw(const RenderInfo& ctx) {
     sfx.flush(ctx);
 
     const Sprite& sprite = ctx.assets.get_sprite(this->type, this->state);
     sprite.draw_at(ctx, pos, {.world_dy = -crop::CROP_Y_OFFSET});
-};
+}
 
 void CropView::update(const CropData& data) {
     sfx.clear();

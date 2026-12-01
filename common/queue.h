@@ -1,5 +1,4 @@
-#ifndef QUEUE_H_
-#define QUEUE_H_
+#pragma once
 
 #include <climits>
 #include <condition_variable>
@@ -244,28 +243,3 @@ private:
     Queue(const Queue&) = delete;
     Queue& operator=(const Queue&) = delete;
 };
-
-
-template <typename T>
-class Queue<T*>: private Queue<void*> {
-public:
-    explicit Queue(const unsigned int max_size): Queue<void*>(max_size) {}
-
-
-    bool try_push(T* const& val) { return Queue<void*>::try_push(val); }
-
-    bool try_pop(T*& val) { return Queue<void*>::try_pop((void*&)val); }
-
-    void push(T* const& val) { return Queue<void*>::push(val); }
-
-
-    T* pop() { return (T*)Queue<void*>::pop(); }
-
-    void close() { return Queue<void*>::close(); }
-
-private:
-    Queue(const Queue&) = delete;
-    Queue& operator=(const Queue&) = delete;
-};
-
-#endif

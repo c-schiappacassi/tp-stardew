@@ -1,5 +1,7 @@
 #include "commerce_manager.h"
 
+#include <vector>
+
 CommerceManager::CommerceManager(WorldManager& world, const MarketConfig& config, uint32_t seed):
         catalog(config, prices, seed), trade(world, prices, catalog), chat(world, catalog, trade) {}
 

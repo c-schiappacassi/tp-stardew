@@ -31,9 +31,8 @@ bool RoomGeometry::arePassagesValid(uint8_t number, const ZoneMap& map,
     if (number < 1 || number > DUNGEON_ROOM_COUNT || !data.nextRoom) {
         return false;
     }
-    if (data.nextRoom &&
-        (!map.isWalkableBase(*data.nextRoom) || map.sameBaseCell(data.entry, *data.nextRoom) ||
-         map.sameBaseCell(data.exit, *data.nextRoom))) {
+    if (!map.isWalkableBase(*data.nextRoom) || map.sameBaseCell(data.entry, *data.nextRoom) ||
+        map.sameBaseCell(data.exit, *data.nextRoom)) {
         return false;
     }
     return map.hasBasePath(data.entry, data.exit) &&

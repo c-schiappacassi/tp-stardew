@@ -89,7 +89,7 @@ void UiManager::release_focus() {
     layer->on_blur();
 }
 
-void UiManager::release(UiLayer& layer) {
+void UiManager::release(const UiLayer& layer) {
     if (focused == &layer) {
         release_focus();
     }

@@ -1,5 +1,4 @@
-#ifndef USERNAMESCREEN_H
-#define USERNAMESCREEN_H
+#pragma once
 
 #include <QWidget>
 
@@ -22,5 +21,3 @@ private:
     QLineEdit* input;
     QLabel* errorLabel;
 };
-
-#endif  // USERNAMESCREEN_H

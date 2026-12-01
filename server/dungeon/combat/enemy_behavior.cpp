@@ -18,10 +18,10 @@ bool canReviveAt(const Enemy& enemy, const Position& position, const DungeonRoom
     if (!room.canWalk(bounds)) {
         return false;
     }
-    for (const auto& actor: players) {
-        if (bounds.intersects(actor.player.getCollisionBounds(actor.player.getPosition()))) {
-            return false;
-        }
+    if (std::any_of(players.begin(), players.end(), [&bounds](const auto& actor) {
+            return bounds.intersects(actor.player.getCollisionBounds(actor.player.getPosition()));
+        })) {
+        return false;
     }
     for (const auto& [id, other]: room.getCombat().enemies) {
         if (other.alive() && bounds.intersects(other.bounds(other.getPosition()))) {

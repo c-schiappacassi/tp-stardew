@@ -84,11 +84,11 @@ bool DayCycle::advance(std::chrono::milliseconds time, std::span<const Participa
     if (!ended) {
         return false;
     }
-    for (const auto& participant: players) {
-        if (participant.connected &&
-            requiresConfirmation(participant.id, participant.player, players.size() > 1)) {
-            return false;
-        }
+    if (std::any_of(players.begin(), players.end(), [&](const auto& participant) {
+            return participant.connected &&
+                   requiresConfirmation(participant.id, participant.player, players.size() > 1);
+        })) {
+        return false;
     }
 
     std::vector<Player> prepared;

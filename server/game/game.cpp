@@ -18,7 +18,7 @@ uint32_t Game::selectWorldSeed(std::optional<uint32_t> savedSeed) {
     if (savedSeed) {
         return *savedSeed;
     }
-    return std::random_device{}();
+    return std::random_device()();
 }
 
 ChatServices Game::completeChatServices(ChatServices services) {
@@ -152,6 +152,8 @@ void Game::savePendingDay() {
         }
         callback(*snapshot);
         std::lock_guard<std::mutex> lock(mtx);
+        // Otro hilo puede haber reemplazado pendingSave mientras se guardaba.
+        // cppcheck-suppress knownConditionTrueFalse
         if (pendingSave == snapshot)
             pendingSave.reset();
     } catch (const std::exception& error) {
@@ -213,8 +215,8 @@ void Game::advanceWorld(std::chrono::milliseconds elapsed) {
 
 void Game::processCommands() {
     PlayerCommand command;
-    unsigned int processed = 0;
     try {
+        unsigned int processed = 0;
         while (should_keep_running() && processed++ < server_constants::COMMAND_QUEUE_SIZE &&
                input.try_pop(command)) {
             playerManager.handleCommand(command, community.finished());

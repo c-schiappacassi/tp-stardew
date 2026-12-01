@@ -1,6 +1,7 @@
 #include "dungeon_rooms.h"
 
 #include <algorithm>
+#include <vector>
 
 #include "dungeon/dungeon_config.h"
 #include "player/queries/player_snapshot.h"

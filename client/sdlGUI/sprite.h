@@ -82,7 +82,8 @@ private:
     bool flip;
 
 public:
-    constexpr FlippableSprite(const Sprite& s, bool flipped = false): sprite(s), flip(flipped) {}
+    explicit constexpr FlippableSprite(const Sprite& s, bool flipped = false):
+            sprite(s), flip(flipped) {}
 
     const Sprite& get_sprite() const;
     bool is_flipped() const;

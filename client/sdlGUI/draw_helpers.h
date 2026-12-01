@@ -29,7 +29,6 @@ int bob_offset(const RenderInfo& ctx, int amplitude = BOB_AMPLITUDE, double spee
 
 SDL2pp::Rect scaled_rect(const SDL2pp::Rect& area, const Sprite& s, bool cover = false);
 
-// Template: tiene que quedar en el header para poder instanciarse.
 template <typename Color>
 SDL_Color to_sdl(const Color& color) {
     return SDL_Color{static_cast<Uint8>(color.r), static_cast<Uint8>(color.g),

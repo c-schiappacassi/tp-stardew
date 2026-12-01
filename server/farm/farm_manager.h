@@ -35,7 +35,7 @@ private:
 
 public:
     explicit FarmManager(const FarmConfig& config = FarmConfig{},
-                         uint32_t seed = std::random_device{}());
+                         uint32_t seed = std::random_device()());
     FarmManager(const FarmManager&) = delete;
     FarmManager& operator=(const FarmManager&) = delete;
     FarmManager(FarmManager&&) noexcept;

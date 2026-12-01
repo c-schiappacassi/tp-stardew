@@ -26,10 +26,9 @@ bool TownMap::initialize(const TownConfig& config) {
     if (!config.walkableTiles.empty()) {
         if (config.walkableTiles.size() != map.height)
             return false;
-        for (const auto& row: config.walkableTiles) {
-            if (row.size() != map.width)
-                return false;
-        }
+        if (!std::all_of(config.walkableTiles.begin(), config.walkableTiles.end(),
+                         [&map](const auto& row) { return row.size() == map.width; }))
+            return false;
         tiles = config.walkableTiles;
     } else {
         tiles.assign(map.height, std::vector<bool>(map.width, true));

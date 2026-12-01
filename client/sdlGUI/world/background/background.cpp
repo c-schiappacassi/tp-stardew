@@ -1,5 +1,8 @@
 #include "background.h"
 
+#include <algorithm>
+#include <iterator>
+
 void Background::grow_world(int right, int bottom) {
     world_size.x = std::max(world_size.x, right);
     world_size.y = std::max(world_size.y, bottom);
@@ -38,10 +41,11 @@ void Background::add_decor(const BackgroundData& data, AssetManager& assets) {
 }
 
 void Background::add_frame(const BackgroundData& data, AssetManager& assets) {
-    walls.reserve(data.frame.size());
-    for (const FramePieceData& f: data.frame) {
-        walls.emplace_back(f.pos, assets.get_sprite(f.id));
-    }
+    walls.reserve(walls.size() + data.frame.size());
+    std::transform(data.frame.begin(), data.frame.end(), std::back_inserter(walls),
+                   [&assets](const FramePieceData& f) {
+                       return decltype(walls)::value_type(f.pos, assets.get_sprite(f.id));
+                   });
 }
 
 void Background::add_buildings(const BackgroundData& data, AssetManager& assets) {

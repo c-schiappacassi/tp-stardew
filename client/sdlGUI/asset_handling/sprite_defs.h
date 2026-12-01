@@ -1,7 +1,9 @@
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
 #include <initializer_list>
+#include <iterator>
 #include <map>
 #include <optional>
 #include <utility>
@@ -780,10 +782,9 @@ inline constexpr FarmerOffsetDef FARMER_OFFSETS[] = {
 };
 
 constexpr LayerOffsets farmer_offsets(uint16_t x, uint16_t y) {
-    for (const auto& o: FARMER_OFFSETS)
-        if (o.x == x && o.y == y)
-            return o.off;
-    return {};
+    const auto* found = std::find_if(std::begin(FARMER_OFFSETS), std::end(FARMER_OFFSETS),
+                                     [x, y](const auto& o) { return o.x == x && o.y == y; });
+    return found != std::end(FARMER_OFFSETS) ? found->off : LayerOffsets{};
 }
 
 // Tools

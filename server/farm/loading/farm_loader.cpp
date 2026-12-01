@@ -1,5 +1,6 @@
 #include "farm_loader.h"
 
+#include <algorithm>
 #include <limits>
 #include <stdexcept>
 
@@ -21,10 +22,9 @@ bool FarmLoader::load(const FarmLayout& layout, FarmTerrain& terrain, CropManage
     if (!terrain.initialize(layout))
         return false;
     auto& space = terrain.getSpace();
-    for (const auto& base: layout.tilledSoil) {
-        if (!crops.tillSoil(base, terrain)) {
-            return false;
-        }
+    if (!std::all_of(layout.tilledSoil.begin(), layout.tilledSoil.end(),
+                     [&](const auto& base) { return crops.tillSoil(base, terrain); })) {
+        return false;
     }
     for (const auto& spawn: layout.animals) {
         if (!validBase(spawn.base) || ids.getNextId() == 0 ||

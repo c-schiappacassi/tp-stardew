@@ -21,13 +21,10 @@ AnimalManager::AnimalManager(const FarmConfig& config, uint32_t seed):
 }
 
 const AnimalDefinition* AnimalManager::findDefinition(AnimalSpecies species) const {
-    for (const auto& definition: definitions) {
-        if (definition.species == species) {
-            return &definition;
-        }
-    }
-
-    return nullptr;
+    const auto found = std::find_if(
+            definitions.begin(), definitions.end(),
+            [species](const auto& definition) { return definition.species == species; });
+    return found != definitions.end() ? &*found : nullptr;
 }
 
 std::size_t AnimalManager::countSpecies(AnimalSpecies species) const {

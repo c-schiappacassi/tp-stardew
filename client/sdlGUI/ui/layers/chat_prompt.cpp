@@ -73,12 +73,12 @@ void ChatPrompt::next() {
 }
 
 std::optional<std::string> ChatPrompt::submit() {
-    std::string text = trim(current);
-    if (text.empty()) {
+    std::string trimmed = trim(current);
+    if (trimmed.empty()) {
         return std::nullopt;
     }
-    remember(text);
-    return text;
+    remember(trimmed);
+    return trimmed;
 }
 
 const std::string& ChatPrompt::text() const { return current; }

@@ -1,6 +1,7 @@
 #include "merchant_catalog.h"
 
 #include <algorithm>
+#include <iterator>
 #include <set>
 #include <stdexcept>
 
@@ -13,11 +14,11 @@
 
 std::optional<uint32_t> MerchantCatalog::priceOf(const std::vector<ShopItemPrice>& prices,
                                                  ItemId item) {
-    for (const auto& entry: prices) {
-        if (entry.item == item)
-            return entry.price;
-    }
-    return std::nullopt;
+    const auto found = std::find_if(prices.begin(), prices.end(),
+                                    [item](const auto& entry) { return entry.item == item; });
+    if (found == prices.end())
+        return std::nullopt;
+    return found->price;
 }
 
 MerchantCatalog::MerchantCatalog(const MarketConfig& config, const MarketPrices& prices,
@@ -58,10 +59,11 @@ std::optional<uint32_t> MerchantCatalog::buyingBasePrice(NpcId merchant, ItemId 
     if (merchant == NpcId::Pierre)
         return priceOf(config.seeds, item);
     if (merchant == NpcId::Robin) {
-        for (const auto& product: robinCatalog) {
-            if (product.item == item)
-                return product.price;
-        }
+        const auto found =
+                std::find_if(std::begin(robinCatalog), std::end(robinCatalog),
+                             [item](const auto& product) { return product.item == item; });
+        if (found != std::end(robinCatalog))
+            return found->price;
     }
     return std::nullopt;
 }

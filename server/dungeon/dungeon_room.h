@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <vector>
 
 #include "chests/chest_manager.h"
 #include "chests/chest_types.h"

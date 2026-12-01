@@ -25,7 +25,7 @@ private:
     Direction facing = Direction::Down;
     EnemyState state;
     bool frenzied = false;
-    uint16_t heath;
+    uint16_t heath = 0;
     SoundEmitter sfx;
     TintEmitter vfx;
     HealthTrigger health_trigger;

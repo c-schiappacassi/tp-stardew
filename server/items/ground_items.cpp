@@ -96,10 +96,11 @@ std::vector<LootData> GroundItems::getPublicData() const {
 
 void GroundItems::restoreItems(const std::vector<LootData>& saved) {
     std::map<EntityId, LootData> restored;
-    for (const LootData& item: saved) {
-        if (item.id == 0 || item.quantity == 0 || !restored.emplace(item.id, item).second) {
-            throw std::invalid_argument(server_constants::INVALID_SAVED_GROUND_ITEM);
-        }
+    const bool valid = std::all_of(saved.begin(), saved.end(), [&restored](const LootData& item) {
+        return item.id != 0 && item.quantity != 0 && restored.emplace(item.id, item).second;
+    });
+    if (!valid) {
+        throw std::invalid_argument(server_constants::INVALID_SAVED_GROUND_ITEM);
     }
     items = std::move(restored);
 }

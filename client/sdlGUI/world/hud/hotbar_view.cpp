@@ -6,7 +6,8 @@ namespace {
 constexpr int BOTTOM_MARGIN = 8;
 
 UiBox bar_box(const RenderInfo& ctx, int count) {
-    using namespace slot_layout;
+    using slot_layout::PANEL_CORNER;
+    using slot_layout::SLOT_PX;
     return UiBox::screen(ctx).place(count * SLOT_PX + 2 * PANEL_CORNER, SLOT_PX + 2 * PANEL_CORNER,
                                     Anchor::Bottom, 0, BOTTOM_MARGIN);
 }

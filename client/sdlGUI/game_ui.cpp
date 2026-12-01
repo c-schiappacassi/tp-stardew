@@ -19,7 +19,6 @@ GameUI::GameUI(const std::string& local_player, const std::string& gameId,
         local_player(local_player),
         world(local_player, map_data, asset_manager, audio),
         ui(local_player, gameId, audio) {
-
     SDL_StartTextInput();
 }
 
@@ -48,7 +47,7 @@ void GameUI::update_camera(const State& state) {
     }
 }
 
-void GameUI::update(const State& state, long long it) {
+void GameUI::update(const State& state, int64_t it) {
     world.update(state);
     update_camera(state);
 

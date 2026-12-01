@@ -4,6 +4,7 @@
 #include <map>
 #include <memory>
 #include <random>
+#include <utility>
 #include <vector>
 
 #include "entities/placement/placement.h"
@@ -25,7 +26,7 @@ private:
     static Quality rollProductQuality(std::mt19937& random);
 
 public:
-    explicit AnimalManager(const FarmConfig& config, uint32_t seed = std::random_device{}());
+    explicit AnimalManager(const FarmConfig& config, uint32_t seed = std::random_device()());
 
     void update(std::chrono::milliseconds elapsed, Placement& placement, GroundItems& groundItems,
                 EntityIdGenerator& entityIds);

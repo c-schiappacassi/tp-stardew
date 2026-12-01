@@ -1,6 +1,7 @@
 #include "enemy_generator.h"
 
 #include <algorithm>
+#include <utility>
 
 #include "dungeon/dungeon_room.h"
 
@@ -32,10 +33,10 @@ bool EnemyGenerator::isSpawnPositionValid(const DungeonRoom& room, const Positio
         (passages.nextRoom && room.getMap().sameBaseCell(position, *passages.nextRoom))) {
         return false;
     }
-    for (const auto& other: reserved) {
-        if (bounds.intersects(CollisionBox(16, 16).at(other))) {
-            return false;
-        }
+    if (std::any_of(reserved.begin(), reserved.end(), [&bounds](const auto& other) {
+            return bounds.intersects(CollisionBox(16, 16).at(other));
+        })) {
+        return false;
     }
     for (const auto& [id, enemy]: enemies) {
         if (enemy.alive() && bounds.intersects(enemy.bounds(enemy.getPosition()))) {
@@ -58,15 +59,12 @@ bool EnemyGenerator::spawn(DungeonRoom& room, const std::vector<EnemyType>& type
     auto prepared = room.getCombat().enemies;
     auto preparedIds = ids;
     for (auto type: types) {
-        std::optional<Position> position;
-        for (const auto& candidate: candidates) {
-            if (isSpawnPositionValid(room, candidate, reserved, prepared,
-                                     config.spawnSafetyRange)) {
-                position = candidate;
-                break;
-            }
-        }
-        if (!position || preparedIds.getNextId() == 0) {
+        const auto position =
+                std::find_if(candidates.begin(), candidates.end(), [&](const auto& candidate) {
+                    return isSpawnPositionValid(room, candidate, reserved, prepared,
+                                                config.spawnSafetyRange);
+                });
+        if (position == candidates.end() || preparedIds.getNextId() == 0) {
             return false;
         }
         Enemy enemy(preparedIds.generate(), type, *position, config.definitions.at(type), group,

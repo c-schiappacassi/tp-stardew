@@ -25,4 +25,4 @@ void TileView::draw(const RenderInfo& ctx) const {
     if (under)
         under->draw_at(ctx, pos);
     sprite.draw_at(ctx, pos);
-};
+}

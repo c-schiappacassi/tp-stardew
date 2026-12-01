@@ -117,7 +117,11 @@ void PlayerView::draw_name(const RenderInfo& ctx) const {
 }
 
 std::optional<lighting::Light> PlayerView::light(const RenderInfo& ctx) const {
-    using namespace lighting;
+    using lighting::Light;
+    using lighting::PLAYER_GLOW_COLOR;
+    using lighting::PLAYER_GLOW_INTENSITY;
+    using lighting::PLAYER_GLOW_OFFSET_Y;
+    using lighting::PLAYER_GLOW_RADIUS;
     if (!on_screen(ctx, pos, PLAYER_GLOW_RADIUS))
         return std::nullopt;
 

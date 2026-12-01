@@ -7,7 +7,7 @@ bool is_cow(AnimalType t) { return t == AnimalType::BrownCow || t == AnimalType:
 std::optional<float> AnimalView::depth(const RenderInfo& ctx) const {
     const int height = is_cow(type) ? dimentions::COW_H : dimentions::CHICKEN_H;
     return depth_if_visible(ctx, pos, height);
-};
+}
 
 AnimalView::AnimalView(const AnimalData& data) {
     call_trigger.add<AnimalCallSound>(sfx);

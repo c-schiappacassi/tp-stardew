@@ -100,7 +100,7 @@ constexpr uint8_t GLYPHS[95][GLYPH_H] = {
         {0b01100, 0b00010, 0b00010, 0b00001, 0b00010, 0b00010, 0b01100, 0b00000, 0b00000},  // }
         {0b00000, 0b00000, 0b00000, 0b01101, 0b10110, 0b00000, 0b00000, 0b00000, 0b00000},  // ~
 };
-}
+}  // namespace
 
 const uint8_t* glyph_of(char ch) {
     const auto code = static_cast<unsigned char>(ch);

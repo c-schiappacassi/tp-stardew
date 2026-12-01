@@ -1,5 +1,8 @@
 #include "pixel_font.h"
 
+#include <algorithm>
+#include <iterator>
+
 namespace pixel_font {
 namespace {
 constexpr uint8_t DIGITS[10][GLYPH_H] = {
@@ -61,12 +64,9 @@ const uint8_t* glyph_of(char ch) {
     if (ch >= 'A' && ch <= 'Z') {
         return LETTERS[ch - 'A'];
     }
-    for (const SymbolGlyph& s: SYMBOLS) {
-        if (s.ch == ch) {
-            return s.rows;
-        }
-    }
-    return nullptr;
+    const auto found = std::find_if(std::begin(SYMBOLS), std::end(SYMBOLS),
+                                    [ch](const SymbolGlyph& s) { return s.ch == ch; });
+    return found != std::end(SYMBOLS) ? found->rows : nullptr;
 }
 
 int width(const std::string& text, int px) {

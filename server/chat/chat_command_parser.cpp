@@ -17,7 +17,7 @@ bool ChatCommandParser::number(const std::string& text, uint32_t maximum, uint32
         !std::all_of(text.begin(), text.end(), [](char ch) { return ch >= '0' && ch <= '9'; }))
         return false;
     const auto result = std::from_chars(text.data(), text.data() + text.size(), value);
-    return result.ec == std::errc{} && result.ptr == text.data() + text.size() &&
+    return result.ec == std::errc() && result.ptr == text.data() + text.size() &&
            value <= maximum && (allowZero || value > 0);
 }
 
@@ -54,8 +54,8 @@ ParsedChatCommand ChatCommandParser::gift(const std::string& text, GiftAction ac
 
     uint32_t quantity = 1;
     std::string amount;
-    std::string extra;
     if (input >> amount) {
+        std::string extra;
         if (action != GiftAction::Offer ||
             !number(amount, std::numeric_limits<uint16_t>::max(), quantity) || (input >> extra))
             return ChatCommandError{usage};
@@ -71,9 +71,7 @@ ParsedChatCommand ChatCommandParser::cheat(const std::vector<std::string>& token
         uint32_t amount = 1;
         if ((tokens.size() != 3 && tokens.size() != 4) ||
             (tokens.size() == 4 && !number(tokens[3], 256, amount))) {
-            return ChatCommandError{
-                    server_constants::
-                            USAGE_CHEAT_SPAWN_ENEMY_SKELETON_ORC_VAMPIRE_MALE_VAMPIRE_FEMALE_VAMPIRE_PAIR};
+            return ChatCommandError{server_constants::USAGE_CHEAT_SPAWN_ENEMY};
         }
         return CheatCommand{CheatAction::SpawnEnemy, amount, tokens[2]};
     }
@@ -81,9 +79,7 @@ ParsedChatCommand ChatCommandParser::cheat(const std::vector<std::string>& token
         uint32_t amount = 0;
         if ((tokens.size() != 4 && tokens.size() != 5) ||
             !number(tokens[3], std::numeric_limits<uint16_t>::max(), amount)) {
-            return ChatCommandError{
-                    server_constants::
-                            USAGE_CHEAT_GIVE_PRODUCT_AMOUNT_NONE_BASE_GOOD_EXCELLENT_INCREDIBLE_PERFECT};
+            return ChatCommandError{server_constants::USAGE_CHEAT_GIVE_PRODUCT};
         }
         Quality quality = Quality::None;
         if (tokens.size() == 5) {

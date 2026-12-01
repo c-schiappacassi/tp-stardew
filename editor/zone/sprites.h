@@ -1,5 +1,4 @@
-#ifndef SPRITES_H
-#define SPRITES_H
+#pragma once
 
 #include <QPixmap>
 #include <map>
@@ -31,5 +30,3 @@ private:
     QPixmap moveCursor;
     QPixmap eraseCross;
 };
-
-#endif  // SPRITES_H

@@ -1,5 +1,6 @@
 #include "serialization_utils.h"
 
+#include <algorithm>
 #include <limits>
 #include <stdexcept>
 
@@ -55,8 +56,7 @@ toml::table SerializationUtils::stack(const Stack& value) {
 
 toml::array SerializationUtils::strings(const std::vector<std::string>& values) {
     toml::array result;
-    for (const std::string& value: values) {
-        result.push_back(value);
-    }
+    std::for_each(values.begin(), values.end(),
+                  [&result](const std::string& value) { result.push_back(value); });
     return result;
 }

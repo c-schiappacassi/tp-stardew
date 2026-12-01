@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include "commerce/shop_products.h"
 #include "config/toml_helpers.h"

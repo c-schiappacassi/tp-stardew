@@ -1,5 +1,4 @@
-#ifndef MAINWINDOW_H
-#define MAINWINDOW_H
+#pragma once
 
 #include <QMainWindow>
 #include <optional>
@@ -46,5 +45,3 @@ private:
     std::string joinCode;
     std::optional<ServerStatus> entryStatus;
 };
-
-#endif  // MAINWINDOW_H

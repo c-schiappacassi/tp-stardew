@@ -1,5 +1,4 @@
-#ifndef NEWGAMESCREEN_H
-#define NEWGAMESCREEN_H
+#pragma once
 
 #include <string>
 
@@ -23,5 +22,3 @@ private:
     QLineEdit* farmNameInput;
     MapSelector* mapSelector;
 };
-
-#endif  // NEWGAMESCREEN_H

@@ -11,7 +11,7 @@ std::optional<SDL_Color> TintEmitter::tint(const RenderInfo& ctx) {
     if (!running)
         return std::nullopt;
 
-    const long long elapsed = ctx.it - start_it;
+    const int64_t elapsed = ctx.it - start_it;
     if (elapsed >= FLASH_TICKS) {
         running = false;
         return std::nullopt;

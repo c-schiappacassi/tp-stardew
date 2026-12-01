@@ -1,5 +1,4 @@
-#ifndef SOCKET_H
-#define SOCKET_H
+#pragma once
 
 /*
  * TDA Socket.
@@ -178,4 +177,3 @@ public:
      * */
     ~Socket();
 };
-#endif

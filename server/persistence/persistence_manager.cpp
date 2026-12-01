@@ -33,20 +33,17 @@ PersistenceManager::PersistenceManager(const std::filesystem::path& directory):
 std::vector<GameIndexDTO> PersistenceManager::getGames() const { return games; }
 
 bool PersistenceManager::gameExists(const std::string& gameId) const {
-    for (const GameIndexDTO& game: games) {
-        if (game.id == gameId) {
-            return true;
-        }
-    }
-    return false;
+    return std::any_of(games.begin(), games.end(),
+                       [&gameId](const GameIndexDTO& game) { return game.id == gameId; });
 }
 
 std::string PersistenceManager::mapPathFor(const std::string& gameId) const {
-    for (const GameIndexDTO& entry: games) {
-        if (entry.id == gameId)
-            return entry.mapPath;
-    }
-    throw std::runtime_error(server_constants::GAME_IS_NOT_REGISTERED_PREFIX + gameId);
+    const auto found =
+            std::find_if(games.begin(), games.end(),
+                         [&gameId](const GameIndexDTO& entry) { return entry.id == gameId; });
+    if (found == games.end())
+        throw std::runtime_error(server_constants::GAME_IS_NOT_REGISTERED_PREFIX + gameId);
+    return found->mapPath;
 }
 
 void PersistenceManager::saveIndex() const { writer.writeIndex(games); }
@@ -175,21 +172,19 @@ PersistenceDTO PersistenceManager::loadGame(const std::string& gameId) const {
 }
 
 void PersistenceManager::saveGame(const PersistenceDTO& game) {
-    for (GameIndexDTO& entry: games) {
-        if (entry.id == game.id) {
-            writer.writeGame(game);
-            GameIndexDTO updated = indexFromGame(game);
-            updated.mapPath = entry.mapPath;
-            // A player can register after the end-of-day snapshot was taken.
-            for (const auto& name: entry.users) {
-                const auto& preview = entry.playerPreviews.at(name);
-                if (preview.initialPlayer && updated.playerPreviews.emplace(name, preview).second)
-                    updated.users.push_back(name);
-            }
-            updated.isMultiplayer = updated.users.size() > 1;
-            updateGameIndex(updated);
-            return;
-        }
+    const auto entry = std::find_if(games.begin(), games.end(),
+                                    [&game](const GameIndexDTO& e) { return e.id == game.id; });
+    if (entry == games.end())
+        throw std::runtime_error(server_constants::CANNOT_SAVE_UNREGISTERED_GAME_PREFIX + game.id);
+    writer.writeGame(game);
+    GameIndexDTO updated = indexFromGame(game);
+    updated.mapPath = entry->mapPath;
+    // A player can register after the end-of-day snapshot was taken.
+    for (const auto& name: entry->users) {
+        const auto& preview = entry->playerPreviews.at(name);
+        if (preview.initialPlayer && updated.playerPreviews.emplace(name, preview).second)
+            updated.users.push_back(name);
     }
-    throw std::runtime_error(server_constants::CANNOT_SAVE_UNREGISTERED_GAME_PREFIX + game.id);
+    updated.isMultiplayer = updated.users.size() > 1;
+    updateGameIndex(updated);
 }

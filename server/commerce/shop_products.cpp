@@ -60,26 +60,27 @@ std::string normalized(std::string name) {
 }  // namespace
 
 std::string_view shop_products::name(ItemId item) {
-    for (const auto& entry: names) {
-        if (entry.item == item)
-            return entry.name;
-    }
-    return server_constants::UNKNOWN;
+    const auto found = std::find_if(std::begin(names), std::end(names),
+                                    [item](const auto& entry) { return entry.item == item; });
+    if (found == std::end(names))
+        return server_constants::UNKNOWN;
+    return found->name;
 }
 
 std::optional<ItemId> shop_products::item(const std::string& name) {
     const auto key = normalized(name);
-    for (const auto& entry: names) {
-        if (key == entry.name)
-            return entry.item;
-    }
-    return std::nullopt;
+    const auto found = std::find_if(std::begin(names), std::end(names),
+                                    [&key](const auto& entry) { return key == entry.name; });
+    if (found == std::end(names))
+        return std::nullopt;
+    return found->item;
 }
 
 std::vector<std::string_view> shop_products::itemNames() {
     std::vector<std::string_view> result;
     result.reserve(std::size(names));
-    for (const auto& entry: names) result.push_back(entry.name);
+    std::transform(std::begin(names), std::end(names), std::back_inserter(result),
+                   [](const auto& entry) { return entry.name; });
     return result;
 }
 

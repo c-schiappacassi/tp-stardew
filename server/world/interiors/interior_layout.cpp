@@ -1,5 +1,7 @@
 #include "interior_layout.h"
 
+#include <vector>
+
 #include "commerce/shop_products.h"
 #include "entities/entity_dimensions.h"
 

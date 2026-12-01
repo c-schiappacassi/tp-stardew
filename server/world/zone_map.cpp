@@ -24,10 +24,9 @@ ZoneMap::ZoneMap(const std::vector<std::vector<bool>>& walkableTiles, int cellSi
 
     const std::size_t columns = walkableTiles.front().size();
 
-    for (const auto& row: walkableTiles) {
-        if (row.size() != columns) {
-            throw std::invalid_argument(server_constants::THE_MAP_MUST_BE_RECTANGULAR);
-        }
+    if (!std::all_of(walkableTiles.begin(), walkableTiles.end(),
+                     [columns](const auto& row) { return row.size() == columns; })) {
+        throw std::invalid_argument(server_constants::THE_MAP_MUST_BE_RECTANGULAR);
     }
 }
 

@@ -111,10 +111,9 @@ void CommunityRewards::validate(const std::map<std::string, CommunityPlayerRewar
         throw std::invalid_argument(server_constants::INVALID_SAVED_MARKET_DISCOUNT);
     }
     for (const auto& [name, rewards]: saved) {
-        for (const auto bundle: rewards.granted) {
-            if (!progress.completed.contains(bundle))
-                throw std::invalid_argument(server_constants::INVALID_GRANTED_REWARD);
-        }
+        if (!std::all_of(rewards.granted.begin(), rewards.granted.end(),
+                         [&progress](auto bundle) { return progress.completed.contains(bundle); }))
+            throw std::invalid_argument(server_constants::INVALID_GRANTED_REWARD);
         for (const auto& [seed, pending]: rewards.pendingSeeds) {
             const auto& seeds = community_bundle::cropRewardSeeds;
             if (std::find(seeds.begin(), seeds.end(), seed) == seeds.end() ||

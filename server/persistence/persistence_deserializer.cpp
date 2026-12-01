@@ -1,5 +1,6 @@
 #include "persistence_deserializer.h"
 
+#include <algorithm>
 #include <stdexcept>
 #include <utility>
 
@@ -28,11 +29,13 @@ GameIndexDTO PersistenceDeserializer::deserializeIndex(const toml::table& table)
         result.playerPreviews.emplace(std::string(userName.str()),
                                       PlayerDeserializer::indexPlayer(*node.as_table()));
     }
-    for (const std::string& userName: result.users) {
-        if (result.playerPreviews.find(userName) == result.playerPreviews.end()) {
-            throw std::runtime_error(server_constants::MISSING_PLAYER_PREVIEW_IN_INDEX_FOR_PREFIX +
-                                     userName);
-        }
+    const auto missing = std::find_if(
+            result.users.begin(), result.users.end(), [&result](const std::string& userName) {
+                return result.playerPreviews.find(userName) == result.playerPreviews.end();
+            });
+    if (missing != result.users.end()) {
+        throw std::runtime_error(server_constants::MISSING_PLAYER_PREVIEW_IN_INDEX_FOR_PREFIX +
+                                 *missing);
     }
     return result;
 }

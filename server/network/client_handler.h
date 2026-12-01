@@ -1,5 +1,4 @@
-#ifndef CLIENT_HANDLER_H
-#define CLIENT_HANDLER_H
+#pragma once
 
 #include <functional>
 #include <map>
@@ -47,5 +46,3 @@ public:
     void run() override;
     void stop() override;
 };
-
-#endif

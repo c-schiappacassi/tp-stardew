@@ -3,10 +3,6 @@
 #include <algorithm>
 #include <cmath>
 
-const std::string GameCompletedView::TITLE = "Congratulations!";
-const std::string GameCompletedView::SUBTITLE = "You completed the game!";
-const std::string GameCompletedView::HINT = "Press enter to exit";
-
 bool GameCompletedView::inside(const Region& r, double x, double y) {
     return x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1;
 }
@@ -61,13 +57,15 @@ void GameCompletedView::draw_title(const RenderInfo& ctx, const SDL2pp::Rect& sc
                       SDL2pp::Rect(0, h * TEXT_CENTER_PERCENT / 100 - block_h / 2, w, block_h));
 
     const TextStyle title{.size = title_px, .color = TITLE_COLOR, .shadow = SHADOW_COLOR};
-    const int left = (w - PixelFont::width(TITLE, title_px)) / 2;
-    for (std::size_t i = 0; i < TITLE.size(); ++i) {  // cada letra rebota con su propio desfase
+    const std::string title_text(TITLE);
+    const int left = (w - PixelFont::width(title_text, title_px)) / 2;
+    for (std::size_t i = 0; i < title_text.size();
+         ++i) {  // cada letra rebota con su propio desfase
         const int x = left + static_cast<int>(i) * (pixel_font::GLYPH_W + pixel_font::GLYPH_GAP) *
                                      title_px;
         const int bob = bob_offset(ctx, title_px * 6 / 5, BOB_SPEED,
                                    static_cast<double>(i) * TITLE_BOB_PHASE);
-        block.text(std::string(1, TITLE[i]), title, Anchor::TopLeft, x, bob);
+        block.text(std::string(1, title_text[i]), title, Anchor::TopLeft, x, bob);
     }
     block.text(SUBTITLE, {.size = sub_px, .color = TEXT_COLOR, .shadow = SHADOW_COLOR},
                Anchor::Bottom);
@@ -95,7 +93,7 @@ void GameCompletedView::draw(const RenderInfo& ctx) {
     const double t = content_ms();
     for (DancingJunimoView& junimo: junimos) junimo.draw(ctx, screen, t);
     draw_title(ctx, screen.get_rect());
-    if (accepts_input() && static_cast<long long>(t / HINT_BLINK_MS) % 2 == 0) {
+    if (accepts_input() && static_cast<int64_t>(t / HINT_BLINK_MS) % 2 == 0) {
         screen.text(HINT, HINT_STYLE, Anchor::Bottom, 0, 3 * HINT_STYLE.size);
     }
 }

@@ -1,5 +1,4 @@
-#ifndef ZONE_TAB_H
-#define ZONE_TAB_H
+#pragma once
 
 #include <QWidget>
 #include <optional>
@@ -39,5 +38,3 @@ private:
     int grabX = 0;
     int grabY = 0;
 };
-
-#endif  // ZONE_TAB_H

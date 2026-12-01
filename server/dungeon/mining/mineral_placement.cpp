@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <iterator>
 #include <limits>
 #include <set>
 
@@ -29,14 +30,13 @@ std::optional<std::vector<Position>> MineralPlacement::choose(const DungeonRoom&
 
     const RoomGeometry geometry;
     std::vector<Position> candidates;
-
-    for (const auto& position: map.walkableBasePositions()) {
-        if (room.canWalk(CollisionBox{entity_dimensions::MINERAL}.at(position)) &&
-            !geometry.isPassageCell(map, *passages, position) &&
-            !forbidden.contains(*map.baseCellAt(position))) {
-            candidates.push_back(position);
-        }
-    }
+    const auto walkable = map.walkableBasePositions();
+    std::copy_if(walkable.begin(), walkable.end(), std::back_inserter(candidates),
+                 [&](const auto& position) {
+                     return room.canWalk(CollisionBox{entity_dimensions::MINERAL}.at(position)) &&
+                            !geometry.isPassageCell(map, *passages, position) &&
+                            !forbidden.contains(*map.baseCellAt(position));
+                 });
 
     const std::size_t count = (candidates.size() / 100) * densityPercent +
                               ((candidates.size() % 100) * densityPercent) / 100;
@@ -51,11 +51,11 @@ std::optional<std::vector<Position>> MineralPlacement::choose(const DungeonRoom&
     std::shuffle(candidates.begin(), candidates.end(), random);
     candidates.erase(candidates.begin() + static_cast<std::ptrdiff_t>(count), candidates.end());
 
-    for (const auto& position: candidates) {
-        if (position.getX() > std::numeric_limits<uint16_t>::max() ||
-            position.getY() > std::numeric_limits<uint16_t>::max()) {
-            return std::nullopt;
-        }
+    if (std::any_of(candidates.begin(), candidates.end(), [](const auto& position) {
+            return position.getX() > std::numeric_limits<uint16_t>::max() ||
+                   position.getY() > std::numeric_limits<uint16_t>::max();
+        })) {
+        return std::nullopt;
     }
     return candidates;
 }

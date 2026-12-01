@@ -1,6 +1,7 @@
 #include "zone_map.h"
 
 #include <algorithm>
+#include <vector>
 
 namespace {
 std::vector<TileOffset> occupiedAt(const PlacedElement& placed) {
@@ -41,14 +42,10 @@ std::vector<TileOffset> doorTilesOf(const PlacedElement& placed, const ElementIn
 }
 
 bool shareTile(const std::vector<TileOffset>& first, const std::vector<TileOffset>& second) {
-    for (const TileOffset& a: first) {
-        for (const TileOffset& b: second) {
-            if (a.x == b.x && a.y == b.y) {
-                return true;
-            }
-        }
-    }
-    return false;
+    return std::any_of(first.begin(), first.end(), [&second](const TileOffset& a) {
+        return std::any_of(second.begin(), second.end(),
+                           [&a](const TileOffset& b) { return a.x == b.x && a.y == b.y; });
+    });
 }
 }  // namespace
 
@@ -109,18 +106,14 @@ bool ZoneMap::fitsInBounds(ElementId element, int x, int y) const {
 
 bool ZoneMap::canPlaceOnWall(const PlacedElement& candidate) const {
     const std::vector<TileOffset> tiles = occupiedAt(candidate);
-    for (const TileOffset& tile: tiles) {
-        if (!isWall(tile.x, tile.y)) {
-            return false;
-        }
-    }
-    for (const PlacedElement& other: elements) {
-        if (ElementCatalog::infoOf(other.element).onWall && boxesOverlap(candidate, other) &&
-            shareTile(tiles, occupiedAt(other))) {
-            return false;
-        }
-    }
-    return true;
+    const bool allWalls = std::all_of(tiles.begin(), tiles.end(), [this](const TileOffset& tile) {
+        return isWall(tile.x, tile.y);
+    });
+    return allWalls &&
+           std::none_of(elements.begin(), elements.end(), [&](const PlacedElement& other) {
+               return ElementCatalog::infoOf(other.element).onWall &&
+                      boxesOverlap(candidate, other) && shareTile(tiles, occupiedAt(other));
+           });
 }
 
 bool ZoneMap::canPlaceOnGround(const PlacedElement& candidate) const {
@@ -128,28 +121,24 @@ bool ZoneMap::canPlaceOnGround(const PlacedElement& candidate) const {
     const std::vector<TileOffset> tiles = occupiedAt(candidate);
     const std::vector<TileOffset> doorTiles = doorTilesOf(candidate, info, tiles);
     const bool isPortal = candidate.element.kind == ElementKind::Portal;
-    for (const TileOffset& tile: tiles) {
-        if (!inBounds(tile.x, tile.y)) {
-            return false;
-        }
+    if (!std::all_of(tiles.begin(), tiles.end(),
+                     [this](const TileOffset& tile) { return inBounds(tile.x, tile.y); })) {
+        return false;
     }
-    for (const TileOffset& tile: isPortal ? doorTiles : tiles) {
-        if (isLocked(tile.x, tile.y)) {
-            return false;
-        }
+    const std::vector<TileOffset>& lockable = isPortal ? doorTiles : tiles;
+    if (std::any_of(lockable.begin(), lockable.end(),
+                    [this](const TileOffset& tile) { return isLocked(tile.x, tile.y); })) {
+        return false;
     }
 
-    for (const PlacedElement& other: elements) {
+    return std::none_of(elements.begin(), elements.end(), [&](const PlacedElement& other) {
         if (isPortal && other.element.kind == ElementKind::Wall) {
-            continue;
-        }
-        const bool onlyDoors = isPortal && isFixed(other);
-        if (boxesOverlap(candidate, other) &&
-            shareTile(onlyDoors ? doorTiles : tiles, occupiedAt(other))) {
             return false;
         }
-    }
-    return true;
+        const bool onlyDoors = isPortal && isFixed(other);
+        return boxesOverlap(candidate, other) &&
+               shareTile(onlyDoors ? doorTiles : tiles, occupiedAt(other));
+    });
 }
 
 bool ZoneMap::place(ElementId element, int x, int y) {
@@ -195,12 +184,9 @@ bool ZoneMap::isFixed(const PlacedElement& placed) const {
         ElementCatalog::infoOf(placed.element).onWall) {
         return false;
     }
-    for (const TileOffset& tile: occupiedAt(placed)) {
-        if (isLocked(tile.x, tile.y)) {
-            return true;
-        }
-    }
-    return false;
+    const std::vector<TileOffset> tiles = occupiedAt(placed);
+    return std::any_of(tiles.begin(), tiles.end(),
+                       [this](const TileOffset& tile) { return isLocked(tile.x, tile.y); });
 }
 
 int ZoneMap::index(int x, int y) const { return y * width + x; }
@@ -212,10 +198,7 @@ bool ZoneMap::isWall(int x, int y) const {
     if (getFloor(x, y) != TileTextureId::DungeonVoid) {
         return true;
     }
-    for (const PlacedElement& placed: elements) {
-        if (placed.element.kind == ElementKind::Wall && covers(placed, x, y)) {
-            return true;
-        }
-    }
-    return false;
+    return std::any_of(elements.begin(), elements.end(), [&](const PlacedElement& placed) {
+        return placed.element.kind == ElementKind::Wall && covers(placed, x, y);
+    });
 }

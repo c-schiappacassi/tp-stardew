@@ -16,7 +16,7 @@
 namespace placeholders {
 constexpr SpriteId PLACEHOLDER_SPRITE_ID = SpriteId::PlaceHolder;
 constexpr Sprite PLACEHOLDER_SPRITE = {PLACEHOLDER_SPRITE_ID, 0, 0, 16, 16};
-constexpr FlippableSprite PLACEHOLDER_FLIPPABLESPRITE = {PLACEHOLDER_SPRITE, false};
+constexpr FlippableSprite PLACEHOLDER_FLIPPABLESPRITE{PLACEHOLDER_SPRITE, false};
 constexpr ToolFrame PLACEHOLDER_TOOLFRAME = {PLACEHOLDER_SPRITE, 0, SDL2pp::Point{0, 0}};
 inline const Clip PLACEHOLDER_CLIP = {{{{PLACEHOLDER_SPRITE, false, {}}, 100}}, false};
 inline const Sound PLACEHOLDER_SOUND{};

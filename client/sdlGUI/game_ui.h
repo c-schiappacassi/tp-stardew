@@ -49,5 +49,5 @@ public:
     std::vector<std::shared_ptr<CommandDTO>> poll_input();
     bool quit_requested() const;
 
-    void update(const State& state, long long it);
+    void update(const State& state, int64_t it);
 };

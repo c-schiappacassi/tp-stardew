@@ -27,7 +27,7 @@ private:
     void route_to_focused(const InputEvent& e, Out& out);
     void focus(UiLayer& layer);
     void release_focus();
-    void release(UiLayer& layer);
+    void release(const UiLayer& layer);
 
 public:
     UiManager(const std::string& player_name, const std::string& game_id, Audio& audio);

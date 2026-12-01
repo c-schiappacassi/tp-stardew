@@ -19,7 +19,29 @@
 #include "protocol_types.h"
 #include "sound_defs.h"
 
-using namespace SpriteDefs;
+using SpriteDefs::ANIMAL_SPRITE_IDS;
+using SpriteDefs::BUILDINGS;
+using SpriteDefs::CLIPS;
+using SpriteDefs::CROPS;
+using SpriteDefs::DECOR;
+using SpriteDefs::EMOTES;
+using SpriteDefs::ENEMY_VISUALS;
+using SpriteDefs::EnemyVisual;
+using SpriteDefs::FRAMES;
+using SpriteDefs::FURNITURE;
+using SpriteDefs::INTERIORS;
+using SpriteDefs::ITEMS;
+using SpriteDefs::NPCS;
+using SpriteDefs::ORES;
+using SpriteDefs::PORTALS;
+using SpriteDefs::QUALITIES;
+using SpriteDefs::TEXTURES;
+using SpriteDefs::TILE_PIECES;
+using SpriteDefs::TILES;
+using SpriteDefs::TOOL_FRAMES;
+using SpriteDefs::TRAP_VISUALS;
+using SpriteDefs::TrapVisual;
+using SpriteDefs::UI;
 
 namespace {
 const EnemyVisual MISSING_ENEMY_VISUAL{placeholders::PLACEHOLDER_SPRITE_ID,
@@ -28,7 +50,7 @@ const TrapVisual MISSING_TRAP_VISUAL{placeholders::PLACEHOLDER_SPRITE_ID, 16, 0,
 
 template <class E, std::enable_if_t<std::is_enum_v<E>, int> = 0>
 std::string describe(E e) {
-    return std::to_string(static_cast<long long>(e));
+    return std::to_string(static_cast<int64_t>(e));
 }
 
 template <class A, class B>
@@ -37,11 +59,11 @@ std::string describe(const std::pair<A, B>& p) {
 }
 
 std::string describe(const ClipId& id) {
-    std::string s = "{sprite=" + describe(id.sprite_id) +
-                    ", action_type=" + std::to_string(id.action.index()) + ", action=" +
-                    std::visit([](auto a) { return std::to_string(static_cast<long long>(a)); },
-                               id.action) +
-                    ", dir=" + describe(id.direction);
+    std::string s =
+            "{sprite=" + describe(id.sprite_id) +
+            ", action_type=" + std::to_string(id.action.index()) + ", action=" +
+            std::visit([](auto a) { return std::to_string(static_cast<int64_t>(a)); }, id.action) +
+            ", dir=" + describe(id.direction);
     if (id.item_id)
         s += ", item=" + describe(*id.item_id);
     return s + "}";

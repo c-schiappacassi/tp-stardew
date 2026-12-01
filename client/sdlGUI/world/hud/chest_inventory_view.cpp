@@ -31,7 +31,8 @@ std::optional<Stack> ChestInventoryView::stack_at(uint8_t slot) const {
 void ChestInventoryView::draw(const RenderInfo& ctx, Hitboxes& hits) {
     if (!open_id || slot_views.empty())
         return;
-    using namespace slot_layout;
+    using slot_layout::PANEL_CORNER;
+    using slot_layout::SLOT_PX;
 
     const int count = static_cast<int>(slot_views.size());
     const int cols = std::min(COLUMNS, count);

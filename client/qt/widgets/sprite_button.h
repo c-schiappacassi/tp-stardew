@@ -1,5 +1,4 @@
-#ifndef SPRITEBUTTON_H
-#define SPRITEBUTTON_H
+#pragma once
 
 #include <QAbstractButton>
 #include <QPixmap>
@@ -18,5 +17,3 @@ private:
     QPixmap normal;
     QPixmap hover;
 };
-
-#endif  // SPRITEBUTTON_H

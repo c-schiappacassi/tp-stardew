@@ -1,6 +1,7 @@
 #include "room_minerals.h"
 
 #include <utility>
+#include <vector>
 
 bool RoomMinerals::add(Mineral mineral, const ZoneMap& terrain) {
     const auto cell = terrain.baseCellAt(mineral.getPosition());

@@ -76,4 +76,4 @@ const ConstMapData NetworkManager::recvMap() {
     ConstMapData map;
     protocolo.recv(map);
     return map;
-};
+}

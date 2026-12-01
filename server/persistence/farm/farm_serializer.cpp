@@ -1,16 +1,28 @@
 #include "farm_serializer.h"
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
 #include <set>
 #include <stdexcept>
 #include <utility>
+#include <vector>
 
 #include "entities/entity_dimensions.h"
 #include "persistence/utils/serialization_utils.h"
 #include "world/interiors/interior_furniture_position.h"
 
 #include "server_constants.h"
+
+namespace {
+template <typename Items, typename Convert>
+toml::array toArray(const Items& items, Convert convert) {
+    toml::array result;
+    std::for_each(items.begin(), items.end(),
+                  [&](const auto& item) { result.push_back(convert(item)); });
+    return result;
+}
+}  // namespace
 
 toml::table FarmSerializer::furnitureTilePosition(const FurnitureData& item) {
     const auto origin =
@@ -65,31 +77,17 @@ toml::table FarmSerializer::animal(const AnimalData& value) {
 
 toml::table FarmSerializer::farm(const FarmData& value) {
     toml::table result;
-    toml::array crops;
-    for (const auto& item: value.crops) {
-        crops.push_back(crop(item));
-    }
-    result.insert(server_constants::CROPS, std::move(crops));
-    toml::array animals;
-    for (const auto& item: value.animals) {
-        animals.push_back(animal(item));
-    }
-    result.insert(server_constants::ANIMALS, std::move(animals));
-    toml::array tilledSoil;
-    for (const auto& item: value.tilledSoil) {
-        tilledSoil.push_back(SerializationUtils::position(item));
-    }
-    result.insert(server_constants::TILLEDSOIL, std::move(tilledSoil));
-    toml::array furnitureArray;
-    for (const auto& item: value.furniture) {
-        furnitureArray.push_back(furniture(item));
-    }
-    result.insert(server_constants::FURNITURE, std::move(furnitureArray));
-    toml::array lootArray;
-    for (const auto& item: value.loot) {
-        lootArray.push_back(loot(item));
-    }
-    result.insert(server_constants::LOOT, std::move(lootArray));
+    result.insert(server_constants::CROPS,
+                  toArray(value.crops, [](const auto& item) { return crop(item); }));
+    result.insert(server_constants::ANIMALS,
+                  toArray(value.animals, [](const auto& item) { return animal(item); }));
+    result.insert(server_constants::TILLEDSOIL, toArray(value.tilledSoil, [](const auto& item) {
+                      return SerializationUtils::position(item);
+                  }));
+    result.insert(server_constants::FURNITURE,
+                  toArray(value.furniture, [](const auto& item) { return furniture(item); }));
+    result.insert(server_constants::LOOT,
+                  toArray(value.loot, [](const auto& item) { return loot(item); }));
     return result;
 }
 
@@ -107,25 +105,23 @@ toml::table FarmSerializer::interior(const InteriorData& value) {
     if (hasDecorations)
         result.insert(server_constants::FURNITURE_IN_TILES, true);
     result.insert(server_constants::FURNITURE, std::move(furnitureArray));
-    toml::array lootArray;
-    for (const auto& item: value.loot) lootArray.push_back(loot(item));
-    result.insert(server_constants::LOOT, std::move(lootArray));
+    result.insert(server_constants::LOOT,
+                  toArray(value.loot, [](const auto& item) { return loot(item); }));
     return result;
 }
 
 void FarmSerializer::collectChestIds(const std::vector<FurnitureData>& items,
                                      std::set<uint32_t>& ids) {
-    for (const auto& item: items) {
-        if (item.type == FurnitureId::Chest && !ids.insert(item.id).second)
-            throw std::runtime_error(server_constants::DUPLICATE_CHEST_OR_MISSING_CONTENTS);
-    }
+    if (std::any_of(items.begin(), items.end(), [&ids](const auto& item) {
+            return item.type == FurnitureId::Chest && !ids.insert(item.id).second;
+        }))
+        throw std::runtime_error(server_constants::DUPLICATE_CHEST_OR_MISSING_CONTENTS);
 }
 
 void FarmSerializer::serialize(toml::table& result, const PersistenceDTO& dto) {
     result.insert(server_constants::FARM, farm(dto.farm));
-    toml::array interiors;
-    for (const auto& room: dto.interiors) interiors.push_back(interior(room));
-    result.insert(server_constants::INTERIORS, std::move(interiors));
+    result.insert(server_constants::INTERIORS,
+                  toArray(dto.interiors, [](const auto& room) { return interior(room); }));
     toml::table chestInventories;
     std::set<uint32_t> chestIds;
     collectChestIds(dto.farm.furniture, chestIds);

@@ -151,11 +151,11 @@ void PlayerGifts::respond(PlayerRecord& recipient, PlayerRecord& sender, bool ac
         reply(recipient, server_constants::APPROACH_THE_PLAYER_TO_ACCEPT_THE_GIFT);
         return;
     }
-    const auto offer = found->second;
+    const auto gift = found->second;
     const auto& items = source.getInventoryItems();
-    const auto item = items.find(offer.slot);
-    if (item == items.end() || item->second.item_id != offer.stack.item_id ||
-        item->second.qual != offer.stack.qual || item->second.quantity < offer.stack.quantity) {
+    const auto item = items.find(gift.slot);
+    if (item == items.end() || item->second.item_id != gift.stack.item_id ||
+        item->second.qual != gift.stack.qual || item->second.quantity < gift.stack.quantity) {
         offers.erase(found);
         reply(sender, server_constants::YOUR_GIFT_WAS_CANCELLED_BECAUSE_THE_OFFERED_ITEM_CHANGED);
         reply(recipient,
@@ -163,15 +163,15 @@ void PlayerGifts::respond(PlayerRecord& recipient, PlayerRecord& sender, bool ac
                       THE_GIFT_WAS_CANCELLED_BECAUSE_THE_OFFERED_ITEM_IS_NO_LONGER_AVAILABLE);
         return;
     }
-    if (!source.transferItemsTo(destination, offer.slot, offer.stack.quantity)) {
+    if (!source.transferItemsTo(destination, gift.slot, gift.stack.quantity)) {
         reply(recipient,
               server_constants::YOUR_INVENTORY_HAS_NO_ROOM_FOR_THE_GIFT_MAKE_SPACE_AND_ACCEPT);
         return;
     }
     offers.erase(found);
     reply(sender, destination.getCharacterName() + server_constants::ACCEPTED_YOUR_GIFT_SEPARATOR +
-                          description(offer.stack) + server_constants::DOT);
-    reply(recipient, server_constants::YOU_RECEIVED_PREFIX + description(offer.stack) +
+                          description(gift.stack) + server_constants::DOT);
+    reply(recipient, server_constants::YOU_RECEIVED_PREFIX + description(gift.stack) +
                              server_constants::FROM_SEPARATOR + source.getCharacterName() +
                              server_constants::DOT);
 }

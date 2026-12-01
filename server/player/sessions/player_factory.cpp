@@ -17,7 +17,7 @@ Player PlayerFactory::create(const PlayerData& appearance) const {
     spawn.currentZone = Zone::Farm;
     spawn.dungeonLevel = 0;
 
-    std::mt19937 generator(std::random_device{}());
+    std::mt19937 generator{std::random_device()()};
     std::uniform_int_distribution<uint32_t> goldDistribution(0, 100);
 
     Player player(spawn, PLAYER_INVENTORY_CAPACITY, PLAYER_INITIAL_HEALTH, PLAYER_INITIAL_ENERGY,

@@ -1,6 +1,8 @@
 #include "map_wriiter.h"
 
+#include <algorithm>
 #include <optional>
+#include <utility>
 #include <vector>
 
 #include "common/map/map_shapes.h"
@@ -23,12 +25,15 @@ std::vector<bool> blockedTiles(const ZoneMap& zone) {
 }
 
 std::optional<TilePosition> portalDoor(const ZoneMap& zone, PortalId portal) {
-    for (const PlacedElement& placed: zone.getElements()) {
-        if (placed.element == portalElement(portal)) {
-            return map_rules::doorOf(map_rules::shapeOf(portal), placed.x, placed.y);
-        }
+    const auto& elements = zone.getElements();
+    const auto found =
+            std::find_if(elements.begin(), elements.end(), [portal](const PlacedElement& placed) {
+                return placed.element == portalElement(portal);
+            });
+    if (found == elements.end()) {
+        return std::nullopt;
     }
-    return std::nullopt;
+    return map_rules::doorOf(map_rules::shapeOf(portal), found->x, found->y);
 }
 
 void fillBackground(const ZoneMap& zone, EditorZoneData& data) {

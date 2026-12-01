@@ -16,7 +16,7 @@ class ClipPlayer {
 private:
     Animator anim;
     std::optional<ClipId> current_clip;
-    long long last_it = -1;
+    int64_t last_it = -1;
     std::size_t index = 0;
 
 public:

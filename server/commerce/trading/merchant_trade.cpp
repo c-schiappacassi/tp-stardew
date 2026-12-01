@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <limits>
+#include <utility>
+#include <vector>
 
 #include "commerce/catalog/merchant_catalog.h"
 #include "commerce/market_prices.h"

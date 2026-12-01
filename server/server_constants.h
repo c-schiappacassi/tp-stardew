@@ -66,7 +66,7 @@ inline constexpr char BUYING_PRICES_ARE_FOR_BASE_QUALITY_ITEM_QUALITY_GOOD_X1_25
         "x4, perfect x"
         "8.";
 inline constexpr char CANCELLED_THE_GIFT_OFFER_SUFFIX[] = " cancelled the gift offer.";
-inline constexpr char CANNOT_ADD_ANIMALS_CHECK_THE_AMOUNT_FARM_SPACE_AND_SPECIES_LIMIT_NO[] =
+inline constexpr char CANNOT_ADD_ANIMALS[] =
         "Cannot add animals: check the amount, farm space and species limit. No animals were "
         "added.";
 inline constexpr char CANNOT_CLOSE_TOML_FILE_PREFIX[] = "Cannot close TOML file: ";
@@ -144,10 +144,9 @@ inline constexpr char COMMAND_CHEAT_KILL_ENEMY_NEAREST_CHEAT_KILL_ENEMIES_CURREN
         "/cheat kill_enemy (nearest) | /cheat kill_enemies (current mine floor)";
 inline constexpr char COMMAND_CHEAT_NEXT_LEVEL_CHEAT_CARE_CROPS_CHEAT_CARE_ANIMALS[] =
         "/cheat next_level | /cheat care_crops | /cheat care_animals";
-inline constexpr char
-        COMMAND_CHEAT_SPAWN_ENEMY_SKELETON_ORC_VAMPIRE_MALE_VAMPIRE_FEMALE_VAMPIRE_PAIR_SKULL[] =
-                "/cheat spawn_enemy skeleton|orc|vampire_male|vampire_female|vampire_pair|skull "
-                "[N]";
+inline constexpr char COMMAND_CHEAT_SPAWN_ENEMY[] =
+        "/cheat spawn_enemy skeleton|orc|vampire_male|vampire_female|vampire_pair|skull "
+        "[N]";
 inline constexpr char
         COMMAND_CHEAT_WARP_FARM_TOWN_HOME_CENTER_PIERRE_MARNIE_ROBIN_CLINT_MINE_LEVEL[] =
                 "/cheat warp farm|town|home|center|pierre|marnie|robin|clint|mine [level]";
@@ -172,10 +171,9 @@ inline constexpr char COMPLETED_YOUR_REWARD_IS_UNLOCKED_SUFFIX[] =
         " completed. Your reward is unlocked.";
 inline constexpr char COMPLETE_BUNDLE[] = "complete_bundle";
 inline constexpr char COMPLETE_BUNDLES[] = "complete_bundles";
-inline constexpr char
-        CONGRATULATIONS_ALL_COMMUNITY_CENTER_BUNDLES_ARE_COMPLETE_YOU_FINISHED_THE_GAME[] =
-                "Congratulations! All community center bundles are complete. You finished the "
-                "game.";
+inline constexpr char COMMUNITY_CENTER_COMPLETED[] =
+        "Congratulations! All community center bundles are complete. You finished the "
+        "game.";
 inline constexpr char CONNECTED_PLAYERS[] = "Connected players:";
 inline constexpr char COULD_NOT_COMPLETE_THE_SALE[] = "Could not complete the sale.";
 inline constexpr char COULD_NOT_CREATE_GAME_PREFIX[] = "Could not create game: ";
@@ -764,7 +762,7 @@ inline constexpr char UNEXPECTED_NUMBER_OF_MINE_LEVELS[] = "Unexpected number of
 inline constexpr char UNEXPECTED_TUPLE_SIZE[] = "unexpected tuple size";
 inline constexpr char UNKNOWN[] = "unknown";
 inline constexpr char UNKNOWN_ANIMAL_TYPE[] = "Unknown animal type";
-inline constexpr char UNKNOWN_ANIMAL_USE_COW_CHICKEN_BROWN_COW_WHITE_COW_BROWN_CHICKEN_WHITE[] =
+inline constexpr char UNKNOWN_ANIMAL_CHEAT_HELP[] =
         "Unknown animal. Use cow, chicken, brown_cow, white_cow, brown_chicken, white_chicken, "
         "blue_chicken o"
         "r void_chicken.";
@@ -781,7 +779,7 @@ inline constexpr char UNKNOWN_DECORATION_IN_PREFIX[] = "Unknown decoration in ";
 inline constexpr char UNKNOWN_DESTINATION_USE_FARM_TOWN_HOME_CENTER_PIERRE_MARNIE_ROBIN_CLINT_OR[] =
         "Unknown destination. Use farm, town, home, center, pierre, marnie, robin, clint or mine.";
 inline constexpr char UNKNOWN_ENEMY_STATE[] = "Unknown enemy state";
-inline constexpr char UNKNOWN_ENEMY_USE_SKELETON_ORC_VAMPIRE_MALE_VAMPIRE_FEMALE_VAMPIRE_PAIR_OR[] =
+inline constexpr char UNKNOWN_ENEMY_CHEAT_HELP[] =
         "Unknown enemy. Use skeleton, orc, vampire_male, vampire_female, vampire_pair or skull.";
 inline constexpr char UNKNOWN_ERROR_IN_ACCEPTOR_PREFIX[] = "Unknown error in Acceptor.\n";
 inline constexpr char UNKNOWN_ERROR_IN_CLIENT_HANDLER[] = "Unknown error in ClientHandler.\n";
@@ -826,17 +824,15 @@ inline constexpr char USAGE_CHEAT_CLEAR_SLOT_SLOT_1_TO_INVENTORY_CAPACITY[] =
         "Usage: /cheat clear_slot slot (1 to inventory capacity)";
 inline constexpr char USAGE_CHEAT_COMPLETE_BUNDLE_IDENTIFIER[] =
         "Usage: /cheat complete_bundle identifier";
-inline constexpr char
-        USAGE_CHEAT_GIVE_PRODUCT_AMOUNT_NONE_BASE_GOOD_EXCELLENT_INCREDIBLE_PERFECT[] =
-                "Usage: /cheat give product amount [none|base|good|excellent|incredible|perfect]";
+inline constexpr char USAGE_CHEAT_GIVE_PRODUCT[] =
+        "Usage: /cheat give product amount [none|base|good|excellent|incredible|perfect]";
 inline constexpr char USAGE_CHEAT_PREFIX[] = "Usage: /cheat ";
 inline constexpr char USAGE_CHEAT_SPAWN_ANIMAL_COW_CHICKEN_WHITE_COW_BLUE_CHICKEN_AMOUNT_1[] =
         "Usage: /cheat spawn_animal cow|chicken|white_cow|blue_chicken|... amount (1 to 65535)";
-inline constexpr char
-        USAGE_CHEAT_SPAWN_ENEMY_SKELETON_ORC_VAMPIRE_MALE_VAMPIRE_FEMALE_VAMPIRE_PAIR[] =
-                "Usage: /cheat spawn_enemy "
-                "skeleton|orc|vampire_male|vampire_female|vampire_pair|skull [amount] (1 to"
-                " 256)";
+inline constexpr char USAGE_CHEAT_SPAWN_ENEMY[] =
+        "Usage: /cheat spawn_enemy "
+        "skeleton|orc|vampire_male|vampire_female|vampire_pair|skull [amount] (1 to"
+        " 256)";
 inline constexpr char USAGE_CHEAT_WARP_FARM_TOWN_HOME_CENTER_PIERRE_MARNIE_ROBIN_CLINT_MINE[] =
         "Usage: /cheat warp farm|town|home|center|pierre|marnie|robin|clint|mine [level]";
 inline constexpr char USAGE_DONATE_COINS_AMOUNT_GREATER_THAN_ZERO[] =

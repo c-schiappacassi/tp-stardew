@@ -22,7 +22,7 @@ protected:
 
     virtual void collect_entities(const RenderInfo& ctx, std::vector<Drawable>& out,
                                   uint64_t& tie) = 0;
-    virtual void draw_floor_overlay(const RenderInfo&){};
+    virtual void draw_floor_overlay(const RenderInfo&) {}
 
     void update_loot(const std::vector<LootData>& data);
 

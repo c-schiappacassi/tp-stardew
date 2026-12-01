@@ -1,7 +1,9 @@
 #include "catalog.h"
 
+#include <algorithm>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 #include "common/map/map_shapes.h"
 
@@ -286,12 +288,13 @@ const std::vector<ElementInfo>& elements() {
 }  // namespace
 
 const FloorInfo& FloorCatalog::infoOf(TileTextureId floor) {
-    for (const FloorInfo& info: floors()) {
-        if (info.floor == floor) {
-            return info;
-        }
+    const std::vector<FloorInfo>& known = floors();
+    const auto found = std::find_if(known.begin(), known.end(),
+                                    [floor](const FloorInfo& info) { return info.floor == floor; });
+    if (found == known.end()) {
+        throw std::out_of_range("piso no en el catalogo");
     }
-    throw std::out_of_range("piso no en el catalogo");
+    return *found;
 }
 
 const std::vector<FloorInfo>& FloorCatalog::all() { return floors(); }
@@ -303,12 +306,14 @@ ElementId portalElement(PortalId id) { return {ElementKind::Portal, static_cast<
 ElementId wallElement(FramePieceId id) { return {ElementKind::Wall, static_cast<int>(id)}; }
 
 const ElementInfo& ElementCatalog::infoOf(ElementId element) {
-    for (const ElementInfo& info: elements()) {
-        if (info.element == element) {
-            return info;
-        }
+    const std::vector<ElementInfo>& known = elements();
+    const auto found = std::find_if(known.begin(), known.end(), [element](const ElementInfo& info) {
+        return info.element == element;
+    });
+    if (found == known.end()) {
+        throw std::out_of_range("elemento no en el catalogo");
     }
-    throw std::out_of_range("elemento no en el catalogo");
+    return *found;
 }
 
 const std::vector<ElementInfo>& ElementCatalog::all() { return elements(); }

@@ -1,5 +1,4 @@
-#ifndef RESOLVER_ERROR_H
-#define RESOLVER_ERROR_H
+#pragma once
 
 #include <exception>
 
@@ -23,4 +22,3 @@ public:
      * */
     virtual ~ResolverError();
 };
-#endif

@@ -2,7 +2,6 @@
 #include <cstdint>
 
 enum class MessageType : uint8_t {
-
     CreateGame = 0x01,
     JoinGame = 0x02,
     ListGames = 0x03,

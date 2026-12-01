@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <random>
+#include <vector>
 
 #include "catalog/merchant_catalog.h"
 #include "chat/merchant_chat.h"
@@ -21,7 +22,7 @@ class CommerceManager final: public MerchantChatService {
 
 public:
     explicit CommerceManager(WorldManager& world, const MarketConfig& config = {},
-                             uint32_t seed = std::random_device{}());
+                             uint32_t seed = std::random_device()());
 
     CommerceManager(const CommerceManager&) = delete;
     CommerceManager& operator=(const CommerceManager&) = delete;

@@ -1,5 +1,8 @@
 #include "world_view.h"
 
+#include <algorithm>
+#include <vector>
+
 void WorldView::update_players_and_list(const std::map<std::string, PlayerData>& players_data) {
     sync_views_map(player_views, players_data);
 }

@@ -1,5 +1,4 @@
-#ifndef STARTMENUSCREEN_H
-#define STARTMENUSCREEN_H
+#pragma once
 
 #include <QWidget>
 
@@ -15,5 +14,3 @@ signals:
     void joinGameRequested();
     void exitRequested();
 };
-
-#endif  // STARTMENUSCREEN_H

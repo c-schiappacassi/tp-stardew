@@ -1,5 +1,7 @@
 #include "dungeon_manager.h"
 
+#include <map>
+
 #include "player/player_manager.h"
 
 DungeonManager::DungeonManager(const DungeonConfig& config, uint32_t seed):

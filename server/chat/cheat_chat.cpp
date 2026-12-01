@@ -31,7 +31,8 @@ std::vector<ChatMessageData> CheatChat::listGiveItems() {
     std::vector<ChatMessageData> messages{
             {server_constants::CHEATS, server_constants::GIVE_ITEMS_HEADER}};
     std::vector<std::string_view> names;
-    for (const auto& tool: tools) names.push_back(tool.first);
+    std::transform(std::begin(tools), std::end(tools), std::back_inserter(names),
+                   [](const auto& tool) { return tool.first; });
     const auto products = shop_products::itemNames();
     names.insert(names.end(), products.begin(), products.end());
 
@@ -83,13 +84,13 @@ std::string CheatChat::giveItem(PlayerManager& players, uint16_t playerId,
 std::string CheatChat::warp(const ChatCommandContext& context, const CheatCommand& command) const {
     Zone zone = Zone::InsideHouse;
     std::optional<InteriorLocation> inside;
-    if (command.target == server_constants::FARM)
+    if (command.target == server_constants::FARM) {
         zone = Zone::Farm;
-    else if (command.target == server_constants::TOWN)
+    } else if (command.target == server_constants::TOWN) {
         zone = Zone::Town;
-    else if (command.target == server_constants::MINE)
+    } else if (command.target == server_constants::MINE) {
         zone = Zone::Dungeon;
-    else if (command.target == server_constants::HOME) {
+    } else if (command.target == server_constants::HOME) {
         if (context.playerId == 0 || context.playerId > 4)
             return server_constants::YOUR_HOUSE_IS_NOT_AVAILABLE;
         inside = {InteriorId::PlayerHouse, static_cast<uint8_t>(context.playerId - 1)};
@@ -214,14 +215,10 @@ std::vector<ChatMessageData> CheatChat::execute(const ChatCommandContext& contex
             if (!species && variant)
                 species = animalSpeciesForType(*variant);
             if (!species)
-                return reply(
-                        server_constants::
-                                UNKNOWN_ANIMAL_USE_COW_CHICKEN_BROWN_COW_WHITE_COW_BROWN_CHICKEN_WHITE);
+                return reply(server_constants::UNKNOWN_ANIMAL_CHEAT_HELP);
             if (command.amount == 0 || command.amount > std::numeric_limits<uint16_t>::max() ||
                 !world.buyAnimals(*species, static_cast<uint16_t>(command.amount), variant)) {
-                return reply(
-                        server_constants::
-                                CANNOT_ADD_ANIMALS_CHECK_THE_AMOUNT_FARM_SPACE_AND_SPECIES_LIMIT_NO);
+                return reply(server_constants::CANNOT_ADD_ANIMALS);
             }
             return reply(server_constants::ADDED_PREFIX + std::to_string(command.amount) +
                          server_constants::SPACE + command.target +
@@ -243,9 +240,7 @@ std::vector<ChatMessageData> CheatChat::execute(const ChatCommandContext& contex
                     std::find_if(std::begin(types), std::end(types),
                                  [&](const auto& entry) { return entry.first == command.target; });
             if (found == std::end(types))
-                return reply(
-                        server_constants::
-                                UNKNOWN_ENEMY_USE_SKELETON_ORC_VAMPIRE_MALE_VAMPIRE_FEMALE_VAMPIRE_PAIR_OR);
+                return reply(server_constants::UNKNOWN_ENEMY_CHEAT_HELP);
             const bool pairs = command.target == server_constants::VAMPIRE_PAIR;
             if (command.amount == 0 || command.amount > 256 ||
                 !world.spawnEnemies(players, playerId, found->second,

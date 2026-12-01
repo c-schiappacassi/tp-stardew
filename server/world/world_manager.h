@@ -50,7 +50,7 @@ private:
     WorldPersistence persistence;
 
 public:
-    explicit WorldManager(const DungeonConfig& config = {}, uint32_t seed = std::random_device{}(),
+    explicit WorldManager(const DungeonConfig& config = {}, uint32_t seed = std::random_device()(),
                           const FarmConfig& farmConfig = FarmConfig{});
 
     WorldManager(const WorldManager&) = delete;

@@ -1,4 +1,6 @@
 #pragma once
+#include <vector>
+
 #include "../../sync_views.h"
 #include "../background/background_zone_view.h"
 #include "../background/furniture_views.h"

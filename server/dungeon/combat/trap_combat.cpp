@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <limits>
+#include <map>
+#include <utility>
 
 #include "dungeon/dungeon_room.h"
 #include "dungeon/enemies/enemy_navigation.h"
@@ -43,15 +45,15 @@ bool isValid(const TrapData& trap, const DungeonRoom& room, const DungeonRoomPas
 bool isOccupied(const TrapData& trap, const DungeonRoom& room,
                 const std::vector<Position>& reserved, const std::vector<TrapData>& chosen) {
     const auto bounds = trapBounds(trap);
-    for (const auto& position: reserved) {
-        if (bounds.intersects(CollisionBox{16, 16}.at(position))) {
-            return true;
-        }
+    if (std::any_of(reserved.begin(), reserved.end(), [&bounds](const auto& position) {
+            return bounds.intersects(CollisionBox{16, 16}.at(position));
+        })) {
+        return true;
     }
-    for (const auto& other: chosen) {
-        if (bounds.intersects(trapBounds(other))) {
-            return true;
-        }
+    if (std::any_of(chosen.begin(), chosen.end(), [&bounds](const auto& other) {
+            return bounds.intersects(trapBounds(other));
+        })) {
+        return true;
     }
     for (const auto& [id, enemy]: room.getCombat().enemies) {
         if (enemy.alive() && bounds.intersects(enemy.bounds(enemy.getPosition()))) {

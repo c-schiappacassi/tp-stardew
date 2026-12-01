@@ -8,6 +8,7 @@
 #include <QPainter>
 #include <algorithm>
 #include <optional>
+#include <vector>
 
 #include "editor_constants.h"
 
@@ -151,9 +152,9 @@ void ZoneCanvas::mouseMoveEvent(QMouseEvent* event) {
         emit hoverLeft();
         return;
     }
-    emit tileHovered(tile->x(), tile->y());
+    emit this->tileHovered(tile->x(), tile->y());
     if (event->buttons() & Qt::LeftButton) {
-        emit tileDragged(tile->x(), tile->y());
+        emit this->tileDragged(tile->x(), tile->y());
     }
 }
 

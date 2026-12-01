@@ -1,5 +1,6 @@
 #include "game_loader.h"
 
+#include <algorithm>
 #include <stdexcept>
 
 #include "common/map/map_loader.h"
@@ -18,11 +19,11 @@ std::filesystem::path GameLoader::resolveMapPath(const std::string& mapPath) {
         (*part != server_constants::PREDEFINED && *part != server_constants::CUSTOM))
         throw std::invalid_argument(
                 server_constants::MAP_MUST_BE_IN_MAPS_PREDEFINED_OR_MAPS_CUSTOM);
-    for (const auto& component: relative) {
-        if (component == server_constants::DOT || component == server_constants::PARENT_DIRECTORY)
-            throw std::invalid_argument(
-                    server_constants::MAP_PATH_CANNOT_CONTAIN_TRAVERSAL_COMPONENTS);
-    }
+    if (std::any_of(relative.begin(), relative.end(), [](const auto& component) {
+            return component == server_constants::DOT ||
+                   component == server_constants::PARENT_DIRECTORY;
+        }))
+        throw std::invalid_argument(server_constants::MAP_PATH_CANNOT_CONTAIN_TRAVERSAL_COMPONENTS);
 
     auto directory = std::filesystem::current_path();
     while (true) {

@@ -2,9 +2,12 @@
 
 #include <cmath>
 #include <limits>
+#include <map>
 #include <set>
 #include <stdexcept>
+#include <string>
 #include <utility>
+#include <vector>
 
 #include "entities/entity_dimensions.h"
 #include "inventory/inventory.h"

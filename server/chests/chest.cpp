@@ -1,6 +1,7 @@
 #include "chest.h"
 
 #include <limits>
+#include <map>
 #include <stdexcept>
 
 #include "server_constants.h"

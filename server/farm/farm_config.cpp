@@ -1,5 +1,6 @@
 #include "farm_config.h"
 
+#include <algorithm>
 #include <limits>
 #include <set>
 #include <stdexcept>
@@ -79,11 +80,12 @@ void FarmConfig::validate() const {
 }
 
 std::optional<uint32_t> FarmConfig::animalBasePrice(AnimalSpecies species) const {
-    for (const auto& animal: animals) {
-        if (animal.species == species)
-            return animal.basePrice;
-    }
-    return std::nullopt;
+    const auto found = std::find_if(animals.begin(), animals.end(), [species](const auto& animal) {
+        return animal.species == species;
+    });
+    if (found == animals.end())
+        return std::nullopt;
+    return found->basePrice;
 }
 
 std::optional<uint32_t> FarmConfig::productBasePrice(ItemId item) const {

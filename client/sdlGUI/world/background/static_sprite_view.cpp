@@ -1,5 +1,7 @@
 #include "static_sprite_view.h"
 
+#include <algorithm>
+
 StaticSpriteView::StaticSpriteView(Position pos, const Sprite& s, bool flip,
                                    std::optional<int> sort_y):
         pos(pos),

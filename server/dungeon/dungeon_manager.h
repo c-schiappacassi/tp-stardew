@@ -1,6 +1,7 @@
 #pragma once
 
 #include <chrono>
+#include <map>
 #include <optional>
 #include <vector>
 
@@ -29,7 +30,7 @@ private:
 
 public:
     explicit DungeonManager(const DungeonConfig& config = {},
-                            uint32_t seed = std::random_device{}());
+                            uint32_t seed = std::random_device()());
 
     DungeonManager(const DungeonManager&) = delete;
     DungeonManager& operator=(const DungeonManager&) = delete;

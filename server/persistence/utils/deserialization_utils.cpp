@@ -1,5 +1,6 @@
 #include "deserialization_utils.h"
 
+#include <algorithm>
 #include <limits>
 #include <stdexcept>
 
@@ -53,14 +54,13 @@ uint32_t DeserializationUtils::numericKey(const std::string& key) {
     if (key.empty()) {
         throw std::runtime_error(server_constants::EMPTY_NUMERIC_TOML_KEY);
     }
-    for (char digit: key) {
-        if (digit < '0' || digit > '9') {
-            throw std::runtime_error(server_constants::INVALID_NUMERIC_TOML_KEY_PREFIX + key);
-        }
+    if (std::any_of(key.begin(), key.end(),
+                    [](char digit) { return digit < '0' || digit > '9'; })) {
+        throw std::runtime_error(server_constants::INVALID_NUMERIC_TOML_KEY_PREFIX + key);
     }
     try {
         size_t length = 0;
-        unsigned long long value = std::stoull(key, &length);
+        uint64_t value = std::stoull(key, &length);
         if (length != key.size() || value > std::numeric_limits<uint32_t>::max()) {
             throw std::runtime_error(server_constants::OUT_OF_RANGE_NUMERIC_TOML_KEY_PREFIX + key);
         }

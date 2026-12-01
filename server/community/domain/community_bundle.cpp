@@ -1,5 +1,8 @@
 #include "community_bundle.h"
 
+#include <algorithm>
+#include <iterator>
+
 #include "server_constants.h"
 
 bool community_bundle::acceptsQuality(ItemId item, Quality quality) {
@@ -27,11 +30,11 @@ std::string_view community_bundle::name(CommunityBundle bundle) {
 }
 
 std::optional<CommunityBundle> community_bundle::fromName(std::string_view text) {
-    for (const auto bundle: all) {
-        if (name(bundle) == text)
-            return bundle;
-    }
-    return std::nullopt;
+    const auto found = std::find_if(std::begin(all), std::end(all),
+                                    [text](auto bundle) { return name(bundle) == text; });
+    if (found == std::end(all))
+        return std::nullopt;
+    return *found;
 }
 
 std::optional<CommunityBundle> community_bundle::forItem(ItemId item) {

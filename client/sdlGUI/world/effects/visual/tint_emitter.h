@@ -8,12 +8,12 @@
 
 class TintEmitter {
 private:
-    static constexpr long long FLASH_TICKS = 12;
+    static constexpr int64_t FLASH_TICKS = 12;
     static constexpr int FLASH_PEAK_GB = 70;
 
     bool pending = false;
     bool running = false;
-    long long start_it = 0;
+    int64_t start_it = 0;
 
 public:
     TintEmitter() = default;
