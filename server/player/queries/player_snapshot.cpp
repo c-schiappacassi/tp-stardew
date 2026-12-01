@@ -11,7 +11,6 @@ PlayerSnapshot::PlayerSnapshot(const Player& player, const PlayerConfig& config,
         gold(player.getGold()),
         inventoryCapacity(player.inventory.getCapacity()),
         selectedSlot(player.getSelectedSlot()),
-        selected(player.getSelectedItem() ? std::optional<Stack>{*player.getSelectedItem()} :std::nullopt),
         collision(config.collision),
         hitbox(config.hitbox),
         readyAt(readyAt),
@@ -19,12 +18,17 @@ PlayerSnapshot::PlayerSnapshot(const Player& player, const PlayerConfig& config,
         attackable(player.canBeAttacked()),
         resting(player.isResting()),
         sleeping(player.isSleeping()),
-        selectedTool(player.getSelectedItem() &&config.tools.contains(player.getSelectedItem()->item_id)),
         swordDamage(player.getSwordDamage()),
         swordRange(player.getSwordRange()),
         miningPower(player.getMiningPower()),
-        openChestId(player.activity.getOpenChestId()) {}
+        openChestId(player.activity.getOpenChestId()) {
+    if (const auto* item = player.getSelectedItem()) {
+        selected = *item;
+        selectedTool = config.tools.contains(item->item_id);
+    }
+}
 
+const std::string& PlayerSnapshot::getCharacterName() const { return data.characterName; }
 const PlayerVitalsData& PlayerSnapshot::getVitals() const { return vitals; }
 uint8_t PlayerSnapshot::getInventoryCapacity() const { return inventoryCapacity; }
 const Position& PlayerSnapshot::getPosition() const { return data.pos; }
@@ -33,7 +37,12 @@ Zone PlayerSnapshot::getZone() const { return data.currentZone; }
 uint8_t PlayerSnapshot::getDungeonLevel() const { return data.dungeonLevel; }
 const std::optional<InteriorLocation>& PlayerSnapshot::getInterior() const { return data.interior; }
 uint32_t PlayerSnapshot::getGold() const { return gold; }
-const Stack* PlayerSnapshot::getSelectedItem() const { return selected ? &*selected : nullptr; }
+const Stack* PlayerSnapshot::getSelectedItem() const {
+    if (selected) {
+        return &*selected;
+    }
+    return nullptr;
+}
 uint8_t PlayerSnapshot::getSelectedSlot() const { return selectedSlot; }
 std::optional<uint32_t> PlayerSnapshot::getOpenChestId() const { return openChestId; }
 bool PlayerSnapshot::canAct() const { return active; }

@@ -4,7 +4,7 @@
 #include <vector>
 
 #include "dungeon/contracts/dungeon_layout.h"
-#include "player/ports/combatant.h"
+#include "player/queries/player_query_types.h"
 
 class DungeonRoom;
 class EntityIdGenerator;

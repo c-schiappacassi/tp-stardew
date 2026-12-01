@@ -12,8 +12,7 @@ bool EnemyGenerator::roll(uint8_t percent) { return std::uniform_int_distributio
 
 uint16_t EnemyGenerator::gold() { return std::uniform_int_distribution<uint16_t>{config.goldMin, config.goldMax}(random); }
 
-namespace {
-bool isSpawnPositionValid(
+bool EnemyGenerator::isSpawnPositionValid(
     const DungeonRoom& room, const Position& position, const std::vector<Position>& reserved, const std::map<uint32_t, Enemy>& enemies, uint16_t safetyRange) {
     const auto bounds = CollisionBox(12, 8).at(position);
     const auto& passages = *room.getPassages();
@@ -35,7 +34,6 @@ bool isSpawnPositionValid(
     const auto route = enemy_navigation::nextWaypoint(room, passages.entry, position);
     return route.has_value();
 }
-}  // namespace
 
 bool EnemyGenerator::spawn(DungeonRoom& room, const std::vector<EnemyType>& types, EntityIdGenerator& ids, const std::vector<Position>& reserved, uint32_t group, uint32_t pair) {
     if (!room.getPassages() || room.getCombat().enemies.size() + types.size() > config.maxEnemiesPerRoom) {
@@ -84,7 +82,10 @@ bool EnemyGenerator::spawnOrcs(DungeonRoom& room, EntityIdGenerator& ids, const 
 }
 
 bool EnemyGenerator::spawnEnemies(DungeonRoom& room, EnemyType type, uint16_t quantity, bool pairs, EntityIdGenerator& ids, const std::vector<Position>& reserved) {
-    const uint32_t count = static_cast<uint32_t>(quantity) * (pairs ? 2 : 1);
+    uint32_t count = quantity;
+    if (pairs) {
+        count *= 2;
+    }
     if (quantity == 0 || type > EnemyType::Skull || (pairs && type != EnemyType::VampireMale) || room.getCombat().enemies.size() + count > config.maxEnemiesPerRoom)
         return false;
 

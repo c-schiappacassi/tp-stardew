@@ -1,3 +1,4 @@
+#include "constants.h"
 #include "protocol_base.h"
 
 #include <arpa/inet.h>
@@ -10,7 +11,6 @@
 
 #include "protocol_errors.h"
 
-
 ProtocolBase::ProtocolBase(Socket&& socket) : socket(std::move(socket)) {}
 
 void ProtocolBase::send(const MessageBuffer& message) {
@@ -18,7 +18,7 @@ void ProtocolBase::send(const MessageBuffer& message) {
         return;
     }
     if (message.size() > std::numeric_limits<unsigned int>::max()) {
-        throw ProtocolError("message too long");
+        throw ProtocolError(MESSAGE_TOO_LONG_MSG);
     }
     if (socket.sendall(message.bytes(), static_cast<unsigned int>(message.size())) == 0) {
         throw ConnectionClosed();
@@ -53,7 +53,7 @@ uint32_t ProtocolBase::receiveUint32() {
 
 std::string ProtocolBase::receiveString() {
     const uint16_t length = receiveUint16();
-    std::string value(length, '\0');
+    std::string value(length, PROTOCOL_STRING_FILL);
     if (length > 0) {
         receiveBytes(value.data(), length);
     }

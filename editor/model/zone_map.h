@@ -38,8 +38,12 @@ public:
     void setFixedDoor(const std::string& key, int x, int y);
 
 private:
+    bool fitsInBounds(ElementId element, int x, int y) const;
+    bool canPlaceOnWall(const PlacedElement& candidate) const;
+    bool canPlaceOnGround(const PlacedElement& candidate) const;
     int index(int x, int y) const;
     bool isFixed(const PlacedElement& placed) const;
+    bool isWall(int x, int y) const;
 
     int width;
     int height;

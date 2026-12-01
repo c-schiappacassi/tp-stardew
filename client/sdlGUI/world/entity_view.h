@@ -1,7 +1,7 @@
 #pragma once
 #include <optional>
 
-struct RenderInfo;
+#include "sdlGUI/render_info.h"
 
 class EntityView {
 public:

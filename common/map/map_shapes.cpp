@@ -1,3 +1,4 @@
+#include "constants.h"
 #include "common/map/map_shapes.h"
 
 #include <map>
@@ -126,7 +127,7 @@ const std::map<PortalId, Shape>& portals() {
 
 Shape::Shape(std::vector<std::string> rows): tiles(std::move(rows)) {
     if (tiles.empty() || tiles.front().empty()) {
-        throw std::invalid_argument("Shape: empty");
+        throw std::invalid_argument(MAP_SHAPE_EMPTY_MSG);
     }
     heightTiles = static_cast<int>(tiles.size());
     widthTiles = static_cast<int>(tiles.front().size());
@@ -134,7 +135,7 @@ Shape::Shape(std::vector<std::string> rows): tiles(std::move(rows)) {
     for (int y = 0; y < heightTiles; ++y) {
         const std::string& row = tiles[static_cast<std::size_t>(y)];
         if (static_cast<int>(row.size()) != widthTiles) {
-            throw std::invalid_argument("Shape: rows must all have the same length");
+            throw std::invalid_argument(MAP_SHAPE_ROWS_MUST_ALL_HAVE_THE_SAME_LENGTH_MSG);
         }
         for (int x = 0; x < widthTiles; ++x) {
             const char tile = row[static_cast<std::size_t>(x)];
@@ -146,7 +147,7 @@ Shape::Shape(std::vector<std::string> rows): tiles(std::move(rows)) {
         }
     }
     if (doorTiles.empty()) {
-        throw std::invalid_argument("Shape: needs at least one door 'D'");
+        throw std::invalid_argument(MAP_SHAPE_NEEDS_AT_LEAST_ONE_DOOR_D_MSG);
     }
 }
 
@@ -154,7 +155,7 @@ Shape Shape::parse(const std::vector<std::string>& rows) { return Shape(rows); }
 
 Shape Shape::solidAboveDoor(int width, int height, int doorX, int doorY) {
     if (width <= 0 || height <= 0 || doorX < 0 || doorX >= width || doorY < 0 || doorY >= height) {
-        throw std::invalid_argument("Shape: door outside the shape");
+        throw std::invalid_argument(MAP_SHAPE_DOOR_OUTSIDE_THE_SHAPE_MSG);
     }
     std::vector<std::string> rows(static_cast<std::size_t>(height), std::string(static_cast<std::size_t>(width), '.'));
     for (int y = 0; y < doorY; ++y) {
@@ -172,7 +173,7 @@ bool Shape::blocks(int x, int y) const {
 const Shape& shapeOf(BuildingId id) {
     const auto found = buildings().find(id);
     if (found == buildings().end()) {
-        throw std::out_of_range("building without a shape");
+        throw std::out_of_range(MAP_BUILDING_WITHOUT_A_SHAPE_MSG);
     }
     return found->second;
 }
@@ -187,7 +188,7 @@ int spriteRowsOf(PortalId id) {
         case PortalId::ToNextLevel: return 1;
         case PortalId::MineToFarm: return 4;
     }
-    throw std::out_of_range("portal without a sprite");
+    throw std::out_of_range(MAP_PORTAL_WITHOUT_A_SPRITE_MSG);
 }
 
 int doorRowsBelowSprite(PortalId id) {
@@ -201,7 +202,7 @@ int portalSortY(PortalId id, int spriteBottomY, int tileSize) {
 const Shape& shapeOf(PortalId id) {
     const auto found = portals().find(id);
     if (found == portals().end()) {
-        throw std::out_of_range("portal without a shape");
+        throw std::out_of_range(MAP_PORTAL_WITHOUT_A_SHAPE_MSG);
     }
     return found->second;
 }

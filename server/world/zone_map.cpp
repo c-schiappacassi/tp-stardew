@@ -1,5 +1,7 @@
 #include "zone_map.h"
 
+#include "server_constants.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -13,17 +15,17 @@ int ZoneMap::getCellSize() const { return cellSize; }
 
 ZoneMap::ZoneMap(const std::vector<std::vector<bool>>& walkableTiles, int cellSize): walkableTiles(walkableTiles), cellSize(cellSize) {
     if (cellSize <= 0) {
-        throw std::invalid_argument("Cell size must be positive");
+        throw std::invalid_argument(server_constants::CELL_SIZE_MUST_BE_POSITIVE);
     }
     if (walkableTiles.empty() || walkableTiles.front().empty()) {
-        throw std::invalid_argument("The map cannot be empty");
+        throw std::invalid_argument(server_constants::THE_MAP_CANNOT_BE_EMPTY);
     }
 
     const std::size_t columns = walkableTiles.front().size();
 
     for (const auto& row: walkableTiles) {
         if (row.size() != columns) {
-            throw std::invalid_argument("The map must be rectangular");
+            throw std::invalid_argument(server_constants::THE_MAP_MUST_BE_RECTANGULAR);
         }
     }
 }
@@ -93,12 +95,17 @@ std::optional<ZoneMap::Cell> ZoneMap::cellAt(const Position& pos) const {
 }
 
 bool ZoneMap::hasPath(const Position& from, const Position& to) const {
-    if (!isWalkable(from) || !isWalkable(to)) {
+    const auto start = cellAt(from);
+    const auto goal = cellAt(to);
+    if (!start || !goal || !walkableTiles[start->first][start->second] ||
+        !walkableTiles[goal->first][goal->second]) {
         return false;
     }
+    const auto reachable = reachableCells(*start, goal);
+    return reachable[goal->first][goal->second];
+}
 
-    const Cell start = *cellAt(from);
-    const Cell goal = *cellAt(to);
+std::vector<std::vector<bool>> ZoneMap::reachableCells(Cell start, std::optional<Cell> goal) const {
     std::vector<std::vector<bool>> visited(walkableTiles.size(), std::vector<bool>(walkableTiles.front().size(), false));
     std::queue<Cell> pending;
     pending.push(start);
@@ -110,8 +117,8 @@ bool ZoneMap::hasPath(const Position& from, const Position& to) const {
         const Cell current = pending.front();
         pending.pop();
 
-        if (current == goal) {
-            return true;
+        if (goal && current == *goal) {
+            break;
         }
 
         for (const auto& [dr, dc]: directions) {
@@ -131,7 +138,7 @@ bool ZoneMap::hasPath(const Position& from, const Position& to) const {
         }
     }
 
-    return false;
+    return visited;
 }
 
 std::optional<ZoneMap::Cell> ZoneMap::baseCellAt(const Position& base) const {
@@ -168,6 +175,17 @@ bool ZoneMap::hasBasePath(const Position& from, const Position& to) const {
     return from.getY() > 0 && to.getY() > 0 && hasPath(Position{from.getX(), from.getY() - 1}, Position{to.getX(), to.getY() - 1});
 }
 
+ZoneMap ZoneMap::reachableFromBase(const Position& from) const {
+    const auto start = baseCellAt(from);
+    if (!start || !walkableTiles[start->first][start->second]) {
+        return {};
+    }
+    ZoneMap reachable;
+    reachable.cellSize = cellSize;
+    reachable.walkableTiles = reachableCells(*start);
+    return reachable;
+}
+
 std::vector<Position> ZoneMap::walkableBasePositions() const {
     std::vector<Position> result;
     if (isEmpty())
@@ -177,11 +195,11 @@ std::vector<Position> ZoneMap::walkableBasePositions() const {
             if (!walkableTiles[row][col])
                 continue;
             if (row > static_cast<std::size_t>(std::numeric_limits<int>::max()) || col > static_cast<std::size_t>(std::numeric_limits<int>::max())) {
-                throw std::overflow_error("Cell outside Position range");
+                throw std::overflow_error(server_constants::CELL_OUTSIDE_POSITION_RANGE);
             }
             const auto base = baseAt({static_cast<int>(row), static_cast<int>(col)});
             if (!base)
-                throw std::overflow_error("Base outside Position range");
+                throw std::overflow_error(server_constants::BASE_OUTSIDE_POSITION_RANGE);
             result.push_back(*base);
         }
     }
@@ -220,29 +238,36 @@ bool ZoneMap::canReach(const Position& origin, const Position& position, Directi
 
 std::optional<Position> ZoneMap::findAdjacentPosition(const Position& origin, Direction direction, const CollisionBounds& actorBounds,
     const CollisionBox& collision, uint16_t range) const {
-    auto cell = baseCellAt(origin);
-    if (!cell) {
+    const auto cell = baseCellAt(origin);
+    if (!cell || cellSize <= 0) {
         return std::nullopt;
     }
+    Cell step{0, 0};
     switch (direction) {
         case Direction::Up:
-            --cell->first;
+            step.first = -1;
             break;
         case Direction::Down:
-            ++cell->first;
+            step.first = 1;
             break;
         case Direction::Left:
-            --cell->second;
+            step.second = -1;
             break;
         case Direction::Right:
-            ++cell->second;
+            step.second = 1;
             break;
         default:
             return std::nullopt;
     }
-    const auto position = baseAt(*cell);
-    if (!position || !canReach(origin, *position, direction, range) || actorBounds.intersects(collision.at(*position))) {
-        return std::nullopt;
+    const int maxTiles = range / cellSize + 1;
+    for (int distance = 1; distance <= maxTiles; ++distance) {
+        const auto position = baseAt({cell->first + step.first * distance, cell->second + step.second * distance});
+        if (!position || !canReach(origin, *position, direction, range)) {
+            return std::nullopt;
+        }
+        if (!actorBounds.intersects(collision.at(*position))) {
+            return position;
+        }
     }
-    return position;
+    return std::nullopt;
 }

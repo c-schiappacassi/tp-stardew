@@ -5,7 +5,7 @@
 #include <optional>
 #include <vector>
 
-#include "world/world_location.h"
+#include "world/world_types.h"
 
 class DungeonManager;
 class FarmManager;
@@ -42,10 +42,8 @@ private:
     std::optional<Entrance> entrance;
     std::optional<FarmTownPassage> farmTown;
     std::map<uint16_t, ReturnPoint> mineReturns;
-    std::vector<ZonePortal> portals;
 
     bool canArrive(const PlayerSnapshot& player, const ReturnPoint& target) const;
-    bool sameBaseCell(const PlayerSnapshot& player, const WorldLocation& location) const;
     bool enterMine(PlayerManager& players, uint16_t playerId, const ReturnPoint& origin);
     std::optional<bool> usePortal(PlayerManager& players, uint16_t playerId, const PlayerSnapshot& player);
     std::optional<bool> useTownPassage(PlayerManager& players, uint16_t playerId, const PlayerSnapshot& player);

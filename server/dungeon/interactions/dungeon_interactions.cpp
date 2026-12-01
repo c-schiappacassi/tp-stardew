@@ -57,12 +57,18 @@ bool DungeonInteractions::collectNearbyItems(PlayerManager& players, uint16_t pl
 
 bool DungeonInteractions::depositInChest(PlayerManager& players, uint16_t playerId, const ItemTransferDTO& command) const {
     const auto player = players.snapshot(playerId);
-    auto* room = player.getZone() == Zone::Dungeon ? rooms.find(player.getDungeonLevel()) : nullptr;
+    if (player.getZone() != Zone::Dungeon) {
+        return false;
+    }
+    auto* room = rooms.find(player.getDungeonLevel());
     return room && room->getChests().deposit(players, playerId, room->getMap(), command);
 }
 
 bool DungeonInteractions::withdrawFromChest(PlayerManager& players, uint16_t playerId, const SelectItemDTO& command) const {
     const auto player = players.snapshot(playerId);
-    auto* room = player.getZone() == Zone::Dungeon ? rooms.find(player.getDungeonLevel()) : nullptr;
+    if (player.getZone() != Zone::Dungeon) {
+        return false;
+    }
+    auto* room = rooms.find(player.getDungeonLevel());
     return room && room->getChests().withdraw(players, playerId, room->getMap(), command);
 }

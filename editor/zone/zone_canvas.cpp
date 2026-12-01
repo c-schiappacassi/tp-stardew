@@ -8,27 +8,26 @@
 #include <QPainter>
 
 #include <algorithm>
+#include <optional>
+
+#include "editor_constants.h"
 
 namespace {
-const int TILE_PIXELS = 16;
 const QColor GRID_COLOR(0, 0, 0, 60);
 const QColor CAN_PLACE_COLOR(0, 200, 0, 90);
 const QColor CANNOT_PLACE_COLOR(220, 0, 0, 130);
 const qreal GHOST_OPACITY = 0.6;
 const qreal GHOST_Z = 10000;
+
+QRect ghostRect(const ElementInfo& info, int x, int y) {
+    return QRect(x * TILE_PIXELS, y * TILE_PIXELS, info.tilesWidth * TILE_PIXELS, info.tilesHeight * TILE_PIXELS);
+}
 }
 
 ZoneCanvas::ZoneCanvas(const ZoneMap& zone, const Sprites& sprites, QWidget* parent):
         QGraphicsView(parent), zone(zone), sprites(sprites),
         scene(new QGraphicsScene(this)), floorLayer(zone.getWidth() * TILE_PIXELS, zone.getHeight() * TILE_PIXELS) {
-    floorLayer.fill(Qt::black);
-    QPainter painter(&floorLayer);
-    for (int y = 0; y < zone.getHeight(); ++y) {
-        for (int x = 0; x < zone.getWidth(); ++x) {
-            drawTile(painter, x, y);
-        }
-    }
-    painter.end();
+    paintFloorLayer();
 
     mapItem = scene->addPixmap(QPixmap());
     scene->setSceneRect(0, 0, zone.getWidth() * TILE_PIXELS, zone.getHeight() * TILE_PIXELS);
@@ -43,6 +42,17 @@ ZoneCanvas::ZoneCanvas(const ZoneMap& zone, const Sprites& sprites, QWidget* par
     clearGhost();
 
     redrawMap();
+}
+
+void ZoneCanvas::paintFloorLayer() {
+    floorLayer.fill(Qt::black);
+    QPainter painter(&floorLayer);
+    for (int y = 0; y < zone.getHeight(); ++y) {
+        for (int x = 0; x < zone.getWidth(); ++x) {
+            drawTile(painter, x, y);
+        }
+    }
+    painter.end();
 }
 
 void ZoneCanvas::drawTile(QPainter& painter, int x, int y) const {
@@ -64,7 +74,12 @@ void ZoneCanvas::refreshElements() {
 void ZoneCanvas::redrawMap() {
     std::vector<PlacedElement> ordered = zone.getElements();
     std::stable_sort(ordered.begin(), ordered.end(), [](const PlacedElement& a, const PlacedElement& b) {
-        return a.y + ElementCatalog::infoOf(a.element).tilesHeight < b.y + ElementCatalog::infoOf(b.element).tilesHeight;
+        const ElementInfo& infoA = ElementCatalog::infoOf(a.element);
+        const ElementInfo& infoB = ElementCatalog::infoOf(b.element);
+        if (infoA.onWall != infoB.onWall) {
+            return infoB.onWall;
+        }
+        return a.y + infoA.tilesHeight < b.y + infoB.tilesHeight;
     });
 
     QPixmap map = floorLayer;
@@ -82,7 +97,7 @@ void ZoneCanvas::redrawMap() {
 void ZoneCanvas::showGhost(ElementId element, int x, int y, bool canPlace) {
     const ElementInfo& info = ElementCatalog::infoOf(element);
     const QPixmap& sprite = sprites.element(element);
-    const QRect area(x * TILE_PIXELS, y * TILE_PIXELS, info.tilesWidth * TILE_PIXELS, info.tilesHeight * TILE_PIXELS);
+    const QRect area = ghostRect(info, x, y);
 
     ghostArea->setRect(area.intersected(sceneRect().toRect()));
     ghostArea->setBrush(canPlace ? CAN_PLACE_COLOR : CANNOT_PLACE_COLOR);
@@ -116,25 +131,24 @@ void ZoneCanvas::resizeEvent(QResizeEvent* event) {
 }
 
 void ZoneCanvas::mousePressEvent(QMouseEvent* event) {
-    int x = 0;
-    int y = 0;
     if (event->button() == Qt::RightButton) {
         emit rightClicked();
-    } else if (event->button() == Qt::LeftButton && tileAt(event, x, y)) {
-        emit tileClicked(x, y);
+    } else if (event->button() == Qt::LeftButton) {
+        if (const std::optional<QPoint> tile = tileAt(event)) {
+            emit tileClicked(tile->x(), tile->y());
+        }
     }
 }
 
 void ZoneCanvas::mouseMoveEvent(QMouseEvent* event) {
-    int x = 0;
-    int y = 0;
-    if (!tileAt(event, x, y)) {
+    const std::optional<QPoint> tile = tileAt(event);
+    if (!tile) {
         emit hoverLeft();
         return;
     }
-    emit tileHovered(x, y);
+    emit tileHovered(tile->x(), tile->y());
     if (event->buttons() & Qt::LeftButton) {
-        emit tileDragged(x, y);
+        emit tileDragged(tile->x(), tile->y());
     }
 }
 
@@ -145,12 +159,15 @@ bool ZoneCanvas::viewportEvent(QEvent* event) {
     return QGraphicsView::viewportEvent(event);
 }
 
-bool ZoneCanvas::tileAt(QMouseEvent* event, int& x, int& y) const {
+std::optional<QPoint> ZoneCanvas::tileAt(QMouseEvent* event) const {
     const QPointF position = mapToScene(event->position().toPoint());
     if (position.x() < 0 || position.y() < 0) {
-        return false;
+        return std::nullopt;
     }
-    x = static_cast<int>(position.x()) / TILE_PIXELS;
-    y = static_cast<int>(position.y()) / TILE_PIXELS;
-    return zone.inBounds(x, y);
+    const int x = static_cast<int>(position.x()) / TILE_PIXELS;
+    const int y = static_cast<int>(position.y()) / TILE_PIXELS;
+    if (!zone.inBounds(x, y)) {
+        return std::nullopt;
+    }
+    return QPoint(x, y);
 }

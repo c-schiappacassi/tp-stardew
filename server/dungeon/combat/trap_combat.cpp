@@ -5,14 +5,20 @@
 
 #include "dungeon/dungeon_room.h"
 #include "dungeon/enemies/enemy_navigation.h"
+#include "entities/entity_id_generator.h"
 #include "player/player_manager.h"
 
-#include "combat_context.h"
+#include "combat_types.h"
 #include "combat_damage.h"
 #include "projectile_combat.h"
 
 namespace {
-CollisionBounds trapBounds(const TrapData& trap) { return CollisionBox{16, trap.type == TrapType::Spikes ? 16 : 8}.at(trap.pos); }
+CollisionBounds trapBounds(const TrapData& trap) {
+    if (trap.type == TrapType::Spikes) {
+        return CollisionBox{16, 16}.at(trap.pos);
+    }
+    return CollisionBox{16, 8}.at(trap.pos);
+}
 
 bool isValid(const TrapData& trap, const DungeonRoom& room, const DungeonRoomPassages& passages) {
     const auto& map = room.getMap();
@@ -55,7 +61,10 @@ std::vector<TrapData> chooseTraps(const DungeonRoom& room, const DungeonRoomLayo
     const auto positions = room.getMap().walkableBasePositions();
     // Place wall traps first so spikes cannot take the few available wall cells.
     for (const auto type: {TrapType::WallFlame, TrapType::Spikes}) {
-        const auto count = type == TrapType::WallFlame ? config.wallFlamesPerRoom : config.spikesPerRoom;
+        auto count = config.spikesPerRoom;
+        if (type == TrapType::WallFlame) {
+            count = config.wallFlamesPerRoom;
+        }
         if (count == 0) {
             continue;
         }
@@ -130,7 +139,10 @@ bool trap_combat::populate(DungeonRoom& room, const DungeonRoomLayout& layout, c
     if (layout.traps.size() > 256) {
         return false;
     }
-    const auto traps = layout.traps.empty() ? chooseTraps(room, layout, config, preparedRandom) : layout.traps;
+    auto traps = layout.traps;
+    if (traps.empty()) {
+        traps = chooseTraps(room, layout, config, preparedRandom);
+    }
     for (auto data: traps) {
         if (!isValid(data, room, layout.passages) || preparedIds.getNextId() == 0) {
             return false;

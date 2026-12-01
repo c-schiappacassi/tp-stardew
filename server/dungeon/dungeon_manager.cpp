@@ -37,16 +37,21 @@ void DungeonManager::update(
 void DungeonManager::onTravel(uint16_t playerId, uint8_t room, bool survived) { combat.onTravel(playerId, room, survived, rooms); }
 CombatProgressData DungeonManager::getCombatProgress() const { return combat.getProgress(); }
 bool DungeonManager::combatCompleted() const { return combat.completed(); }
+
+bool DungeonManager::prepareEntry(const PlayerManager& players, EntityIdGenerator& ids) {
+    return !combat.needsNewVisit(players) || loader.regenerate(rooms, generator, combat, ids);
+}
+
 bool DungeonManager::enter(PlayerManager& players, uint16_t playerId, EntityIdGenerator& ids) {
     const auto player = players.snapshot(playerId);
-    return player.canAct() && player.getZone() != Zone::Dungeon && combat.prepareEntry(players, rooms, ids) && travel.enter(players, playerId, rooms);
+    return player.canAct() && player.getZone() != Zone::Dungeon && prepareEntry(players, ids) && travel.enter(players, playerId, rooms);
 }
 bool DungeonManager::advanceRoom(PlayerManager& players, uint16_t playerId) { return travel.advanceRoom(players, playerId, rooms); }
 
 bool DungeonManager::teleportToRoom(PlayerManager& players, uint16_t playerId, uint8_t number, EntityIdGenerator& ids) {
     const auto player = players.snapshot(playerId);
     const auto* room = rooms.find(number);
-    if (!player.canAct() || !room || !room->getPassages() || !combat.prepareEntry(players, rooms, ids))
+    if (!player.canAct() || !room || !room->getPassages() || !prepareEntry(players, ids))
         return false;
     return travel.teleportToRoom(players, playerId, number, rooms);
 }
@@ -69,14 +74,4 @@ bool DungeonManager::depositInChest(PlayerManager& players, uint16_t playerId, c
 
 bool DungeonManager::withdrawFromChest(PlayerManager& players, uint16_t playerId, const SelectItemDTO& command) {
     return interactions.withdrawFromChest(players, playerId, command);
-}
-
-std::map<uint8_t, std::vector<FurnitureData>> DungeonManager::storageFurniture() const { return persistence.storageFurniture(rooms); }
-std::map<uint8_t, std::vector<LootData>> DungeonManager::storageLoot() const { return persistence.storageLoot(rooms); }
-
-void DungeonManager::saveInventories(std::map<uint32_t, std::map<uint8_t, Stack>>& inventories) const { persistence.saveInventories(rooms, inventories); }
-
-void DungeonManager::restoreStorage(const std::map<uint8_t, std::vector<FurnitureData>>& saved, const std::map<uint32_t, std::map<uint8_t, Stack>>& inventories,
-    const std::map<uint8_t, std::vector<LootData>>& loot) {
-    persistence.restoreStorage(rooms, saved, inventories, loot);
 }

@@ -3,11 +3,11 @@
 #include <memory>
 #include <vector>
 
-#include "dtos.h"
 #include "input_event.h"
 
 class State;
 struct RenderInfo;
+struct CommandDTO;
 
 enum class Focus { Keep, Release };
 enum class FocusWish { None, Acquire, Release };
@@ -19,21 +19,21 @@ class UiLayer {
 public:
     using Out = std::vector<std::shared_ptr<CommandDTO>>;
 
-    virtual ~UiLayer() = default;
+    virtual ~UiLayer();
 
-    virtual bool visible() const { return true; }
+    virtual bool visible() const;
 
-    virtual void update(const State&) {}
-    virtual void draw(const RenderInfo&) {}
+    virtual void update(const State& state);
+    virtual void draw(const RenderInfo& ctx);
 
-    virtual Focus handle(const InputEvent&, Out&) { return Focus::Keep; }
+    virtual Focus handle(const InputEvent& e, Out& out);
 
-    virtual void on_focus() {}
-    virtual void on_blur() {}
+    virtual void on_focus();
+    virtual void on_blur();
 
-    virtual FocusWish focus_wish() const { return FocusWish::None; }
+    virtual FocusWish focus_wish() const;
 
-    virtual bool wants_quit() const { return false; }
+    virtual bool wants_quit() const;
 
-    bool focused() const { return has_focus; }
+    bool focused() const;
 };

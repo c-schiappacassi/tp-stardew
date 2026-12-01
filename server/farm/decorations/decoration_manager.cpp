@@ -8,12 +8,13 @@ const std::map<EntityId, Decoration>& DecorationManager::getDecorations() const 
 bool DecorationManager::place(EntityId id, const Position& position, ItemId item,
     Placement& placement, Direction direction) {
     if (!Decoration::isDecoration(item) || id == 0 || placement.contains(id) ||
-        direction < Direction::Up || direction > Direction::Right ||
-        !placement.isAvailable(CollisionBox{entity_dimensions::DECORATION}.at(position))) {
+        direction < Direction::Up || direction > Direction::Right) {
         return false;
     }
+    const CollisionBox collision = Decoration::collisionBoxFor(item, direction);
+    if (!placement.isAvailable(collision.at(position)))
+        return false;
     const Decoration decoration{id, position, item, direction};
-    const CollisionBox collision{entity_dimensions::DECORATION};
     PlacementReservation reservation{placement, id, position, collision, decoration.blocksMovement()};
     if (!reservation.isReserved() || !decorations.emplace(id, decoration).second) {
         return false;
@@ -44,5 +45,8 @@ const Decoration* DecorationManager::find(EntityId id) const {
 
 std::optional<FurnitureData> DecorationManager::dataFor(EntityId id) const {
     const auto* entity = find(id);
-    return entity ? std::optional<FurnitureData>{entity->getPublicData()} : std::nullopt;
+    if (entity) {
+        return std::optional<FurnitureData>{entity->getPublicData()};
+    }
+    return std::nullopt;
 }

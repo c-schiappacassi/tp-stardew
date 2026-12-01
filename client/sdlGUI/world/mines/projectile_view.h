@@ -7,7 +7,9 @@
 
 #include "position.h"
 #include "protocol_types.h"
-#include "dtos.h"
+
+#include "dtos/combat_dtos.h"
+#include "game_time.h"
 
 namespace dimentions {
     constexpr int FLAME_SIZE = 8;

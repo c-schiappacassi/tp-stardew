@@ -4,7 +4,9 @@
 #include "entities/collision_bounds.h"
 #include "entities/entity_id.h"
 
-#include "dtos.h"
+#include <stdexcept>
+#include "dtos/mine_dtos.h"
+#include "game_time.h"
 #include "position.h"
 #include "protocol_types.h"
 
@@ -26,5 +28,6 @@ public:
     bool isDepleted() const;
     bool hit(uint16_t power = 2);
     MineralState getState() const;
+    uint16_t getHealth() const;
     MineralData getPublicData() const;
 };

@@ -8,7 +8,10 @@ const MineralDefinition* MineralGenerator::choose(uint8_t roomNumber) {
     double totalWeight = 0.0;
 
     for (const auto& definition: definitions) {
-        const double weight = roomNumber >= definition.firstRoom ? definition.spawnWeight : 0.0;
+        double weight = 0;
+        if (roomNumber >= definition.firstRoom) {
+            weight = definition.spawnWeight;
+        }
         weights.push_back(weight);
         totalWeight += weight;
     }

@@ -81,7 +81,14 @@ std::optional<Direction> PlayerLocation::directionTo(const Position& target) con
     const double dy = static_cast<double>(target.getY()) - position.getY();
     if (dx == 0 && dy == 0)
         return std::nullopt;
-    if (std::abs(dx) >= std::abs(dy))
-        return dx > 0 ? Direction::Right : Direction::Left;
-    return dy > 0 ? Direction::Down : Direction::Up;
+    if (std::abs(dx) >= std::abs(dy)) {
+        if (dx > 0) {
+            return Direction::Right;
+        }
+        return Direction::Left;
+    }
+    if (dy > 0) {
+        return Direction::Down;
+    }
+    return Direction::Up;
 }

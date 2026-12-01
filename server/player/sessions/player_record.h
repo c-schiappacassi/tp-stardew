@@ -7,6 +7,8 @@
 #include <string>
 #include <vector>
 
+#include "dtos/community_dtos.h"
+#include "dtos/player_dtos.h"
 #include "game/game_types.h"
 #include "player/player.h"
 

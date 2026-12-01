@@ -56,9 +56,13 @@ CommunityStateData CommunityState::forPlayer(const PlayerSnapshot& player, const
         entry.completed = center.isComplete(bundle);
         entry.rewardGranted = personal.granted.contains(bundle);
         entry.reward = rewardFor(bundle);
+        auto quality = Quality::None;
+        if (bundle == CommunityBundle::Crops) {
+            quality = Quality::Incredible;
+        }
         for (const auto& [item, required]: center.getConfig().requirements) {
             if (community_bundle::forItem(item) == bundle) {
-                entry.items.push_back({item, progress.donations.at(item), required, bundle == CommunityBundle::Crops ? Quality::Incredible : Quality::None});
+                entry.items.push_back({item, progress.donations.at(item), required, quality});
             }
         }
         state.bundles.push_back(std::move(entry));

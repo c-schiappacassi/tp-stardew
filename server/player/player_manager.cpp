@@ -14,8 +14,8 @@ PlayerManager::PlayerManager(const PlayerConfig& config, const MovementRules& mo
         playerStatus(zones),
         spawns(spawns) {}
 
-ServerStatus PlayerManager::addPlayer(const std::string& name, const PlayerData& appearance,const std::shared_ptr<OutQueue>& output) {
-    return completeEntry(roster.addPlayer(name, appearance, output));
+ServerStatus PlayerManager::addPlayer(const std::string& name, const PlayerData& appearance,const std::shared_ptr<OutQueue>& output, const PlayerRegistration& registerPlayer) {
+    return completeEntry(roster.addPlayer(name, appearance, output, registerPlayer));
 }
 
 ServerStatus PlayerManager::resumePlayer(const std::string& name,const std::shared_ptr<OutQueue>& output) {
@@ -27,13 +27,18 @@ ServerStatus PlayerManager::completeEntry(const PlayerRoster::Admission& admissi
         return PlayerStatus::registrationFailure(admission.error);
 
     auto& record = *admission.record;
-    if (day.hasEnded())
-        record.getPlayer().passOut();
-    day.forgetConfirmation(record.getId());
-    chat.collectCommunityRewards(record, day.hasEnded());
-    auto status = playerStatus.buildForPlayer(roster, record, &day);
-    status.dayEnded = !status.gameCompleted && day.hasEnded();
-    return status;
+    try {
+        if (day.hasEnded())
+            record.getPlayer().passOut();
+        day.forgetConfirmation(record.getId());
+        chat.collectCommunityRewards(record, day.hasEnded());
+        auto status = playerStatus.buildForPlayer(roster, record, &day);
+        status.dayEnded = !status.gameCompleted && day.hasEnded();
+        return status;
+    } catch (...) {
+        disconnectPlayer(record.getId());
+        throw;
+    }
 }
 
 std::optional<PlayerData> PlayerManager::dataFor(const std::string& name) const {
@@ -41,11 +46,18 @@ std::optional<PlayerData> PlayerManager::dataFor(const std::string& name) const 
 }
 
 std::map<std::string, PlayerDataLocal> PlayerManager::getPersistencePlayers() const {
-    return playerStatus.getPersistencePlayers(roster);
+    return PlayerStatus::getPersistencePlayers(roster, spawns);
 }
 
-void PlayerManager::restorePlayers(const std::map<std::string, PlayerDataLocal>& saved) {
-    roster.restorePlayers(saved);
+std::vector<std::string> PlayerManager::playerNames() const {
+    std::vector<std::string> names;
+    for (const auto& [id, record] : roster)
+        names.push_back(record.getName());
+    return names;
+}
+
+void PlayerManager::restorePlayers(const std::map<std::string, PlayerDataLocal>& saved, const std::vector<std::string>& names) {
+    roster.restorePlayers(saved, names);
 }
 
 bool PlayerManager::isMultiplayer() const { return roster.isMultiplayer(); }

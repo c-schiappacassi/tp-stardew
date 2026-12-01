@@ -1,7 +1,6 @@
 #include "level_view.h"
 
-#include <algorithm>
-#include <cstdint>
+LevelView::LevelView(uint8_t number, const BackgroundData& data, AssetManager& assets) : BackgroundZoneView(data, assets), number(number), stairs_up(Position(0, 0)), stairs_down(Position(0, 0)) {}
 
 void LevelView::update(const LevelData& level) {
     sync_views(ores, level.minerals, [](const MineralData& d) { return d.id; });

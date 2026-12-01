@@ -1,3 +1,4 @@
+#include "constants.h"
 #include <stdio.h>
 #include <assert.h>
 #include <string.h>
@@ -96,7 +97,7 @@ Socket::Socket(
 
     throw LibError(
             saved_errno,
-            "socket construction failed (connect to %s:%s)",
+            SOCKET_CONNECT_FAILED_MSG,
             (hostname ? hostname : ""),
             (servname ? servname : ""));
 }
@@ -198,7 +199,7 @@ Socket::Socket(const char *servname) {
 
     throw LibError(
             saved_errno,
-            "socket construction failed (listen on %s)",
+            SOCKET_LISTEN_FAILED_MSG,
             (servname ? servname : ""));
 }
 
@@ -272,7 +273,7 @@ int Socket::recvsome(
         /*
          * 99% casi seguro que es un error real
          * */
-        throw LibError(errno, "socket recv failed");
+        throw LibError(errno, SOCKET_RECV_FAILED_MSG);
     } else {
         return s;
     }
@@ -320,7 +321,7 @@ int Socket::sendsome(
         /* En cualquier otro caso supondremos un error
          * y lanzamos una excepción.
          * */
-        throw LibError(errno, "socket send failed");
+        throw LibError(errno, SOCKET_SEND_FAILED_MSG);
     } else if (s == 0) {
         /*
          * Jamas debería pasar.
@@ -358,7 +359,7 @@ int Socket::recvall(
             if (received)
                 throw LibError(
                         EPIPE,
-                        "socket received only %d of %d bytes",
+                        SOCKET_PARTIAL_RECV_MSG,
                         received,
                         sz);
             else
@@ -393,7 +394,7 @@ int Socket::sendall(
             if (sent)
                 throw LibError(
                         EPIPE,
-                        "socket sent only %d of %d bytes",
+                        SOCKET_PARTIAL_SEND_MSG,
                         sent,
                         sz);
             else
@@ -428,7 +429,7 @@ Socket Socket::accept() {
      * */
     int peer_skt = ::accept(this->skt, nullptr, nullptr);
     if (peer_skt == -1)
-        throw LibError(errno, "socket accept failed");
+        throw LibError(errno, SOCKET_ACCEPT_FAILED_MSG);
 
     /*
      * `peer_skt` es un file descriptor crudo y no queremos
@@ -443,7 +444,7 @@ Socket Socket::accept() {
 void Socket::shutdown(int how) {
     chk_skt_or_fail();
     if (::shutdown(this->skt, how) == -1) {
-        throw LibError(errno, "socket shutdown failed");
+        throw LibError(errno, SOCKET_SHUTDOWN_FAILED_MSG);
     }
 
     switch (how) {
@@ -457,7 +458,7 @@ void Socket::shutdown(int how) {
             stream_status |= STREAM_BOTH_CLOSED;
             break;
         default:
-            throw std::runtime_error("Unknow shutdown value");
+            throw std::runtime_error(UNKNOWN_SHUTDOWN_MSG);
     }
 }
 

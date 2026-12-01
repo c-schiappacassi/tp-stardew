@@ -66,5 +66,8 @@ MiningResult DungeonMining::useSelectedItem(PlayerManager& players, uint16_t pla
         return MiningResult();
     }
     const EntityId chosen = chooseMineral(player, room, direction);
-    return chosen != 0 ? mine(players, playerId, room, chosen, generator, ids, now) : MiningResult{};
+    if (chosen != 0) {
+        return mine(players, playerId, room, chosen, generator, ids, now);
+    }
+    return MiningResult{};
 }

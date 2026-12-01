@@ -6,6 +6,7 @@
 #include "dungeon/dungeon_manager.h"
 #include "farm/farm_manager.h"
 #include "farm/loading/farm_layout.h"
+#include "town/town_types.h"
 #include "town/town_map.h"
 #include "world/interiors/interior_rooms.h"
 #include "world/travel/world_travel.h"
@@ -66,9 +67,13 @@ bool WorldLoader::loadTown(const TownConfig& config) {
     TownMap prepared;
     if (!loadedWorld || !prepared.initialize(config) || !travel.canConnectTown(prepared))
         return false;
+    auto preparedInteriors = interiors;
+    auto preparedIds = entityIds;
+    if (!config.interiors.empty() && !preparedInteriors.initializeTown(config.interiors, preparedIds))
+        return false;
     const CollisionBox playerBox{entity_dimensions::PLAYER};
     std::vector<Position> doors;
-    for (const auto& room: interiors) {
+    for (const auto& room: preparedInteriors.all()) {
         if (room.getOutside().zone != Zone::Town)
             continue;
         if (!prepared.canWalk(playerBox.at(room.getReturnPosition())) || !validTownDoor(prepared, room.getOutside().position, room.getReturnPosition(), doors))
@@ -81,6 +86,8 @@ bool WorldLoader::loadTown(const TownConfig& config) {
         }
     }
     town = std::move(prepared);
+    interiors = std::move(preparedInteriors);
+    entityIds = preparedIds;
     return true;
 }
 

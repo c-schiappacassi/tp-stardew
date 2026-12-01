@@ -5,7 +5,11 @@
 
 #include "chat/chat_command_context.h"
 #include "chat/commands/cheat_command.h"
-#include "dtos.h"
+
+#include "dtos/player_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 
 class CheatChatService {
 public:

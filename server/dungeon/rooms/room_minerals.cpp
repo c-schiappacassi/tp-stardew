@@ -33,12 +33,18 @@ bool RoomMinerals::remove(EntityId id, const ZoneMap& terrain) {
 
 Mineral* RoomMinerals::find(EntityId id) {
     const auto it = minerals.find(id);
-    return it == minerals.end() ? nullptr : &it->second;
+    if (it == minerals.end()) {
+        return nullptr;
+    }
+    return &it->second;
 }
 
 const Mineral* RoomMinerals::find(EntityId id) const {
     const auto it = minerals.find(id);
-    return it == minerals.end() ? nullptr : &it->second;
+    if (it == minerals.end()) {
+        return nullptr;
+    }
+    return &it->second;
 }
 
 const std::map<EntityId, Mineral>& RoomMinerals::all() const { return minerals; }

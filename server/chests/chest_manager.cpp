@@ -2,6 +2,7 @@
 
 #include <limits>
 
+#include "entities/furniture_manager.h"
 #include "entities/placement/placement_reservation.h"
 
 #include "interactions/chest_interactions.h"
@@ -11,7 +12,8 @@ bool ChestManager::place(EntityId id, const Position& position, Placement& place
         position.getY() > std::numeric_limits<uint16_t>::max())
         return false;
     const Chest chest{id, position, items};
-    PlacementReservation reservation{placement, id, position, CollisionBox{entity_dimensions::DECORATION}};
+    const auto& definition = FurnitureManager::definitionFor(FurnitureId::Chest, Direction::None);
+    PlacementReservation reservation{placement, id, position, definition.collision, definition.blocksMovement};
     if (!reservation.isReserved() || !chests.emplace(id, chest).second)
         return false;
     reservation.commit();
@@ -29,12 +31,18 @@ bool ChestManager::removeEmpty(EntityId id, Placement& placement) {
 
 const Chest* ChestManager::find(EntityId id) const {
     const auto it = chests.find(id);
-    return it == chests.end() ? nullptr : &it->second;
+    if (it == chests.end()) {
+        return nullptr;
+    }
+    return &it->second;
 }
 
 std::optional<ChestSnapshot> ChestManager::snapshot(EntityId id) const {
     const auto* chest = find(id);
-    return chest ? std::optional<ChestSnapshot>{chest->snapshot()} : std::nullopt;
+    if (chest) {
+        return std::optional<ChestSnapshot>{chest->snapshot()};
+    }
+    return std::nullopt;
 }
 
 bool ChestManager::apply(EntityId id, PlayerManager& players, uint16_t playerId, const ChestAction& action) {

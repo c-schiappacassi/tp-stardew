@@ -2,7 +2,12 @@
 
 #include <chrono>
 #include <optional>
-#include "dtos.h"
+
+#include <stdexcept>
+#include "dtos/farm_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 #include "entities/entity_id.h"
 #include "crop_definition.h"
 #include "farm/farm_product.h"

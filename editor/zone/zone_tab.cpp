@@ -10,9 +10,9 @@ int leftFor(ElementId element, int x) { return x - ElementCatalog::infoOf(elemen
 int topFor(ElementId element, int y) { return y - ElementCatalog::infoOf(element).tilesHeight + 1; }
 }
 
-ZoneTab::ZoneTab(ZoneMap& zone, const Sprites& sprites, const std::vector<TileTextureId>& floors, const std::vector<ElementId>& elements, bool farming, QWidget* parent):
+ZoneTab::ZoneTab(ZoneMap& zone, const Sprites& sprites, const std::vector<TileTextureId>& floors, const std::vector<ElementId>& elements, QWidget* parent):
         QWidget(parent), zone(zone), canvas(new ZoneCanvas(zone, sprites, this)), current{Tool::Kind::Move, {}, {}} {
-    SideBar* sideBar = new SideBar(sprites, floors, elements, farming, this);
+    SideBar* sideBar = new SideBar(sprites, floors, elements, this);
 
     QHBoxLayout* layout = new QHBoxLayout(this);
     layout->addWidget(sideBar);
@@ -35,39 +35,55 @@ void ZoneTab::selectTool(const Tool& tool) {
 void ZoneTab::onTileClicked(int x, int y) {
     switch (current.kind) {
         case Tool::Kind::PaintFloor:
-            zone.setFloor(x, y, current.floor);
-            canvas->refreshTile(x, y);
+            clickPaintFloor(x, y);
             break;
 
         case Tool::Kind::PlaceElement:
-            if (zone.place(current.element, leftFor(current.element, x), topFor(current.element, y))) {
-                canvas->refreshElements();
-            }
-            onTileHovered(x, y);
+            clickPlaceElement(x, y);
             break;
 
         case Tool::Kind::Move:
-            if (!moving) {
-                moving = zone.elementAt(x, y);
-                if (moving) {
-                    grabX = x - moving->x;
-                    grabY = y - moving->y;
-                    zone.removeAt(x, y);
-                    canvas->refreshElements();
-                    onTileHovered(x, y);
-                }
-            } else if (zone.place(moving->element, x - grabX, y - grabY)) {
-                moving.reset();
-                canvas->refreshElements();
-                canvas->clearGhost();
-            }
+            clickMove(x, y);
             break;
 
         case Tool::Kind::Erase:
-            if (zone.removeAt(x, y)) {
-                canvas->refreshElements();
-            }
+            clickErase(x, y);
             break;
+    }
+}
+
+void ZoneTab::clickPaintFloor(int x, int y) {
+    zone.setFloor(x, y, current.floor);
+    canvas->refreshTile(x, y);
+}
+
+void ZoneTab::clickPlaceElement(int x, int y) {
+    if (zone.place(current.element, leftFor(current.element, x), topFor(current.element, y))) {
+        canvas->refreshElements();
+    }
+    onTileHovered(x, y);
+}
+
+void ZoneTab::clickMove(int x, int y) {
+    if (!moving) {
+        moving = zone.elementAt(x, y);
+        if (moving) {
+            grabX = x - moving->x;
+            grabY = y - moving->y;
+            zone.removeAt(x, y);
+            canvas->refreshElements();
+            onTileHovered(x, y);
+        }
+    } else if (zone.place(moving->element, x - grabX, y - grabY)) {
+        moving.reset();
+        canvas->refreshElements();
+        canvas->clearGhost();
+    }
+}
+
+void ZoneTab::clickErase(int x, int y) {
+    if (zone.removeAt(x, y)) {
+        canvas->refreshElements();
     }
 }
 

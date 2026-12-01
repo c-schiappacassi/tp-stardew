@@ -1,3 +1,4 @@
+#include "constants.h"
 #include "resolver.h"
 #include "resolvererror.h"
 #include "liberror.h"
@@ -73,7 +74,7 @@ Resolver::Resolver(
              */
             throw LibError(
                     errno,
-                    "Name resolution failed for hostname '%s' y servname '%s'",
+                    RESOLUTION_FAILED_MSG,
                     (hostname ? hostname : ""),
                     (servname ? servname : ""));
 

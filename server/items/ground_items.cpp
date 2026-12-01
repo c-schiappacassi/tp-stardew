@@ -1,18 +1,18 @@
 #include "ground_items.h"
 
+#include "server_constants.h"
+
 #include <algorithm>
 #include <limits>
 #include <utility>
 
 #include "player/player_manager.h"
 
-namespace {
-int64_t squaredDistance(const Position& from, const Position& to) {
+int64_t GroundItems::squaredDistance(const Position& from, const Position& to) {
     const int64_t dx = static_cast<int64_t>(from.getX()) - to.getX();
     const int64_t dy = static_cast<int64_t>(from.getY()) - to.getY();
     return dx * dx + dy * dy;
 }
-}  // namespace
 
 bool GroundItems::add(LootData data, EntityIdGenerator& ids) {
     if (data.quantity == 0 || data.pos.getX() < 0 || data.pos.getY() < 0 || data.pos.getX() > std::numeric_limits<uint16_t>::max() ||
@@ -57,12 +57,13 @@ bool GroundItems::collect(PlayerManager& players, uint16_t playerId, const std::
     bool collected = false;
     for (const auto& [distance, id]: candidates) {
         auto& item = items.at(id);
-        const uint32_t received = item.kind == LootKind::Gold ?
-            players.apply(playerId, player_action::AddGold{item.quantity}).amount :
-            players
-                .apply(playerId,
-                    player_action::AddItemUpTo{Stack{item.item, static_cast<uint16_t>(std::min<uint32_t>(item.quantity, std::numeric_limits<uint16_t>::max())), item.quality}})
-                .amount;
+        uint32_t received;
+        if (item.kind == LootKind::Gold) {
+            received = players.apply(playerId, player_action::AddGold{item.quantity}).amount;
+        } else {
+            const auto quantity = static_cast<uint16_t>(std::min<uint32_t>(item.quantity, std::numeric_limits<uint16_t>::max()));
+            received = players.apply(playerId, player_action::AddItemUpTo{{item.item, quantity, item.quality}}).amount;
+        }
         if (received == 0) {
             continue;
         }
@@ -88,7 +89,7 @@ void GroundItems::restoreItems(const std::vector<LootData>& saved) {
     std::map<EntityId, LootData> restored;
     for (const LootData& item: saved) {
         if (item.id == 0 || item.quantity == 0 || !restored.emplace(item.id, item).second) {
-            throw std::invalid_argument("Invalid saved ground item");
+            throw std::invalid_argument(server_constants::INVALID_SAVED_GROUND_ITEM);
         }
     }
     items = std::move(restored);

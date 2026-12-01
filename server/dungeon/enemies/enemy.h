@@ -6,7 +6,12 @@
 #include "dungeon/contracts/enemy_definition.h"
 #include "entities/collision_box.h"
 
-#include "dtos.h"
+#include <utility>
+#include <stdexcept>
+#include "dtos/combat_dtos.h"
+#include "protocol_types.h"
+#include "position.h"
+#include "game_time.h"
 
 class ZoneMap;
 

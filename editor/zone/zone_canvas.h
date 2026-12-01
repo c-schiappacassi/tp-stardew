@@ -1,7 +1,7 @@
 #ifndef ZONE_CANVAS_H
 #define ZONE_CANVAS_H
 
-#include <vector>
+#include <optional>
 
 #include <QGraphicsView>
 
@@ -37,7 +37,8 @@ protected:
     bool viewportEvent(QEvent* event) override;
 
 private:
-    bool tileAt(QMouseEvent* event, int& x, int& y) const;
+    std::optional<QPoint> tileAt(QMouseEvent* event) const;
+    void paintFloorLayer();
     void drawTile(QPainter& painter, int x, int y) const;
     void redrawMap();
 

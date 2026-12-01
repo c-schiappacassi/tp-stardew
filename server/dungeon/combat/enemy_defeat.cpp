@@ -1,8 +1,10 @@
 #include "enemy_defeat.h"
 
 #include "dungeon/dungeon_room.h"
+#include "dungeon/enemies/enemy_generator.h"
 
-#include "combat_context.h"
+#include "combat_progress.h"
+#include "combat_types.h"
 
 void enemy_defeat::reward(CombatContext& context, uint16_t playerId, const Enemy& enemy, DungeonRoom& room) {
     context.progress.defeat(playerId, room.getVisitDepth(), enemy);
