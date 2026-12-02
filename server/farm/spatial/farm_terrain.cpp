@@ -5,6 +5,8 @@
 #include <stdexcept>
 #include <vector>
 
+#include "common/map/map_rules.h"
+#include "entities/entity_dimensions.h"
 #include "player/queries/player_snapshot.h"
 
 #include "server_constants.h"
@@ -15,7 +17,7 @@ bool FarmTerrain::validBase(const Position& base) {
            base.getY() <= std::numeric_limits<uint16_t>::max();
 }
 
-bool FarmTerrain::initialize(const FarmLayout& layout) {
+bool FarmTerrain::initialize(const FarmLayout& layout, const CollisionBox& playerBox) {
     if (!validBase(layout.spawn))
         return false;
     const auto walkable = layout.terrain.walkableBasePositions();
@@ -36,8 +38,7 @@ bool FarmTerrain::initialize(const FarmLayout& layout) {
         }
     }
     for (std::size_t i = 0; i < triggers.size(); ++i) {
-        if (!validBase(triggers[i]) ||
-            !layout.terrain.isWalkable(CollisionBox{entity_dimensions::PLAYER}.at(triggers[i])) ||
+        if (!validBase(triggers[i]) || !layout.terrain.isWalkable(playerBox.at(triggers[i])) ||
             !layout.terrain.hasBasePath(layout.spawn, triggers[i]))
             return false;
         for (std::size_t j = 0; j < i; ++j) {
@@ -46,7 +47,8 @@ bool FarmTerrain::initialize(const FarmLayout& layout) {
         }
         reserved.push_back(triggers[i]);
     }
-    if (layout.playerHouses == 0 || layout.playerHouses > 4 ||
+    if (layout.playerHouses < map_rules::MIN_FARM_HOUSES ||
+        layout.playerHouses > map_rules::MAX_FARM_HOUSES ||
         (layout.mineReturn && !layout.mineDoor) || (layout.townReturn && !layout.townDoor))
         return false;
     if (layout.mineReturn)
@@ -104,7 +106,8 @@ std::vector<TileData> FarmTerrain::backgroundData() const {
     for (const auto& tile: background) {
         if (tile.textureId > static_cast<uint16_t>(TileTextureId::DungeonInnerCornerTopLeft))
             throw std::runtime_error(server_constants::UNKNOWN_FARM_TEXTURE_ID);
-        result.push_back({Position{tile.tile.getX() * 16, tile.tile.getY() * 16},
+        result.push_back({Position{tile.tile.getX() * entity_dimensions::TILE_SIZE,
+                                   tile.tile.getY() * entity_dimensions::TILE_SIZE},
                           static_cast<TileTextureId>(tile.textureId)});
     }
     return result;

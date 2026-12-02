@@ -21,11 +21,11 @@ private:
     uint32_t availableSpace(const Stack& stack) const;
     void insert(Stack incoming);
     uint16_t getStackLimit(ItemId item) const;
-    static bool isTool(ItemId item);
     static bool validStack(const Stack& stack);
 
 public:
     explicit Inventory(uint8_t capacity, uint16_t stackLimit = INVENTORY_STACK_LIMIT);
+    static bool isTool(ItemId item);
     bool add(const Stack& stack);
     uint16_t addUpTo(const Stack& stack);
     bool remove(uint8_t slot, uint16_t quantity);

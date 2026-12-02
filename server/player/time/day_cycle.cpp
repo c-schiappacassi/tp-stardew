@@ -11,10 +11,13 @@
 #include "game_time.h"
 #include "server_constants.h"
 
-DayCycle::DayCycle(std::chrono::milliseconds duration): duration(duration) {
+DayCycle::DayCycle(std::chrono::milliseconds duration, uint16_t clockSpanMinutes):
+        duration(duration), clockSpanMinutes(clockSpanMinutes) {
     if (duration.count() <= 0) {
         throw std::invalid_argument(server_constants::DAY_DURATION_MUST_BE_POSITIVE);
     }
+    if (clockSpanMinutes == 0 || clockSpanMinutes > game_time::MINUTES_PER_24_HOURS)
+        throw std::invalid_argument("Invalid game clock span");
 }
 
 bool DayCycle::hasEnded() const { return ended; }
@@ -23,7 +26,7 @@ std::chrono::milliseconds DayCycle::remainingTime() const { return duration - el
 
 uint16_t DayCycle::timeOfDayMinutes() const {
     const auto minutes =
-            game_time::START_MINUTES + elapsed.count() * game_time::DAY_MINUTES / duration.count();
+            game_time::START_MINUTES + elapsed.count() * clockSpanMinutes / duration.count();
     return static_cast<uint16_t>(minutes % game_time::MINUTES_PER_24_HOURS);
 }
 

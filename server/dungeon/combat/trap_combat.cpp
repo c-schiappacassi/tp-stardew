@@ -15,16 +15,16 @@
 #include "projectile_combat.h"
 
 namespace {
-CollisionBounds trapBounds(const TrapData& trap) {
-    if (trap.type == TrapType::Spikes) {
-        return CollisionBox{16, 16}.at(trap.pos);
-    }
-    return CollisionBox{16, 8}.at(trap.pos);
+CollisionBounds trapBounds(const TrapData& trap, const DungeonTrapConfig& config) {
+    const auto& collision =
+            trap.type == TrapType::Spikes ? config.spikeCollision : config.wallFlameCollision;
+    return collision.at(trap.pos);
 }
 
-bool isValid(const TrapData& trap, const DungeonRoom& room, const DungeonRoomPassages& passages) {
+bool isValid(const TrapData& trap, const DungeonRoom& room, const DungeonRoomPassages& passages,
+             const DungeonTrapConfig& config) {
     const auto& map = room.getMap();
-    if (!room.canWalk(trapBounds(trap)) || map.sameBaseCell(trap.pos, passages.entry) ||
+    if (!room.canWalk(trapBounds(trap, config)) || map.sameBaseCell(trap.pos, passages.entry) ||
         map.sameBaseCell(trap.pos, passages.exit) ||
         (passages.nextRoom && map.sameBaseCell(trap.pos, *passages.nextRoom)) ||
         static_cast<uint8_t>(trap.type) > static_cast<uint8_t>(TrapType::WallFlame) ||
@@ -43,15 +43,16 @@ bool isValid(const TrapData& trap, const DungeonRoom& room, const DungeonRoomPas
 }
 
 bool isOccupied(const TrapData& trap, const DungeonRoom& room,
-                const std::vector<Position>& reserved, const std::vector<TrapData>& chosen) {
-    const auto bounds = trapBounds(trap);
+                const std::vector<Position>& reserved, const std::vector<TrapData>& chosen,
+                const DungeonTrapConfig& config) {
+    const auto bounds = trapBounds(trap, config);
     if (std::any_of(reserved.begin(), reserved.end(), [&bounds](const auto& position) {
-            return bounds.intersects(CollisionBox{16, 16}.at(position));
+            return bounds.intersects(CollisionBox{entity_dimensions::DECORATION}.at(position));
         })) {
         return true;
     }
-    if (std::any_of(chosen.begin(), chosen.end(), [&bounds](const auto& other) {
-            return bounds.intersects(trapBounds(other));
+    if (std::any_of(chosen.begin(), chosen.end(), [&bounds, &config](const auto& other) {
+            return bounds.intersects(trapBounds(other, config));
         })) {
         return true;
     }
@@ -64,7 +65,7 @@ bool isOccupied(const TrapData& trap, const DungeonRoom& room,
 }
 
 std::vector<TrapData> chooseTraps(const DungeonRoom& room, const DungeonRoomLayout& layout,
-                                  const EnemyConfig& config, std::mt19937& random) {
+                                  const DungeonTrapConfig& config, std::mt19937& random) {
     std::vector<TrapData> chosen;
     const auto positions = room.getMap().walkableBasePositions();
     // Place wall traps first so spikes cannot take the few available wall cells.
@@ -85,14 +86,14 @@ std::vector<TrapData> chooseTraps(const DungeonRoom& room, const DungeonRoomLayo
             for (const auto direction:
                  {Direction::Up, Direction::Down, Direction::Left, Direction::Right}) {
                 const TrapData candidate{0, position, direction, type, TrapState::Inactive, 0};
-                if (!isValid(candidate, room, layout.passages) ||
-                    isOccupied(candidate, room, layout.reservedPositions, chosen)) {
+                if (!isValid(candidate, room, layout.passages, config) ||
+                    isOccupied(candidate, room, layout.reservedPositions, chosen, config)) {
                     continue;
                 }
                 if (type == TrapType::WallFlame) {
                     const auto front = enemy_navigation::offsetPosition(
                             position, direction, room.getMap().getCellSize());
-                    if (!room.canWalk(CollisionBox{16, 8}.at(front))) {
+                    if (!room.canWalk(config.wallFlameCollision.at(front))) {
                         continue;
                     }
                 }
@@ -108,7 +109,7 @@ std::vector<TrapData> chooseTraps(const DungeonRoom& room, const DungeonRoomLayo
             if (placed >= count) {
                 break;
             }
-            if (!isOccupied(candidate, room, layout.reservedPositions, chosen)) {
+            if (!isOccupied(candidate, room, layout.reservedPositions, chosen, config)) {
                 chosen.push_back(candidate);
                 ++placed;
             }
@@ -117,10 +118,10 @@ std::vector<TrapData> chooseTraps(const DungeonRoom& room, const DungeonRoomLayo
     return chosen;
 }
 
-void updateState(Trap& trap, const EnemyConfig& config, CombatTime time) {
-    const int64_t warningStart = config.trapInactiveMs;
-    const int64_t activeStart = warningStart + config.trapWarningMs;
-    const int64_t period = activeStart + config.trapActiveMs;
+void updateState(Trap& trap, const DungeonTrapConfig& config, CombatTime time) {
+    const int64_t warningStart = config.inactiveMs;
+    const int64_t activeStart = warningStart + config.warningMs;
+    const int64_t period = activeStart + config.activeMs;
     const auto phase = (time + trap.offset).count() % period;
     if (phase < warningStart) {
         trap.data.state = TrapState::Inactive;
@@ -131,11 +132,11 @@ void updateState(Trap& trap, const EnemyConfig& config, CombatTime time) {
     }
 }
 
-void updateFlameRange(Trap& trap, const DungeonRoom& room, const EnemyConfig& config) {
+void updateFlameRange(Trap& trap, const DungeonRoom& room, const DungeonTrapConfig& config) {
     trap.data.range = 0;
     for (int distance = 0; distance <= config.wallFlameRange; ++distance) {
         const auto point = enemy_navigation::offsetPosition(trap.data.pos, trap.data.dir, distance);
-        if (!room.canWalk(CollisionBox{16, 8}.at(point))) {
+        if (!room.canWalk(config.wallFlameCollision.at(point))) {
             break;
         }
         trap.data.range = static_cast<uint16_t>(distance);
@@ -145,12 +146,12 @@ void updateFlameRange(Trap& trap, const DungeonRoom& room, const EnemyConfig& co
 }  // namespace
 
 bool trap_combat::populate(DungeonRoom& room, const DungeonRoomLayout& layout,
-                           const EnemyConfig& config, EntityIdGenerator& ids,
+                           const DungeonTrapConfig& config, EntityIdGenerator& ids,
                            std::mt19937& random) {
     std::map<uint32_t, Trap> prepared;
     auto preparedIds = ids;
     auto preparedRandom = random;
-    if (layout.traps.size() > 256) {
+    if (layout.traps.size() > EnemyConfig::MAX_TRAPS_PER_ROOM) {
         return false;
     }
     auto traps = layout.traps;
@@ -158,16 +159,16 @@ bool trap_combat::populate(DungeonRoom& room, const DungeonRoomLayout& layout,
         traps = chooseTraps(room, layout, config, preparedRandom);
     }
     for (auto data: traps) {
-        if (!isValid(data, room, layout.passages) || preparedIds.getNextId() == 0) {
+        if (!isValid(data, room, layout.passages, config) || preparedIds.getNextId() == 0) {
             return false;
         }
         data.id = preparedIds.generate();
         data.state = TrapState::Inactive;
-        data.range = 16;
+        data.range = entity_dimensions::TILE_SIZE;
         if (data.type == TrapType::WallFlame) {
             data.range = config.wallFlameRange;
         }
-        Trap trap{data, CombatTime(0), {}};
+        Trap trap{data, trapBounds(data, config), CombatTime(0), {}};
         if (data.type == TrapType::WallFlame) {
             updateFlameRange(trap, room, config);
         }
@@ -183,10 +184,10 @@ void trap_combat::update(CombatContext& context, DungeonRoom& room,
                          const std::vector<Combatant>& players) {
     for (auto& [id, trap]: room.getCombat().traps) {
         if (trap.data.type == TrapType::WallFlame) {
-            updateFlameRange(trap, room, context.config);
+            updateFlameRange(trap, room, context.config.traps);
         }
         const auto previousState = trap.data.state;
-        updateState(trap, context.config, context.time);
+        updateState(trap, context.config.traps, context.time);
         if (trap.data.state != TrapState::Active) {
             continue;
         }
@@ -201,9 +202,9 @@ void trap_combat::update(CombatContext& context, DungeonRoom& room,
                 context.time < trap.nextHits[actor.id]) {
                 continue;
             }
-            if (trapBounds(trap.data).intersects(actor.player.getHitboxBounds())) {
-                trap.nextHits[actor.id] = context.time + CombatTime{context.config.trapHitMs};
-                combat_damage::apply(context, actor.id, context.config.trapDamage, room);
+            if (trap.bounds.intersects(actor.player.getHitboxBounds())) {
+                trap.nextHits[actor.id] = context.time + CombatTime{context.config.traps.hitMs};
+                combat_damage::apply(context, actor.id, context.config.traps.damage, room);
             }
         }
     }

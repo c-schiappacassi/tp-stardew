@@ -4,7 +4,7 @@
 #include <vector>
 
 #include "entities/placement/placement_space.h"
-#include "farm/loading/farm_layout.h"
+#include "farm/farm_types.h"
 #include "world/world_types.h"
 
 class PlayerSnapshot;
@@ -19,7 +19,7 @@ private:
     std::set<ZoneMap::Cell> dirtCells;
 
 public:
-    bool initialize(const FarmLayout& layout);
+    bool initialize(const FarmLayout& layout, const CollisionBox& playerBox);
     bool isInitialized() const;
     bool setMap(const ZoneMap& map);
     bool setReservedPositions(const std::vector<Position>& positions);

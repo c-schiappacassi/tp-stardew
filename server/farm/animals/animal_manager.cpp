@@ -1,6 +1,7 @@
 #include "animal_manager.h"
 
 #include <algorithm>
+#include <numeric>
 #include <utility>
 
 #include "entities/entity_id_generator.h"
@@ -10,13 +11,19 @@
 
 #include "animal_factory.h"
 
-Quality AnimalManager::rollProductQuality(std::mt19937& random) {
-    return static_cast<Quality>(std::uniform_int_distribution<int>{
-            static_cast<int>(Quality::Base), static_cast<int>(Quality::Perfect)}(random));
+Quality AnimalManager::rollProductQuality(std::mt19937& random) const {
+    const auto total = std::accumulate(qualityWeights.begin(), qualityWeights.end(), uint32_t{0});
+    auto roll = std::uniform_int_distribution<uint32_t>{0, total - 1}(random);
+    for (std::size_t index = 0; index < qualityWeights.size(); ++index) {
+        if (roll < qualityWeights[index])
+            return static_cast<Quality>(static_cast<unsigned>(Quality::Base) + index);
+        roll -= qualityWeights[index];
+    }
+    return Quality::Perfect;
 }
 
-AnimalManager::AnimalManager(const FarmConfig& config, uint32_t seed):
-        definitions(config.animals), random(seed) {
+AnimalManager::AnimalManager(const FarmAnimalConfig& config, uint32_t seed):
+        definitions(config.definitions), qualityWeights(config.qualityWeights), random(seed) {
     config.validate();
 }
 
@@ -34,7 +41,7 @@ std::size_t AnimalManager::countSpecies(AnimalSpecies species) const {
 }
 
 bool AnimalManager::add(EntityId id, const Position& position, AnimalType type,
-                        Placement& placement) {
+                        Placement& placement, bool enforceLimit) {
     const auto species = animalSpeciesForType(type);
     if (!species) {
         return false;
@@ -43,7 +50,7 @@ bool AnimalManager::add(EntityId id, const Position& position, AnimalType type,
 
     if (!definition || id == 0 || animals.contains(id) || placement.contains(id) ||
         !placement.isAvailable(definition->collision.at(position)) ||
-        countSpecies(*species) >= definition->maxCount) {
+        (enforceLimit && countSpecies(*species) >= definition->maxCount)) {
         return false;
     }
 
@@ -146,9 +153,7 @@ Animal* AnimalManager::findMutable(EntityId id) {
 
 std::size_t AnimalManager::care(Placement& placement, GroundItems& groundItems,
                                 EntityIdGenerator& entityIds) {
-    for (auto& [id, animal]: animals)
-        animal->restoreProgress(std::chrono::milliseconds{0},
-                                std::max<uint32_t>(1, animal->getAvailableProducts()));
+    for (auto& [id, animal]: animals) animal->finishProductionForCheat();
     update(std::chrono::milliseconds{0}, placement, groundItems, entityIds);
     return animals.size();
 }

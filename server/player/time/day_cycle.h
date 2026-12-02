@@ -8,6 +8,11 @@
 class Player;
 class PlayerSpawnSource;
 
+struct DayConfig {
+    std::chrono::milliseconds duration{};
+    uint16_t clockSpanMinutes{};
+};
+
 class DayCycle {
 public:
     struct Participant {
@@ -19,11 +24,12 @@ public:
 private:
     std::chrono::milliseconds elapsed{0};
     std::chrono::milliseconds duration;
+    uint16_t clockSpanMinutes;
     bool ended = false;
     std::set<uint16_t> confirmations;
 
 public:
-    explicit DayCycle(std::chrono::milliseconds duration);
+    DayCycle(std::chrono::milliseconds duration, uint16_t clockSpanMinutes);
     bool hasEnded() const;
     std::chrono::milliseconds remainingTime() const;
     uint16_t timeOfDayMinutes() const;

@@ -6,9 +6,9 @@
 
 CommunityManager::CommunityManager(const CommunityConfig& config, WorldManager& world,
                                    CommerceManager& commerce):
-        center(config),
-        rewards(center, world, commerce),
-        chat(std::make_shared<CommunityChat>(center, rewards)) {}
+        center(config.requirements),
+        rewards(center, config.rewards, world, commerce),
+        chat(std::make_shared<CommunityChat>(center, rewards, config.combatGoals)) {}
 
 std::shared_ptr<CommunityChatService> CommunityManager::chatService() const { return chat; }
 

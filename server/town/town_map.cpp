@@ -12,29 +12,28 @@
 #include "server_constants.h"
 #include "town_types.h"
 
-bool TownMap::initialize(const TownConfig& config) {
-    const auto& map = config.map;
+bool TownMap::validDimensions(const TownMapConfig& map, const CollisionBox& playerBox) {
     const auto limit = std::numeric_limits<uint16_t>::max();
-    if (map.width == 0 || map.height == 0 || map.tileSize < entity_dimensions::PLAYER.width ||
-        static_cast<uint32_t>(map.width) * map.tileSize > limit ||
-        static_cast<uint32_t>(map.height) * map.tileSize > limit ||
-        static_cast<uint32_t>(map.width) * map.height > 1024 * 1024) {
-        return false;
-    }
+    return map.width != 0 && map.height != 0 && map.tileSize >= playerBox.getWidth() &&
+           static_cast<uint32_t>(map.width) * map.tileSize <= limit &&
+           static_cast<uint32_t>(map.height) * map.tileSize <= limit &&
+           static_cast<uint32_t>(map.width) * map.height <= 1024 * 1024;
+}
 
-    std::vector<std::vector<bool>> tiles;
-    if (!config.walkableTiles.empty()) {
-        if (config.walkableTiles.size() != map.height)
-            return false;
-        if (!std::all_of(config.walkableTiles.begin(), config.walkableTiles.end(),
-                         [&map](const auto& row) { return row.size() == map.width; }))
-            return false;
-        tiles = config.walkableTiles;
-    } else {
-        tiles.assign(map.height, std::vector<bool>(map.width, true));
-    }
-    std::vector<std::vector<bool>> buildingFootprints(map.height,
-                                                      std::vector<bool>(map.width, false));
+std::optional<TownMap::WalkableTiles> TownMap::makeWalkableTiles(const TownConfig& config) {
+    const auto& map = config.map;
+    if (config.walkableTiles.empty())
+        return WalkableTiles(map.height, std::vector<bool>(map.width, true));
+    if (config.walkableTiles.size() != map.height ||
+        !std::all_of(config.walkableTiles.begin(), config.walkableTiles.end(),
+                     [&map](const auto& row) { return row.size() == map.width; }))
+        return std::nullopt;
+    return config.walkableTiles;
+}
+
+bool TownMap::markBuildings(const TownConfig& config, WalkableTiles& tiles) {
+    const auto& map = config.map;
+    WalkableTiles buildingFootprints(map.height, std::vector<bool>(map.width, false));
     for (const auto& building: config.buildings) {
         const auto right = static_cast<uint32_t>(building.position.x) + building.width;
         const auto bottom = static_cast<uint32_t>(building.position.y) + building.height;
@@ -66,48 +65,72 @@ bool TownMap::initialize(const TownConfig& config) {
             }
         }
     }
+    return true;
+}
+
+bool TownMap::blockNpcTiles(const TownConfig& config, WalkableTiles& tiles) {
+    const auto& map = config.map;
     for (const auto& npc: config.npcs) {
         if (npc.position.x >= map.width || npc.position.y >= map.height ||
             !tiles[npc.position.y][npc.position.x])
             return false;
         tiles[npc.position.y][npc.position.x] = false;
     }
+    return true;
+}
 
-    ZoneMap prepared{tiles, map.tileSize};
-    const CollisionBox playerBox{entity_dimensions::PLAYER};
-    std::optional<Position> toFarm;
-    std::optional<Position> toMine;
+std::optional<TownMap::TownConnections> TownMap::prepareConnections(
+        const TownConfig& config, const ZoneMap& map, const CollisionBox& playerBox) {
+    TownConnections doors;
     std::set<ZoneMap::Cell> cells;
+    const auto reserveDoor = [&](const TownPosition& position) -> std::optional<Position> {
+        const ZoneMap::Cell cell{position.y, position.x};
+        const auto base = map.baseAt(cell);
+        if (!base || !map.isWalkable(playerBox.at(*base)) || !cells.insert(cell).second)
+            return std::nullopt;
+        return base;
+    };
+
     for (const auto& connection: config.connections) {
-        const ZoneMap::Cell cell{connection.position.y, connection.position.x};
-        const auto base = prepared.baseAt(cell);
-        if (!base || !prepared.isWalkable(playerBox.at(*base)) || !cells.insert(cell).second) {
-            return false;
-        }
-        if (connection.destination == server_constants::FARM && !toFarm) {
-            toFarm = base;
-        } else if (connection.destination == server_constants::DUNGEON && !toMine) {
-            toMine = base;
+        const auto base = reserveDoor(connection.position);
+        if (!base)
+            return std::nullopt;
+        if (connection.destination == server_constants::FARM && !doors.farm) {
+            doors.farm = base;
+        } else if (connection.destination == server_constants::DUNGEON && !doors.mine) {
+            doors.mine = base;
         } else {
-            return false;
+            return std::nullopt;
         }
     }
-    std::vector<Position> extraFarm;
     for (const auto& extra: config.extraFarmDoors) {
-        const ZoneMap::Cell cell{extra.y, extra.x};
-        const auto base = prepared.baseAt(cell);
-        if (!base || !prepared.isWalkable(playerBox.at(*base)) || !cells.insert(cell).second) {
-            return false;
-        }
-        extraFarm.push_back(*base);
+        const auto base = reserveDoor(extra);
+        if (!base)
+            return std::nullopt;
+        doors.extraFarmDoors.push_back(*base);
     }
-    if (!toFarm || (toMine && !prepared.hasBasePath(*toFarm, *toMine)))
+    if (!doors.farm || (doors.mine && !map.hasBasePath(*doors.farm, *doors.mine)))
+        return std::nullopt;
+    return doors;
+}
+
+bool TownMap::initialize(const TownConfig& config, const CollisionBox& playerBox) {
+    const auto& map = config.map;
+    if (!validDimensions(map, playerBox))
+        return false;
+    auto tiles = makeWalkableTiles(config);
+    if (!tiles || !markBuildings(config, *tiles) || !blockNpcTiles(config, *tiles))
+        return false;
+
+    ZoneMap prepared{*tiles, map.tileSize};
+    auto doors = prepareConnections(config, prepared, playerBox);
+    if (!doors)
         return false;
 
     terrain = std::move(prepared);
-    farmDoor = toFarm;
-    farmDoorExtras = std::move(extraFarm);
-    mineDoor = toMine;
+    farmDoor = doors->farm;
+    farmDoorExtras = std::move(doors->extraFarmDoors);
+    mineDoor = doors->mine;
     widthTiles = map.width;
     heightTiles = map.height;
     tileSizePx = map.tileSize;

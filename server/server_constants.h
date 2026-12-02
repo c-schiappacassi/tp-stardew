@@ -3,7 +3,6 @@
 #include <cstdint>
 
 namespace server_constants {
-const int PLAYER_STEP = 4;
 inline constexpr char GIVE_ITEMS_HEADER[] = "Available items for /cheat give:";
 inline constexpr char ITEM_LIST_SEPARATOR[] = ", ";
 inline constexpr char ACCEPTED_YOUR_GIFT_SEPARATOR[] = " accepted your gift: ";
@@ -61,10 +60,6 @@ inline constexpr char BUNDLE_NAMES_CROPS_METALS_ANIMALS_COMBAT_MONEY_COMPLETING_
         [] = "Bundle names: crops, metals, animals, combat, money. Completing all ends the game.";
 inline constexpr char BUNDLE_PREFIX[] = "Bundle ";
 inline constexpr char BUYING_PREFIX[] = "Buying ";
-inline constexpr char BUYING_PRICES_ARE_FOR_BASE_QUALITY_ITEM_QUALITY_GOOD_X1_25_EXCELLENT[] =
-        "Buying prices are for base quality. Item quality: good x1.25, excellent x2, incredible "
-        "x4, perfect x"
-        "8.";
 inline constexpr char CANCELLED_THE_GIFT_OFFER_SUFFIX[] = " cancelled the gift offer.";
 inline constexpr char CANNOT_ADD_ANIMALS[] =
         "Cannot add animals: check the amount, farm space and species limit. No animals were "
@@ -163,8 +158,6 @@ inline constexpr char COMMUNITYCENTERACTIONPROGRESS[] = "communityCenterActionPr
 inline constexpr char COMMUNITY_CENTER[] = "Community Center";
 inline constexpr char COMMUNITY_CENTER_SHARED_PROGRESS_FOR_THIS_GAME[] =
         "Community center: shared progress for this game.";
-inline constexpr char COMMUNITY_REWARD_ACTIVE_TODAY_BUY_AT_HALF_PRICE_AND_SELL_FOR_DOUBLE[] =
-        "Community reward active today: buy at half price and sell for double.";
 inline constexpr char COMPLETED[] = ": COMPLETED";
 inline constexpr char COMPLETED_2[] = "completed";
 inline constexpr char COMPLETED_YOUR_REWARD_IS_UNLOCKED_SUFFIX[] =
@@ -199,8 +192,6 @@ inline constexpr char CURRENTSLOT[] = "currentSlot";
 inline constexpr char CURRENTZONE[] = "currentZone";
 inline constexpr char CUSTOM[] = "custom";
 inline constexpr char DATA[] = "data";
-inline constexpr char DAY_DURATION_DOES_NOT_ALLOW_DEFINING_FARM_CYCLES[] =
-        "Day duration does not allow defining farm cycles";
 inline constexpr char DAY_DURATION_MUST_BE_POSITIVE[] = "Day duration must be positive";
 inline constexpr char DECOR[] = "decor";
 inline constexpr char DETAILS_CENTER_CROPS_METALS_ANIMALS_COMBAT_MONEY[] =
@@ -354,8 +345,6 @@ inline constexpr char HOUSES[] = "houses";
 inline constexpr char ID[] = "id";
 inline constexpr char INCONSISTENT_SAVED_BUNDLES[] = "Inconsistent saved bundles";
 inline constexpr char INCREDIBLE[] = "incredible";
-inline constexpr char INCREDIBLE_OR_PERFECT_QUALITY_ONLY_REWARD_PREFIX[] =
-        "Incredible or perfect quality only. Reward: ";
 inline constexpr char INCREDIBLE_SUFFIX[] = " (incredible)";
 inline constexpr char INDEX[] = "index";
 inline constexpr char INDEX_TOML[] = "index.toml";
@@ -606,11 +595,7 @@ inline constexpr char REMOVED_PREFIX[] = "Removed ";
 inline constexpr char REMOVE_GOLD[] = "remove_gold";
 inline constexpr char REWARDS[] = "rewards";
 inline constexpr char REWARD_COINS_SUFFIX[] = " reward coins.";
-inline constexpr char REWARD_PER_PLAYER_1_COW_AND_2_CHICKENS_OR_THEIR_PURCHASE_PRICE[] =
-        "Reward per player: 1 cow and 2 chickens, or their purchase price if there is no room.";
 inline constexpr char REWARD_PREFIX[] = "Reward: ";
-inline constexpr char REWARD_THE_NEXT_DAY_BUY_AT_HALF_PRICE_AND_SELL_FOR_DOUBLE[] =
-        "Reward the next day: buy at half price and sell for double for one day.";
 inline constexpr char ROBIN[] = "Robin";
 inline constexpr char ROBIN_2[] = "robin";
 inline constexpr char ROBIN_ROTATION_EXCEEDS_THE_CATALOG_SIZE[] =
@@ -623,7 +608,6 @@ inline constexpr char INITIAL_PLAYER[] = "initialPlayer";
 inline constexpr char SAVES[] = "saves";
 inline constexpr char SCALLION[] = "scallion";
 inline constexpr char SCALLION_SEED[] = "scallion_seed";
-inline constexpr char SEEDS_OF_EACH_CROP_PER_PLAYER_SUFFIX[] = " seeds of each crop per player.";
 inline constexpr char SEEDS_THAT_DO_NOT_FIT_REMAIN_PENDING_CHECK_REWARDS[] =
         "Seeds that do not fit remain pending. Check /rewards.";
 inline constexpr char SELECT_AN_ITEM_IN_YOUR_INVENTORY_BEFORE_OFFERING_A_GIFT[] =
@@ -664,10 +648,6 @@ inline constexpr char TELEPORTED_TO_PREFIX[] = "Teleported to ";
 inline constexpr char TEXT[] = "text";
 inline constexpr char TEXT_0_TO_65535[] = "0 to 65535)";
 inline constexpr char TEXT_1_TO_4294967295[] = "1 to 4294967295)";
-inline constexpr char TEXT_2_VAMPIRES_FROM_THE_SAME_PAIR[] = "2 vampires from the same pair.";
-inline constexpr char TEXT_3_SKELETONS_FROM_CONSECUTIVE_ROOMS[] =
-        "3 skeletons from consecutive rooms.";
-inline constexpr char TEXT_4_ORCS_FROM_THE_SAME_GROUP[] = "4 orcs from the same group.";
 inline constexpr char THAT_GAME_DOES_NOT_EXIST[] = "That game does not exist";
 inline constexpr char THAT_PRODUCT_IS_NOT_A_COMMUNITY_CENTER_REQUIREMENT_CHECK_CENTER[] =
         "That product is not a community center requirement. Check /center.";
@@ -748,8 +728,6 @@ inline constexpr char TOWN_DOOR_FARM[] = "town.door_farm";
 inline constexpr char TOWN_DOOR_FARM_PREFIX[] = "town.door_farm[";
 inline constexpr char TOWN_DOOR_MINES[] = "town.door_mines";
 inline constexpr char TO_THE_FARM_SUFFIX[] = " to the farm.";
-inline constexpr char TRACKED_AUTOMATICALLY_REWARD_25_MAXIMUM_HEALTH_AND_ENERGY[] =
-        "Tracked automatically. Reward: +25% maximum health and energy.";
 inline constexpr char TRADING_IS_NOT_AVAILABLE_YET[] = "Trading is not available yet.";
 inline constexpr char TRAPS[] = "traps";
 inline constexpr char TV[] = "tv";
@@ -912,8 +890,6 @@ inline constexpr unsigned int OUT_QUEUE_SIZE = 8;
 inline constexpr unsigned int COMMAND_QUEUE_SIZE = 256;
 
 inline constexpr int BED_SLEEP_OFFSET_Y = -22;
-inline constexpr int BED_INTERACTION_RANGE = 22;
-inline constexpr int MERCHANT_INTERACTION_RANGE = 32;
 
 inline constexpr int SAVED_POTTED_PLANT_WIDTH = 28;
 inline constexpr int SAVED_JUNIMO_PLUSH_WIDTH = 14;
@@ -921,8 +897,4 @@ inline constexpr int SAVED_BROWN_SOFA_SIDE_WIDTH = 30;
 inline constexpr int SAVED_BROWN_SOFA_FRONT_WIDTH = 48;
 
 inline constexpr uint8_t INITIAL_SLOT = 0;
-inline constexpr uint8_t MAX_HOUSES = 4;
 }  // namespace server_constants
-
-#define SERVER_MAP_LEVEL_COUNT_ASSERTION \
-    " editor and server needs to share te quantity of levels on the mine "

@@ -1,34 +1,8 @@
 #include "sprite.h"
 
-#include "render_info.h"
-
-// ---------- ScopedTint ----------
-
-ScopedTint::ScopedTint(SDL2pp::Texture& t, const std::optional<SDL_Color>& tint):
-        texture(t), active(tint.has_value()) {
-    if (active)
-        texture.SetColorMod(tint->r, tint->g, tint->b);
-}
-
-ScopedTint::~ScopedTint() {
-    if (active)
-        texture.SetColorMod(255, 255, 255);
-}
-
-// ---------- ScopedAlpha ----------
-
-ScopedAlpha::ScopedAlpha(SDL2pp::Texture& t, const std::optional<Uint8>& alpha):
-        texture(t), active(alpha.has_value()) {
-    if (active)
-        texture.SetBlendMode(SDL_BLENDMODE_BLEND).SetAlphaMod(*alpha);
-}
-
-ScopedAlpha::~ScopedAlpha() {
-    if (active)
-        texture.SetAlphaMod(255);
-}
-
-// ---------- Sprite ----------
+#include "sdlGUI/render_info.h"
+#include "scoped_alpha.h"
+#include "scoped_tint.h"
 
 Sprite Sprite::from(SpriteId id, const SDL2pp::Rect& r, int anchor_dx, int anchor_dy) {
     return Sprite(id, static_cast<uint16_t>(r.x), static_cast<uint16_t>(r.y),
@@ -94,37 +68,4 @@ void Sprite::draw_box(const RenderInfo& ctx, const SDL2pp::Rect& dst, int corner
             from(sprite_id, piece).blit(ctx, out);
         }
     }
-}
-
-// ---------- FlippableSprite ----------
-
-const Sprite& FlippableSprite::get_sprite() const { return sprite; }
-
-bool FlippableSprite::is_flipped() const { return flip; }
-
-void FlippableSprite::draw_at(const RenderInfo& ctx, const Position& world, DrawOpts opts) const {
-    opts.flip = flip;
-    sprite.draw_at(ctx, world, opts);
-}
-
-// ---------- ToolFrame ----------
-
-void ToolFrame::draw(const RenderInfo& ctx, const SDL2pp::Point& anchor, bool flip) const {
-    sprite.draw(ctx, anchor, {.flip = flip, .angle = angle, .pivot = pivot});
-}
-
-// ---------- AnimatedFrame ----------
-
-AnimatedFrame::AnimatedFrame(const Sprite& s, bool flipped, const LayerOffsets& layer_offsets):
-        sprite(s), flip(flipped), offsets(layer_offsets) {}
-
-const Sprite& AnimatedFrame::get_sprite() const { return sprite; }
-
-bool AnimatedFrame::is_flipped() const { return flip; }
-
-const LayerOffsets& AnimatedFrame::get_offsets() const { return offsets; }
-
-void AnimatedFrame::draw_at(const RenderInfo& ctx, const Position& world, DrawOpts opts) const {
-    opts.flip = flip;
-    sprite.draw_at(ctx, world, opts);
 }

@@ -5,8 +5,7 @@
 #include <string>
 #include <vector>
 
-#include "chat/chat_command_context.h"
-#include "chat/commands/trade_command.h"
+#include "chat/chat_types.h"
 #include "commerce/commerce_types.h"
 #include "dtos/interior_dtos.h"
 #include "dtos/map_dtos.h"

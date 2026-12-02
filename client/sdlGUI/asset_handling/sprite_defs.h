@@ -9,8 +9,11 @@
 #include <utility>
 #include <vector>
 
-#include "../sprite.h"
-#include "../utils.h"
+#include "sdlGUI/sprites/sprite.h"
+#include "sdlGUI/sprites/flippable_sprite.h"
+#include "sdlGUI/sprites/animated_frame.h"
+#include "sdlGUI/sprites/tool_frame.h"
+#include "sdlGUI/utils.h"
 
 #include "game_time.h"
 #include "position.h"

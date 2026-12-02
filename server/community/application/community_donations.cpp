@@ -44,7 +44,8 @@ CommunityDonationResult CommunityDonations::donateItem(PlayerManager& players, u
     for (const auto& [slot, stack]: items) {
         if (stack.item_id != item || missing == 0)
             continue;
-        if (!community_bundle::acceptsQuality(item, stack.qual))
+        if (!community_bundle::acceptsQuality(item, stack.qual,
+                                              center.requirements().cropMinQuality))
             continue;
         const auto quantity = static_cast<uint16_t>(std::min<uint32_t>(missing, stack.quantity));
         selected.emplace_back(slot, quantity);
@@ -90,7 +91,9 @@ CommunityDonationResult CommunityDonations::donateSlot(PlayerManager& players, u
     const auto accepted = std::min(amount, center.remaining(stack.item_id));
     if (accepted == 0)
         return {CommunityDonationError::AlreadyComplete, 0};
-    if (stack.quantity < accepted || !community_bundle::acceptsQuality(stack.item_id, stack.qual)) {
+    if (stack.quantity < accepted ||
+        !community_bundle::acceptsQuality(stack.item_id, stack.qual,
+                                          center.requirements().cropMinQuality)) {
         return {CommunityDonationError::MissingItems, 0};
     }
     const auto item = stack.item_id;

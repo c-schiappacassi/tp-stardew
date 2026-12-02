@@ -10,8 +10,8 @@
 #include "server_constants.h"
 
 Enemy::Enemy(uint32_t id, EnemyType type, const Position& pos, const EnemyDefinition& definition,
-             uint32_t group, uint32_t pair):
-        definition(definition), groupId(group), pairId(pair) {
+             const CollisionBox& collision, uint32_t group, uint32_t pair):
+        definition(definition), collision(collision), groupId(group), pairId(pair) {
     if (id == 0 || type > EnemyType::Skull || definition.health == 0) {
         throw std::invalid_argument(server_constants::INVALID_ENEMY);
     }
@@ -46,7 +46,7 @@ void Enemy::setState(EnemyState state) {
     }
 }
 
-bool Enemy::hit(uint16_t amount, CombatTime now, const EnemyConfig& config) {
+bool Enemy::hit(uint16_t amount, CombatTime now, const EnemyDeathConfig& config) {
     if (!alive() || data.type == EnemyType::Skull || amount == 0) {
         return false;
     }
@@ -59,7 +59,7 @@ bool Enemy::hit(uint16_t amount, CombatTime now, const EnemyConfig& config) {
     return true;
 }
 
-bool Enemy::kill(CombatTime now, const EnemyConfig& config) {
+bool Enemy::kill(CombatTime now, const EnemyDeathConfig& config) {
     if (!alive())
         return false;
     data.health = 0;
@@ -68,7 +68,7 @@ bool Enemy::kill(CombatTime now, const EnemyConfig& config) {
     return true;
 }
 
-void Enemy::die(CombatTime now, const EnemyConfig& config) {
+void Enemy::die(CombatTime now, const EnemyDeathConfig& config) {
     setState(EnemyState::Dead);
     data.frenzied = false;
     movementRemainder = 0;
@@ -77,7 +77,7 @@ void Enemy::die(CombatTime now, const EnemyConfig& config) {
     if (data.type == EnemyType::Skeleton) {
         reviveAt = now + CombatTime{config.skeletonReviveMs};
     } else if (data.type == EnemyType::Orc || data.type == EnemyType::Skull) {
-        removeAt = now + CombatTime{2000};
+        removeAt = now + CombatTime{config.corpseMs};
     }
 }
 
@@ -99,27 +99,30 @@ void Enemy::revive(const Position& position, CombatTime now) {
 
 uint16_t Enemy::damage() const {
     if (data.frenzied && data.type == EnemyType::VampireMale) {
-        return static_cast<uint16_t>(definition.damage * 2);
+        return static_cast<uint16_t>(
+                dungeon_enemies::scaledDamage(definition.damage, definition.frenzyDamagePercent));
     }
     return definition.damage;
 }
 
 uint32_t Enemy::speed() const {
     if (data.frenzied && data.type == EnemyType::VampireFemale) {
-        return static_cast<uint32_t>(definition.speed) * 2;
+        return static_cast<uint32_t>(definition.speed) * definition.frenzySpeedPercent / 100;
     }
     return definition.speed;
 }
 
-CollisionBounds Enemy::bounds(const Position& pos) { return CollisionBox{12, 8}.at(pos); }
+const CollisionBox& Enemy::collisionBox() const { return collision; }
+
+CollisionBounds Enemy::bounds(const Position& pos) const { return collision.at(pos); }
 
 bool Enemy::readyToRevive(CombatTime now) const { return reviveAt && now >= *reviveAt; }
 bool Enemy::readyToRemove(CombatTime now) const { return removeAt && now >= *removeAt; }
 bool Enemy::needsBloodRevival() const { return !alive() && pairId != 0 && !reviveAt; }
 
-void Enemy::receiveBlood(CombatTime now, const EnemyConfig& config) {
+void Enemy::receiveBlood(CombatTime now, uint32_t reviveMs) {
     if (needsBloodRevival())
-        reviveAt = now + CombatTime{config.vampireReviveMs};
+        reviveAt = now + CombatTime{reviveMs};
 }
 
 void Enemy::setPairSurvivor(bool partnerDead) {
@@ -131,7 +134,7 @@ bool Enemy::startAttack(CombatTime now) {
         return false;
     nextAttack = now + CombatTime{definition.attackMs};
     setState(EnemyState::Attacking);
-    attackingUntil = now + CombatTime{std::min<uint32_t>(360, definition.attackMs)};
+    attackingUntil = now + CombatTime{std::min(definition.attackAnimationMs, definition.attackMs)};
     ++data.action;
     return true;
 }

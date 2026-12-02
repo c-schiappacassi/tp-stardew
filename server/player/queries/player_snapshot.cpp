@@ -1,20 +1,20 @@
 #include "player_snapshot.h"
 
 #include "player/player.h"
-#include "player/player_config.h"
+#include "player/player_types.h"
 #include "player/state/player_location.h"
 
-PlayerSnapshot::PlayerSnapshot(const Player& player, const PlayerConfig& config,
-                               std::chrono::steady_clock::time_point readyAt):
+PlayerSnapshot::PlayerSnapshot(const Player& player):
         data(player.getPublicData()),
         vitals{player.vitals.getHealth(), player.vitals.getMaxHealth(), player.vitals.getEnergy(),
                player.vitals.getMaxEnergy()},
+        lowHealth(player.vitals.hasLowHealth()),
         gold(player.getGold()),
         inventoryCapacity(player.inventory.getCapacity()),
         selectedSlot(player.getSelectedSlot()),
-        collision(config.collision),
-        hitbox(config.hitbox),
-        readyAt(readyAt),
+        collision(player.rules.collision),
+        hitbox(player.rules.hitbox),
+        readyAt(player.activity.actionReadyAt()),
         active(player.canAct()),
         attackable(player.canBeAttacked()),
         resting(player.isResting()),
@@ -25,12 +25,13 @@ PlayerSnapshot::PlayerSnapshot(const Player& player, const PlayerConfig& config,
         openChestId(player.activity.getOpenChestId()) {
     if (const auto* item = player.getSelectedItem()) {
         selected = *item;
-        selectedTool = config.tools.contains(item->item_id);
+        selectedTool = player.rules.tools.contains(item->item_id);
     }
 }
 
 const std::string& PlayerSnapshot::getCharacterName() const { return data.characterName; }
 const PlayerVitalsData& PlayerSnapshot::getVitals() const { return vitals; }
+bool PlayerSnapshot::hasLowHealth() const { return lowHealth; }
 uint8_t PlayerSnapshot::getInventoryCapacity() const { return inventoryCapacity; }
 const Position& PlayerSnapshot::getPosition() const { return data.pos; }
 Direction PlayerSnapshot::getDirection() const { return data.dir; }

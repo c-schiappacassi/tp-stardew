@@ -29,8 +29,8 @@ private:
     bool prepareEntry(const PlayerManager& players, EntityIdGenerator& ids);
 
 public:
-    explicit DungeonManager(const DungeonConfig& config = {},
-                            uint32_t seed = std::random_device()());
+    DungeonManager(const DungeonConfig& config, const CombatGoals& goals, uint16_t chestRange,
+                   uint32_t seed);
 
     DungeonManager(const DungeonManager&) = delete;
     DungeonManager& operator=(const DungeonManager&) = delete;
@@ -46,7 +46,7 @@ public:
     bool mineMineral(PlayerManager& players, uint16_t playerId, EntityId id, EntityIdGenerator& ids,
                      std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now());
     std::vector<LootData> getGroundItems(uint8_t number) const;
-    bool collectNearbyItems(PlayerManager& players, uint16_t playerId);
+    bool collectNearbyItems(PlayerManager& players, uint16_t playerId, uint16_t pickupRange);
     bool useSelectedItem(PlayerManager& players, uint16_t playerId, Direction direction,
                          std::chrono::steady_clock::time_point now, EntityIdGenerator& ids);
     void update(std::chrono::milliseconds elapsed, const std::vector<Combatant>& combatants,

@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <string>
 
-#include "chat/chat_services.h"
+#include "chat/chat_types.h"
 
 #include "player_gifts.h"
 #include "protocol_types.h"
@@ -30,7 +30,7 @@ private:
 public:
     static constexpr std::size_t MAX_LENGTH = 100;
 
-    explicit PlayerChat(PlayerManager& manager, ChatServices services = {});
+    PlayerChat(PlayerManager& manager, uint16_t giftRange, ChatServices services = {});
     bool interact(PlayerRecord& sender, Direction direction) const;
     void onDisconnect(uint16_t playerId) noexcept;
     void clearGifts() noexcept;

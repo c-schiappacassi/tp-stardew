@@ -1,14 +1,17 @@
 #pragma once
 
 #include "player/player.h"
-#include "player/player_config.h"
+#include "player/player_types.h"
 
 class PlayerFactory {
 private:
-    PlayerConfig config;
+    PlayerStartingConfig starting;
+    PlayerRules rules;
+    VitalsConfig vitals;
 
 public:
-    explicit PlayerFactory(const PlayerConfig& config);
+    PlayerFactory(const PlayerStartingConfig& starting, const PlayerRules& rules,
+                  const VitalsConfig& vitals);
     Player create(const PlayerData& appearance) const;
     Player restore(const PlayerDataLocal& saved) const;
 };

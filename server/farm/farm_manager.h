@@ -10,10 +10,11 @@
 
 #include "animals/animal_manager.h"
 #include "chests/chest_manager.h"
+#include "chests/interactions/chest_interactions.h"
 #include "crops/crop_manager.h"
 #include "decorations/decoration_manager.h"
+#include "farm/farm_types.h"
 #include "items/ground_items.h"
-#include "persistence/farm_save_data.h"
 #include "spatial/farm_terrain.h"
 
 #include "farm_config.h"
@@ -32,16 +33,19 @@ private:
     DecorationManager decorations;
     ChestManager chests;
     GroundItems groundItems;
+    PlacementConfig placement;
+    ChestInteractions chestInteractions;
 
 public:
-    explicit FarmManager(const FarmConfig& config = FarmConfig{},
-                         uint32_t seed = std::random_device()());
+    FarmManager(const FarmConfig& config, const PlacementConfig& placement,
+                const ChestInteractions& chestInteractions, uint32_t seed);
     FarmManager(const FarmManager&) = delete;
     FarmManager& operator=(const FarmManager&) = delete;
     FarmManager(FarmManager&&) noexcept;
     FarmManager& operator=(FarmManager&&) noexcept;
 
-    bool initialize(const FarmLayout& layout, EntityIdGenerator& entityIds);
+    std::optional<FarmManager> prepare(const FarmLayout& layout, EntityIdGenerator& entityIds,
+                                       const CollisionBox& playerBox) const;
     bool isInitialized() const;
     std::optional<WorldLocation> spawnFor(const PlayerSnapshot& player) const;
     bool setMap(const ZoneMap& map);
@@ -53,7 +57,7 @@ public:
 
     bool useSelectedItem(PlayerManager& players, uint16_t playerId, Direction direction,
                          EntityIdGenerator& entityIds, std::chrono::steady_clock::time_point now);
-    bool collectNearbyItems(PlayerManager& players, uint16_t playerId);
+    bool collectNearbyItems(PlayerManager& players, uint16_t playerId, uint16_t pickupRange);
     bool tillSoil(const Position& position);
     bool isTilled(const Position& position) const;
     bool plant(EntityId id, const Position& position, CropType type);
@@ -93,7 +97,6 @@ public:
     std::optional<uint32_t> animalBasePrice(AnimalSpecies species) const;
     std::optional<uint32_t> productBasePrice(ItemId item) const;
     FarmPrices prices() const;
-    const FarmConfig& getConfig() const;
     FarmData getPublicData() const;
     FarmSaveData getPersistenceData() const;
     void restoreData(const FarmRestoreData& saved);

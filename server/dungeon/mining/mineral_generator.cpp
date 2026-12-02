@@ -1,7 +1,8 @@
 #include "mineral_generator.h"
 
-MineralGenerator::MineralGenerator(const DungeonConfig& config, uint32_t seed):
-        definitions(config.minerals), engine(seed) {}
+MineralGenerator::MineralGenerator(const std::vector<MineralDefinition>& definitions,
+                                   uint32_t seed):
+        definitions(definitions), engine(seed) {}
 
 const MineralDefinition* MineralGenerator::choose(uint8_t roomNumber) {
     std::vector<double> weights;

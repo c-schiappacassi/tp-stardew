@@ -12,11 +12,11 @@ std::unique_ptr<Animal> AnimalFactory::create(EntityId id, const Position& posit
     switch (definition.species) {
         case AnimalSpecies::Cow:
             return std::make_unique<Cow>(id, position, type, definition.productionInterval,
-                                         definition.movement);
+                                         definition.yield, definition.movement);
 
         case AnimalSpecies::Chicken:
             return std::make_unique<Chicken>(id, position, type, definition.productionInterval,
-                                             definition.movement);
+                                             definition.yield, definition.movement);
     }
 
     return nullptr;

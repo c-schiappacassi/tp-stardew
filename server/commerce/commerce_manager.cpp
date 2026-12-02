@@ -3,7 +3,10 @@
 #include <vector>
 
 CommerceManager::CommerceManager(WorldManager& world, const MarketConfig& config, uint32_t seed):
-        catalog(config, prices, seed), trade(world, prices, catalog), chat(world, catalog, trade) {}
+        prices(config.pricing),
+        catalog(config.catalog, prices, seed),
+        trade(world, prices, catalog),
+        chat(world, catalog, trade) {}
 
 std::optional<std::vector<ChatMessageData>> CommerceManager::interact(
         const ChatCommandContext& context, Direction direction) {

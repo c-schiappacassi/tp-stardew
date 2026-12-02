@@ -1,15 +1,13 @@
 #include "farm_product.h"
 
+#include <algorithm>
+
 std::optional<ItemId> farm_products::cropItem(CropType type) {
-    switch (type) {
-        case CropType::Strawberry:
-            return ItemId::Strawberry;
-        case CropType::Scallion:
-            return ItemId::Scallion;
-        case CropType::Potato:
-            return ItemId::Potato;
-        case CropType::Pumpkin:
-            return ItemId::Pumpkin;
-    }
-    return std::nullopt;
+    const auto found = std::ranges::find(CROPS, type, &CropItems::type);
+    return found == CROPS.end() ? std::nullopt : std::optional{found->product};
+}
+
+std::optional<CropType> farm_products::cropForSeed(ItemId seed) {
+    const auto found = std::ranges::find(CROPS, seed, &CropItems::seed);
+    return found == CROPS.end() ? std::nullopt : std::optional{found->type};
 }

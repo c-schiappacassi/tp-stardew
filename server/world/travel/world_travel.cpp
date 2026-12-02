@@ -2,17 +2,23 @@
 
 #include <algorithm>
 
-#include "dungeon/contracts/dungeon_entrance.h"
 #include "dungeon/dungeon_manager.h"
+#include "dungeon/dungeon_types.h"
 #include "farm/farm_manager.h"
-#include "farm/loading/farm_layout.h"
+#include "farm/farm_types.h"
 #include "player/player_manager.h"
 #include "town/town_map.h"
 #include "world/interiors/interior_rooms.h"
 
 WorldTravel::WorldTravel(DungeonManager& dungeon, const FarmManager& farm, const TownMap& town,
-                         const InteriorRooms& interiors, EntityIdGenerator& ids):
-        dungeon(dungeon), farm(farm), town(town), interiors(interiors), ids(ids) {}
+                         const InteriorRooms& interiors, EntityIdGenerator& ids,
+                         const CollisionBox& playerBox):
+        dungeon(dungeon),
+        farm(farm),
+        town(town),
+        interiors(interiors),
+        ids(ids),
+        playerBox(playerBox) {}
 
 void WorldTravel::configureFarm(const FarmLayout& layout) {
     resetDungeon();
@@ -28,7 +34,6 @@ void WorldTravel::resetDungeon() {
 }
 
 bool WorldTravel::configureEntrance(const DungeonEntrance& data) {
-    const CollisionBox playerBox{entity_dimensions::PLAYER};
     if ((data.zone != Zone::Farm && data.zone != Zone::Town) ||
         !data.terrain.isWalkable(playerBox.at(data.position)) ||
         !data.terrain.isWalkable(playerBox.at(data.returnPosition)))
@@ -47,7 +52,6 @@ bool WorldTravel::configureEntrance(const DungeonEntrance& data) {
 bool WorldTravel::canConnectTown(const TownMap& candidate) const {
     if (!farm.isInitialized() || !farmTown || !candidate.connectionTo(Zone::Farm))
         return false;
-    const CollisionBox playerBox{entity_dimensions::PLAYER};
     return farm.canWalk(playerBox.at(farmTown->door)) &&
            farm.canWalk(playerBox.at(farmTown->returnPosition));
 }

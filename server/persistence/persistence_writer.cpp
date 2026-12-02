@@ -84,3 +84,7 @@ void PersistenceWriter::writeGame(const PersistenceDTO& game) const {
     const std::filesystem::path path = gamePath(game.id);
     writeToml(path, PersistenceSerializer::serialize(game));
 }
+
+void PersistenceWriter::eraseGame(const std::string& gameId) const {
+    std::filesystem::remove(gamePath(gameId));
+}

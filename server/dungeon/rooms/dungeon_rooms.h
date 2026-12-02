@@ -34,6 +34,5 @@ public:
     std::optional<DungeonCombatData> getCombatData(uint8_t number, uint32_t visit) const;
     std::vector<PortalData> getPortals(uint8_t number, bool activeOnly = true) const;
     std::vector<LootData> getGroundItems(uint8_t number) const;
-    std::optional<OpenChestData> openChestFor(const PlayerSnapshot& player) const;
     void removeBrokenMinerals();
 };

@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-#include "chat/chat_services.h"
+#include "chat/chat_types.h"
 #include "commands/command_router.h"
 #include "player/chat/player_chat.h"
 #include "player/time/day_cycle.h"
@@ -30,10 +30,10 @@ private:
     ServerStatus completeEntry(const PlayerRoster::Admission& admission);
 
 public:
-    PlayerManager(const PlayerConfig& config, const MovementRules& movement,
-                  const ZoneDataSource& zones, PlayerInteractions& interactions,
-                  const PlayerSpawnSource& spawns, uint8_t maxPlayers = 4,
-                  ChatServices chatServices = {});
+    PlayerManager(PlayerFactory factory, const DayConfig& dayConfig, uint16_t giftRange,
+                  const MovementRules& movement, const ZoneDataSource& zones,
+                  PlayerInteractions& interactions, const PlayerSpawnSource& spawns,
+                  uint8_t maxPlayers = 4, ChatServices chatServices = {});
 
     PlayerManager(const PlayerManager&) = delete;
     PlayerManager& operator=(const PlayerManager&) = delete;

@@ -5,7 +5,7 @@
 #include <utility>
 #include <vector>
 
-#include "chat/chat_command_context.h"
+#include "chat/chat_types.h"
 #include "chat/services/cheat_chat_service.h"
 #include "chat/services/community_chat_service.h"
 #include "chat/services/merchant_chat_service.h"
@@ -13,8 +13,8 @@
 
 #include "server_constants.h"
 
-PlayerChat::PlayerChat(PlayerManager& manager, ChatServices services):
-        manager(manager), services(std::move(services)) {}
+PlayerChat::PlayerChat(PlayerManager& manager, uint16_t giftRange, ChatServices services):
+        manager(manager), services(std::move(services)), gifts(giftRange) {}
 
 bool PlayerChat::interact(PlayerRecord& sender, Direction direction) const {
     if (!services.merchants || !sender.getPlayer().canAct())

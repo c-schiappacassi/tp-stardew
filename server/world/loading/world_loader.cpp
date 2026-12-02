@@ -6,7 +6,7 @@
 
 #include "dungeon/dungeon_manager.h"
 #include "farm/farm_manager.h"
-#include "farm/loading/farm_layout.h"
+#include "farm/farm_types.h"
 #include "town/town_map.h"
 #include "town/town_types.h"
 #include "world/interiors/interior_rooms.h"
@@ -14,37 +14,35 @@
 
 WorldLoader::WorldLoader(DungeonManager& dungeon, FarmManager& farm, TownMap& town,
                          InteriorRooms& interiors, EntityIdGenerator& ids, WorldTravel& travel,
-                         uint32_t seed):
+                         const CollisionBox& playerBox):
         dungeon(dungeon),
         farm(farm),
         town(town),
         interiors(interiors),
         entityIds(ids),
         travel(travel),
-        farmSeed(seed) {}
+        playerBox(playerBox) {}
 
 bool WorldLoader::loadFarm(uint8_t worldId, const FarmLayout& layout) {
     if (loadedWorld && *loadedWorld != worldId) {
         return false;
     }
-    FarmManager preparedFarm{farm.getConfig(), farmSeed};
     auto preparedIds = entityIds;
-    InteriorRooms preparedInteriors;
-    if (!preparedFarm.initialize(layout, preparedIds) ||
-        !preparedInteriors.initialize(layout.interiors, preparedIds)) {
+    auto preparedFarm = farm.prepare(layout, preparedIds, playerBox);
+    auto preparedInteriors = interiors;
+    if (!preparedFarm || !preparedInteriors.initialize(layout.interiors, preparedIds)) {
         return false;
     }
-    const CollisionBox playerBox{entity_dimensions::PLAYER};
     for (const auto& room: layout.interiors) {
         if (room.location.interior_id == InteriorId::PlayerHouse &&
             room.location.house_index >= layout.playerHouses)
             return false;
         if (room.outside.zone == Zone::Farm &&
-            (!preparedFarm.canWalk(playerBox.at(room.outside.position)) ||
-             !preparedFarm.canWalk(playerBox.at(room.returnPosition))))
+            (!preparedFarm->canWalk(playerBox.at(room.outside.position)) ||
+             !preparedFarm->canWalk(playerBox.at(room.returnPosition))))
             return false;
     }
-    farm = std::move(preparedFarm);
+    farm = std::move(*preparedFarm);
     interiors = std::move(preparedInteriors);
     entityIds = preparedIds;
     loadedWorld = worldId;
@@ -67,8 +65,8 @@ bool WorldLoader::loadDungeon(uint8_t worldId, const std::map<uint8_t, DungeonRo
 
 bool WorldLoader::validTownDoor(const TownMap& candidate, const Position& door,
                                 const Position& returnPosition,
-                                const std::vector<Position>& registered) {
-    if (!candidate.canWalk(CollisionBox{entity_dimensions::PLAYER}.at(door)) ||
+                                const std::vector<Position>& registered) const {
+    if (!candidate.canWalk(playerBox.at(door)) ||
         !candidate.getMap().hasBasePath(door, returnPosition))
         return false;
     constexpr Zone destinations[]{Zone::Farm, Zone::Dungeon};
@@ -84,14 +82,13 @@ bool WorldLoader::validTownDoor(const TownMap& candidate, const Position& door,
 
 bool WorldLoader::loadTown(const TownConfig& config) {
     TownMap prepared;
-    if (!loadedWorld || !prepared.initialize(config) || !travel.canConnectTown(prepared))
+    if (!loadedWorld || !prepared.initialize(config, playerBox) || !travel.canConnectTown(prepared))
         return false;
     auto preparedInteriors = interiors;
     auto preparedIds = entityIds;
     if (!config.interiors.empty() &&
         !preparedInteriors.initializeTown(config.interiors, preparedIds))
         return false;
-    const CollisionBox playerBox{entity_dimensions::PLAYER};
     std::vector<Position> doors;
     for (const auto& room: preparedInteriors.all()) {
         if (room.getOutside().zone != Zone::Town)

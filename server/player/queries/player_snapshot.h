@@ -19,6 +19,7 @@ class Player;
 class PlayerSnapshot {
     PlayerData data;
     PlayerVitalsData vitals;
+    bool lowHealth;
     uint32_t gold;
     uint8_t inventoryCapacity;
     uint8_t selectedSlot;
@@ -37,11 +38,11 @@ class PlayerSnapshot {
     std::optional<uint32_t> openChestId;
 
 public:
-    PlayerSnapshot(const Player& player, const PlayerConfig& config,
-                   std::chrono::steady_clock::time_point readyAt);
+    explicit PlayerSnapshot(const Player& player);
 
     const std::string& getCharacterName() const;
     const PlayerVitalsData& getVitals() const;
+    bool hasLowHealth() const;
     uint8_t getInventoryCapacity() const;
     const Position& getPosition() const;
     Direction getDirection() const;

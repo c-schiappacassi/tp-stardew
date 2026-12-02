@@ -3,15 +3,21 @@
 #include "loading/map_converter.h"
 #include "player/player_manager.h"
 
-WorldManager::WorldManager(const DungeonConfig& config, uint32_t seed,
-                           const FarmConfig& farmConfig):
-        dungeon(config, seed),
-        farm(farmConfig, seed),
+WorldManager::WorldManager(const DungeonConfig& dungeonConfig, const FarmConfig& farmConfig,
+                           const CombatGoals& goals, const CollisionBox& playerBox,
+                           const WorldInteractionConfig& interactionConfig, uint32_t seed):
+        dungeon(dungeonConfig, goals, interactionConfig.chest.range, seed),
+        farm(farmConfig, interactionConfig.farm,
+             ChestInteractions{interactionConfig.chest.range, interactionConfig.chest.action},
+             seed),
         animalRandom(seed),
-        travel(dungeon, farm, town, interiors, entityIds),
-        loading(dungeon, farm, town, interiors, entityIds, travel, seed),
+        interiors(playerBox, interactionConfig.bedRange, interactionConfig.merchantRange,
+                  interactionConfig.farm,
+                  ChestInteractions{interactionConfig.chest.range, interactionConfig.chest.action}),
+        travel(dungeon, farm, town, interiors, entityIds, playerBox),
+        loading(dungeon, farm, town, interiors, entityIds, travel, playerBox),
         queries(dungeon, farm, town, interiors, travel),
-        interactions(dungeon, farm, interiors, entityIds),
+        interactions(dungeon, farm, interiors, entityIds, interactionConfig.pickupRange),
         persistence(farm, interiors, entityIds) {}
 
 PreparedWorld WorldManager::prepareMap(const MapData& data, uint8_t worldId,

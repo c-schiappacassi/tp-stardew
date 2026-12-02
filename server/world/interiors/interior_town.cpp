@@ -5,18 +5,19 @@
 
 #include "player/queries/player_snapshot.h"
 
-#include "server_constants.h"
 
-InteriorTown::InteriorTown(const InteriorLayout& layout): Interior(layout) {}
+InteriorTown::InteriorTown(const InteriorLayout& layout, const CollisionBox& playerBox):
+        Interior(layout, playerBox) {}
 
 std::optional<NpcData> InteriorTown::nearbyMerchant(const PlayerSnapshot& player,
-                                                    Direction direction) const {
+                                                    Direction direction,
+                                                    uint16_t merchantRange) const {
     const auto& background = backgroundData();
     if (!player.canAct() || direction > Direction::Right || !background.interior ||
         !background.interior->npc)
         return std::nullopt;
     const auto& npc = *background.interior->npc;
-    if (!player.canReach(npc.pos, server_constants::MERCHANT_INTERACTION_RANGE))
+    if (!player.canReach(npc.pos, merchantRange))
         return std::nullopt;
     const auto& origin = player.getPosition();
     const int dx = npc.pos.getX() - origin.getX();

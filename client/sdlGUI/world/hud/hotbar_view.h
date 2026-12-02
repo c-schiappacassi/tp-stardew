@@ -6,6 +6,7 @@
 
 #include "../../state.h"
 
+#include "constants.h"
 #include "protocol_types.h"
 #include "slot_view.h"
 #include "ui_box.h"
@@ -15,7 +16,7 @@ private:
     std::vector<SlotView> slot_views;
 
 public:
-    static constexpr uint8_t COUNT = 9;
+    static constexpr uint8_t COUNT = PLAYER_INVENTORY_CAPACITY;
 
     HotbarView();
 

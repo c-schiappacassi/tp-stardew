@@ -10,12 +10,15 @@ void enemy_defeat::reward(CombatContext& context, uint16_t playerId, const Enemy
                           DungeonRoom& room) {
     context.progress.defeat(playerId, room.getVisitDepth(), enemy);
     if (context.generator.roll(context.config.goldChance)) {
-        room.getGroundItems().dropGold(enemy.getPosition(), context.generator.gold(),
-                                       context.entityIds);
+        room.getGroundItems().dropGold(
+                enemy.getPosition(),
+                context.generator.gold(context.config.goldMin, context.config.goldMax),
+                context.entityIds);
     }
     if (enemy.getType() == EnemyType::Orc &&
         context.generator.roll(context.config.orcSilverChance)) {
-        room.getGroundItems().drop(enemy.getPosition(), ItemId::Silver, 1, Quality::None,
+        room.getGroundItems().drop(enemy.getPosition(), ItemId::Silver,
+                                   context.config.orcSilverQuantity, Quality::None,
                                    context.entityIds);
     }
 }

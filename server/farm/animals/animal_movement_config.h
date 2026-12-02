@@ -4,8 +4,10 @@
 
 class AnimalMovementConfig {
 public:
-    int stepPerTick = 1;
-    uint32_t decisionIntervalTicks = 30;
+    int stepPerTick{};
+    uint32_t decisionIntervalTicks{};
+    uint16_t idleWeight{};
+    uint16_t directionWeight{};
 
     void validate() const;
 };

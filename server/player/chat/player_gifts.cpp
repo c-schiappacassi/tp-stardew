@@ -10,6 +10,8 @@
 
 #include "server_constants.h"
 
+PlayerGifts::PlayerGifts(uint16_t range): range(range) {}
+
 void PlayerGifts::reply(PlayerRecord& player, const std::string& text) {
     player.enqueueMessage({server_constants::SERVER, text});
 }
@@ -19,11 +21,11 @@ bool PlayerGifts::giftable(ItemId item) {
            item != ItemId::Sword && item != ItemId::Bed && item != ItemId::BedSheet;
 }
 
-bool PlayerGifts::nearby(const Player& sender, const Player& recipient) {
+bool PlayerGifts::nearby(const Player& sender, const Player& recipient) const {
     return sender.getZone() == recipient.getZone() &&
            sender.getDungeonLevel() == recipient.getDungeonLevel() &&
            sender.getInterior() == recipient.getInterior() &&
-           sender.canReach(recipient.getPosition(), 2 * entity_dimensions::TILE_SIZE);
+           sender.canReach(recipient.getPosition(), range);
 }
 
 std::string PlayerGifts::description(const Stack& stack) {

@@ -5,6 +5,7 @@
 #include <limits>
 
 #include "commerce/shop_products.h"
+#include "common/map/map_rules.h"
 #include "entities/furniture_manager.h"
 #include "player/queries/player_snapshot.h"
 
@@ -16,12 +17,13 @@ bool Interior::validPosition(const Position& position) {
            position.getY() <= std::numeric_limits<uint16_t>::max();
 }
 
-Interior::Interior(const InteriorLayout& layout):
+Interior::Interior(const InteriorLayout& layout, const CollisionBox& playerBox):
         location(layout.location),
         outside(layout.outside),
         extraOutside(layout.extraOutside),
         returnPosition(layout.returnPosition),
         background(layout.background),
+        playerBox(playerBox),
         entry(layout.entry),
         exit(layout.exit) {
     for (const auto& bed: layout.beds) {
@@ -34,17 +36,18 @@ Interior::Interior(const InteriorLayout& layout):
             obstacles.push_back(definition.collision.at(item.pos));
     }
     if (background.interior && background.interior->npc)
-        obstacles.push_back(
-                CollisionBox{entity_dimensions::PLAYER}.at(background.interior->npc->pos));
+        obstacles.push_back(CollisionBox{entity_dimensions::NPC}.at(background.interior->npc->pos));
     space.setMap(layout.terrain);
 }
 
 Interior::~Interior() = default;
 
-bool Interior::validLayout(const InteriorLayout& room) {
-    const CollisionBox playerBox{entity_dimensions::PLAYER};
+bool Interior::validLayout(const InteriorLayout& room, const CollisionBox& playerBox,
+                           uint16_t bedRange) {
+    const CollisionBox npcBox{entity_dimensions::NPC};
     if (room.location.interior_id > InteriorId::ComunityCenter ||
-        (room.location.interior_id == InteriorId::PlayerHouse && room.location.house_index >= 4) ||
+        (room.location.interior_id == InteriorId::PlayerHouse &&
+         room.location.house_index >= map_rules::MAX_FARM_HOUSES) ||
         (room.location.interior_id != InteriorId::PlayerHouse && room.location.house_index != 0) ||
         (room.outside.zone != Zone::Farm && room.outside.zone != Zone::Town) ||
         room.outside.level != 0 || room.outside.interior || !validPosition(room.outside.position) ||
@@ -54,7 +57,7 @@ bool Interior::validLayout(const InteriorLayout& room) {
     if (room.background.interior && room.background.interior->npc) {
         const auto& npc = *room.background.interior->npc;
         const auto expected = shop_products::merchantForInterior(room.location.interior_id);
-        const auto bounds = playerBox.at(npc.pos);
+        const auto bounds = npcBox.at(npc.pos);
         if (!expected || *expected != npc.id || !validPosition(npc.pos) ||
             !room.terrain.isWalkable(bounds))
             return false;
@@ -66,24 +69,24 @@ bool Interior::validLayout(const InteriorLayout& room) {
         const auto bounds = bedBox.at(bed);
         if (!validPosition(bed) || !room.terrain.isWalkable(bounds) ||
             (room.background.interior && room.background.interior->npc &&
-             bounds.intersects(playerBox.at(room.background.interior->npc->pos))) ||
+             bounds.intersects(npcBox.at(room.background.interior->npc->pos))) ||
             std::any_of(occupiedBeds.begin(), occupiedBeds.end(),
                         [&](const auto& other) { return bounds.intersects(other); }))
             return false;
         occupiedBeds.push_back(bounds);
     }
-    const Interior interior{room};
+    const Interior interior{room, playerBox};
     return interior.canWalk(playerBox.at(room.entry)) &&
-           interior.canWalk(playerBox.at(room.exit)) && interior.hasAccessibleLayout(room.beds);
+           interior.canWalk(playerBox.at(room.exit)) &&
+           interior.hasAccessibleLayout(room.beds, bedRange);
 }
 
-bool Interior::canApproachBed(const Position& position, const Position& bed) const {
+bool Interior::canApproachBed(const Position& position, const Position& bed, uint16_t range) const {
     const int dx = bed.getX() - position.getX();
     const int dy = bed.getY() - position.getY();
     const int steps = std::max(std::abs(dx), std::abs(dy));
-    if (steps > server_constants::BED_INTERACTION_RANGE)
+    if (steps > range)
         return false;
-    const CollisionBox playerBox{entity_dimensions::PLAYER};
     const int divisor = std::max(1, steps);
     for (int step = 0; step <= steps; ++step) {
         const Position point{position.getX() + dx * step / divisor,
@@ -96,7 +99,6 @@ bool Interior::canApproachBed(const Position& position, const Position& bed) con
 
 ZoneMap Interior::walkingMap() const {
     const auto& terrain = space.getMap();
-    const CollisionBox playerBox{entity_dimensions::PLAYER};
     const auto positions = terrain.walkableBasePositions();
     int rows = 0;
     int columns = 0;
@@ -113,14 +115,15 @@ ZoneMap Interior::walkingMap() const {
     return ZoneMap{floor, terrain.getCellSize()};
 }
 
-bool Interior::hasAccessibleLayout(const std::vector<Position>& beds) const {
+bool Interior::hasAccessibleLayout(const std::vector<Position>& beds, uint16_t bedRange) const {
     const auto reachable = walkingMap().reachableFromBase(entry);
     if (!reachable.isWalkableBase(exit))
         return false;
     const auto positions = reachable.walkableBasePositions();
     return std::all_of(beds.begin(), beds.end(), [&](const auto& bed) {
-        return std::any_of(positions.begin(), positions.end(),
-                           [&](const auto& position) { return canApproachBed(position, bed); });
+        return std::any_of(positions.begin(), positions.end(), [&](const auto& position) {
+            return canApproachBed(position, bed, bedRange);
+        });
     });
 }
 

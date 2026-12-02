@@ -46,7 +46,7 @@ bool GroundItems::dropGold(const Position& position, uint32_t quantity, EntityId
     return add({0, position, ItemId::Gold, quantity, Quality::None, LootKind::Gold}, ids);
 }
 
-bool GroundItems::collect(PlayerManager& players, uint16_t playerId,
+bool GroundItems::collect(PlayerManager& players, uint16_t playerId, uint16_t range,
                           const std::function<bool(const Position&)>& hasClearPath) {
     const auto player = players.snapshot(playerId);
     if (player.isResting()) {
@@ -54,7 +54,7 @@ bool GroundItems::collect(PlayerManager& players, uint16_t playerId,
     }
     std::vector<std::pair<int64_t, EntityId>> candidates;
     for (const auto& [id, item]: items) {
-        if (player.canReach(item.pos, PICKUP_RANGE) && hasClearPath(item.pos)) {
+        if (player.canReach(item.pos, range) && hasClearPath(item.pos)) {
             candidates.emplace_back(squaredDistance(player.getPosition(), item.pos), id);
         }
     }

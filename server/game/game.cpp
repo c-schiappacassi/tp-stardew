@@ -39,13 +39,17 @@ Game::Game(const std::string& id, const std::string& name, uint8_t worldId, Prep
         id(id),
         name(name),
         worldId(worldId),
+        playerStep(config.player.movementStep),
         input(server_constants::COMMAND_QUEUE_SIZE),
         worldSeed(selectWorldSeed(savedSeed)),
-        world(config.dungeon, worldSeed, config.farm),
+        world(config.dungeon, config.farm, config.community.combatGoals,
+              config.player.rules.collision, config.worldInteractions, worldSeed),
         commerce(std::make_shared<CommerceManager>(world, config.market)),
         community(config.community, world, *commerce),
-        playerManager(config.player, world, world, world, world, prepared.setup.farm.playerHouses,
-                      completeChatServices(std::move(chatServices))),
+        playerManager(
+                PlayerFactory{config.player.starting, config.player.rules, config.player.vitals},
+                config.day, config.player.giftRange, world, world, world, world,
+                prepared.setup.farm.playerHouses, completeChatServices(std::move(chatServices))),
         sessions(this->id, this->worldId, playerManager, world, std::move(prepared.visuals)) {
     GameLoader::initialize(world, prepared.setup);
 }
@@ -94,7 +98,7 @@ GameSession Game::resumeGame(const ResumeGameDTO& dto, const std::shared_ptr<Out
 CommandSubmission Game::enqueueCommand(uint16_t playerId, std::shared_ptr<CommandDTO> command) {
     try {
         PlayerCommand entry{playerId, std::move(command)};
-        while (!input.try_push(entry)) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        input.try_push(entry);
         return CommandSubmission::Enqueued;
     } catch (const ClosedQueue&) {
         return CommandSubmission::GameClosed;
@@ -173,7 +177,7 @@ ServerStatus Game::buildStatus() const {
 
 void Game::advancePlayers() {
     if (!community.finished())
-        playerManager.advancePlayers(server_constants::PLAYER_STEP);
+        playerManager.advancePlayers(playerStep);
 }
 
 void Game::sendStatus() {
