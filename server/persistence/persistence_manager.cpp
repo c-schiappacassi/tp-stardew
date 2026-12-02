@@ -188,7 +188,7 @@ void PersistenceManager::saveGame(const PersistenceDTO& game) {
     writer.writeGame(game);
     GameIndexDTO updated = indexFromGame(game);
     updated.mapPath = entry->mapPath;
-    // A player can register after the end-of-day snapshot was taken.
+
     for (const auto& name: entry->users) {
         const auto& preview = entry->playerPreviews.at(name);
         if (preview.initialPlayer && updated.playerPreviews.emplace(name, preview).second)
