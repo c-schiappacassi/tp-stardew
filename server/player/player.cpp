@@ -254,7 +254,9 @@ const Stack* Player::getSelectedItem() const { return inventory.getSlot(currentS
 uint8_t Player::getSelectedSlot() const { return currentSlot; }
 
 bool Player::transferItemsTo(Inventory& destination, uint8_t slot, uint16_t quantity) {
-    return canAct() && inventory.transferTo(destination, slot, quantity);
+    const auto* item = inventory.getSlot(slot);
+    return canAct() && item && !Inventory::isTool(item->item_id) &&
+           inventory.transferTo(destination, slot, quantity);
 }
 
 bool Player::transferItemsTo(Player& destination, uint8_t slot, uint16_t quantity) {
