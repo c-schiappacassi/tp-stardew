@@ -34,6 +34,7 @@ struct Projectile {
 
 struct Trap {
     TrapData data;
+    CollisionBounds bounds;
     CombatTime offset{0};
     std::map<uint16_t, CombatTime> nextHits;
 };

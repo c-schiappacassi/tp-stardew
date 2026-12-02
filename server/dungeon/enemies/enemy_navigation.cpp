@@ -5,6 +5,7 @@
 #include <queue>
 
 #include "dungeon/dungeon_room.h"
+#include "entities/collision_box.h"
 
 #include "protocol_types.h"
 
@@ -67,8 +68,8 @@ Position enemy_navigation::offsetPosition(const Position& position, Direction di
 }
 
 std::optional<Position> enemy_navigation::nextWaypoint(const DungeonRoom& room,
-                                                       const Position& from,
-                                                       const Position& target) {
+                                                       const Position& from, const Position& target,
+                                                       const CollisionBox& collision) {
     const auto& map = room.getMap();
     const auto start = map.baseCellAt(from);
     const auto goal = map.baseCellAt(target);
@@ -99,7 +100,7 @@ std::optional<Position> enemy_navigation::nextWaypoint(const DungeonRoom& room,
                 continue;
             }
             const auto pos = map.baseAt(next);
-            if (!pos || !room.canWalk(CollisionBox{12, 8}.at(*pos))) {
+            if (!pos || !room.canWalk(collision.at(*pos))) {
                 continue;
             }
             parent.emplace(next, current);

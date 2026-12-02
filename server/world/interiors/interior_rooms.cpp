@@ -10,28 +10,38 @@
 
 #include "server_constants.h"
 
+InteriorRooms::InteriorRooms(const CollisionBox& playerBox, uint16_t bedRange,
+                             uint16_t merchantRange, const PlacementConfig& decorationPlacement,
+                             const ChestInteractions& chestInteractions):
+        playerBox(playerBox),
+        bedRange(bedRange),
+        merchantRange(merchantRange),
+        decorationPlacement(decorationPlacement),
+        chestInteractions(chestInteractions) {}
+
 const Interior& InteriorRooms::commonRoom(const Room& room) {
     return std::visit([](const auto& interior) -> const Interior& { return interior; }, room);
 }
 
 bool InteriorRooms::add(const InteriorLayout& layout, EntityIdGenerator& ids) {
-    if (find(layout.location) || !Interior::validLayout(layout))
+    if (find(layout.location) || !Interior::validLayout(layout, playerBox, bedRange))
         return false;
     if (layout.location.interior_id == InteriorId::PlayerHouse) {
-        InteriorPlayer house{layout};
+        InteriorPlayer house{layout, playerBox, decorationPlacement, chestInteractions};
         if (!house.initializeStorage(layout.chests, ids))
             return false;
         rooms.emplace_back(std::move(house));
     } else {
         if (!layout.chests.empty())
             return false;
-        rooms.emplace_back(std::in_place_type<InteriorTown>, layout);
+        rooms.emplace_back(std::in_place_type<InteriorTown>, layout, playerBox);
     }
     return true;
 }
 
 bool InteriorRooms::initialize(const std::vector<InteriorLayout>& layouts, EntityIdGenerator& ids) {
-    InteriorRooms prepared;
+    InteriorRooms prepared{playerBox, bedRange, merchantRange, decorationPlacement,
+                           chestInteractions};
     prepared.rooms.reserve(layouts.size());
     auto preparedIds = ids;
     if (!std::all_of(layouts.begin(), layouts.end(),
@@ -116,7 +126,7 @@ bool InteriorRooms::canMove(const PlayerSnapshot& player, const Position& next) 
 
 bool InteriorRooms::useBed(PlayerManager& players, uint16_t playerId) const {
     const auto* house = houseFor(players.snapshot(playerId));
-    return house && house->useBed(players, playerId);
+    return house && house->useBed(players, playerId, bedRange);
 }
 
 std::optional<WorldLocation> InteriorRooms::recoveryFor(const PlayerSnapshot& player,
@@ -129,12 +139,12 @@ std::optional<WorldLocation> InteriorRooms::recoveryFor(const PlayerSnapshot& pl
         house = houseFor(
                 InteriorLocation{InteriorId::PlayerHouse, static_cast<uint8_t>(playerId - 1)});
     if (house && house->hasBeds())
-        return house->recoveryFor(player);
+        return house->recoveryFor(player, bedRange);
 
     for (const auto& room: rooms) {
         const auto* fallback = std::get_if<InteriorPlayer>(&room);
         if (fallback && fallback->hasBeds())
-            return fallback->recoveryFor(player);
+            return fallback->recoveryFor(player, bedRange);
     }
     return std::nullopt;
 }
@@ -143,7 +153,7 @@ std::optional<NpcData> InteriorRooms::nearbyMerchant(const PlayerSnapshot& playe
                                                      Direction direction) const {
     const auto* shop = std::get_if<InteriorTown>(roomFor(player));
     if (shop) {
-        return shop->nearbyMerchant(player, direction);
+        return shop->nearbyMerchant(player, direction, merchantRange);
     }
     return std::nullopt;
 }
@@ -189,7 +199,7 @@ bool InteriorRooms::useSelectedItem(PlayerManager& players, uint16_t playerId, D
                                     EntityIdGenerator& ids,
                                     std::chrono::steady_clock::time_point now) {
     auto* room = houseFor(players.snapshot(playerId));
-    return room && room->useSelectedItem(players, playerId, direction, ids, now);
+    return room && room->useSelectedItem(players, playerId, direction, bedRange, ids, now);
 }
 
 std::optional<OpenChestData> InteriorRooms::openChestFor(const PlayerSnapshot& player) const {
@@ -214,10 +224,11 @@ void InteriorRooms::withdrawFromChest(PlayerManager& players, uint16_t playerId,
         room->withdrawFromChest(players, playerId, command);
 }
 
-void InteriorRooms::collectNearbyItems(PlayerManager& players, uint16_t playerId) {
+void InteriorRooms::collectNearbyItems(PlayerManager& players, uint16_t playerId,
+                                       uint16_t pickupRange) {
     auto* room = houseFor(players.snapshot(playerId));
     if (room)
-        room->collectNearbyItems(players, playerId);
+        room->collectNearbyItems(players, playerId, pickupRange);
 }
 
 std::vector<InteriorData> InteriorRooms::storageData() const {

@@ -11,10 +11,13 @@
 
 #include "server_constants.h"
 
+ChestRoom::ChestRoom(const ChestInteractions& interactions, uint16_t pickupRange):
+        interactions(interactions), pickupRange(pickupRange) {}
+
 bool ChestRoom::initialize(const ZoneMap& terrain, const std::vector<Position>& reserved,
                            const std::vector<CollisionBounds>& obstacles,
                            const std::vector<ChestSpawn>& initial, EntityIdGenerator& ids) {
-    ChestRoom prepared;
+    ChestRoom prepared{interactions, pickupRange};
     auto preparedIds = ids;
     if (!prepared.space.setMap(terrain) || !prepared.space.setReservedPositions(reserved))
         return false;
@@ -50,20 +53,20 @@ std::optional<bool> ChestRoom::interact(PlayerManager& players, uint16_t playerI
     auto occupied = fixedObstacles;
     occupied.insert(occupied.end(), obstacles.begin(), obstacles.end());
     space.setObstacles(occupied);
-    return ChestInteractions{}.interact(players, playerId, chests, space, space.getMap(),
-                                        groundItems, direction, ids, now);
+    return interactions.interact(players, playerId, chests, space, space.getMap(), groundItems,
+                                 direction, ids, now);
 }
 
 bool ChestRoom::deposit(PlayerManager& players, uint16_t playerId, const ItemTransferDTO& command) {
-    return ChestInteractions{}.deposit(players, playerId, chests, space.getMap(), command);
+    return interactions.deposit(players, playerId, chests, space.getMap(), command);
 }
 
 bool ChestRoom::withdraw(PlayerManager& players, uint16_t playerId, const SelectItemDTO& command) {
-    return ChestInteractions{}.withdraw(players, playerId, chests, space.getMap(), command);
+    return interactions.withdraw(players, playerId, chests, space.getMap(), command);
 }
 
 std::optional<OpenChestData> ChestRoom::contentsFor(const PlayerSnapshot& player) const {
-    return ChestInteractions{}.contentsFor(player, chests, space.getMap());
+    return interactions.contentsFor(player, chests, space.getMap());
 }
 
 const std::map<EntityId, Chest>& ChestRoom::getChests() const { return chests.getChests(); }
@@ -72,7 +75,7 @@ const GroundItems& ChestRoom::getGroundItems() const { return groundItems; }
 
 bool ChestRoom::collectNearbyItems(PlayerManager& players, uint16_t playerId) {
     const auto player = players.snapshot(playerId);
-    return groundItems.collect(players, playerId, [&](const auto& position) {
+    return groundItems.collect(players, playerId, pickupRange, [&](const auto& position) {
         return space.getMap().hasClearPath(player.getPosition(), position);
     });
 }

@@ -15,8 +15,9 @@ void CropQuality::accumulate(std::chrono::milliseconds& total, std::chrono::mill
 }
 
 CropQuality::CropQuality(std::chrono::milliseconds dayLength,
-                         std::chrono::milliseconds wateringInterval):
-        dayLength(dayLength), wateringInterval(wateringInterval) {
+                         std::chrono::milliseconds wateringInterval,
+                         const CropQualityThresholds& thresholds):
+        dayLength(dayLength), wateringInterval(wateringInterval), thresholds(thresholds) {
     if (dayLength.count() <= 0 || wateringInterval.count() <= 0) {
         throw std::invalid_argument(server_constants::CROP_TIMES_MUST_BE_POSITIVE);
     }
@@ -50,13 +51,13 @@ Quality CropQuality::evaluate(double luck) const {
     const double harvestPenalty = static_cast<double>(harvestDelay.count()) / dayLength.count();
     const double careScore = std::clamp(1.0 - waterPenalty - harvestPenalty, 0.0, 1.0);
     const double score = std::clamp(careScore * luck, 0.0, 1.0);
-    if (score >= 0.8) {
+    if (score >= thresholds.perfect / 100.0) {
         return Quality::Perfect;
-    } else if (score >= 0.6) {
+    } else if (score >= thresholds.incredible / 100.0) {
         return Quality::Incredible;
-    } else if (score >= 0.4) {
+    } else if (score >= thresholds.excellent / 100.0) {
         return Quality::Excellent;
-    } else if (score >= 0.2) {
+    } else if (score >= thresholds.good / 100.0) {
         return Quality::Good;
     } else {
         return Quality::Base;

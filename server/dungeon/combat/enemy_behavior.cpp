@@ -113,8 +113,8 @@ void moveTowardTarget(Enemy& enemy, const Combatant& target, const DungeonRoom& 
 
     for (int step = 0; step < steps; ++step) {
         if (enemy.needsWaypoint(room.getMap(), targetPosition)) {
-            enemy.setWaypoint(
-                    enemy_navigation::nextWaypoint(room, enemy.getPosition(), targetPosition));
+            enemy.setWaypoint(enemy_navigation::nextWaypoint(room, enemy.getPosition(),
+                                                             targetPosition, enemy.collisionBox()));
         }
         if (!enemy.getWaypoint() || canReachTarget(enemy, target.player, room)) {
             return;

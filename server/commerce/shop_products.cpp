@@ -1,10 +1,9 @@
 #include "shop_products.h"
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <iterator>
-
-#include "farm/farm_product.h"
 
 #include "server_constants.h"
 
@@ -14,7 +13,11 @@ struct ProductName {
     std::string_view name;
 };
 
-constexpr ProductName names[]{{ItemId::StrawberrySeed, server_constants::STRAWBERRY_SEED},
+constexpr ProductName names[]{{ItemId::Pickaxe, server_constants::PICKAXE},
+                              {ItemId::WateringCan, server_constants::WATERING_CAN},
+                              {ItemId::Shovel, server_constants::SHOVEL},
+                              {ItemId::Sword, server_constants::SWORD},
+                              {ItemId::StrawberrySeed, server_constants::STRAWBERRY_SEED},
                               {ItemId::ScallionSeed, server_constants::SCALLION_SEED},
                               {ItemId::PotatoSeed, server_constants::POTATO_SEED},
                               {ItemId::PumpkinSeed, server_constants::PUMPKIN_SEED},
@@ -52,6 +55,10 @@ constexpr ProductName names[]{{ItemId::StrawberrySeed, server_constants::STRAWBE
                               {ItemId::BrownSofa, server_constants::BROWN_SOFA},
                               {ItemId::BrownArmCouch, server_constants::BROWN_ARM_COUCH}};
 
+constexpr std::array<std::string_view, 6> qualityNames{
+        server_constants::NONE_2,    server_constants::BASE,       server_constants::GOOD,
+        server_constants::EXCELLENT, server_constants::INCREDIBLE, server_constants::PERFECT};
+
 std::string normalized(std::string name) {
     std::transform(name.begin(), name.end(), name.begin(),
                    [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
@@ -65,6 +72,18 @@ std::string_view shop_products::name(ItemId item) {
     if (found == std::end(names))
         return server_constants::UNKNOWN;
     return found->name;
+}
+
+std::string_view shop_products::name(Quality quality) {
+    const auto index = static_cast<std::size_t>(quality);
+    return index < qualityNames.size() ? qualityNames[index] : std::string_view{};
+}
+
+std::optional<Quality> shop_products::quality(std::string_view name) {
+    const auto found = std::ranges::find(qualityNames, name);
+    if (found == qualityNames.end())
+        return std::nullopt;
+    return static_cast<Quality>(found - qualityNames.begin());
 }
 
 std::optional<ItemId> shop_products::item(const std::string& name) {
@@ -137,41 +156,4 @@ std::optional<NpcId> shop_products::merchantForInterior(InteriorId interior) {
         default:
             return std::nullopt;
     }
-}
-
-std::optional<uint64_t> shop_products::salePrice(uint32_t basePrice, Quality quality) {
-    const auto quarters = salePriceQuarters(basePrice, quality);
-    if (quarters) {
-        return std::optional<uint64_t>{*quarters / 4};
-    }
-    return std::nullopt;
-}
-
-std::optional<uint64_t> shop_products::salePriceQuarters(uint32_t basePrice, Quality quality) {
-    uint64_t quarters;
-    switch (quality) {
-        case Quality::None:
-        case Quality::Base:
-            quarters = 4;
-            break;
-        case Quality::Good:
-            quarters = 5;
-            break;
-        case Quality::Excellent:
-            quarters = 8;
-            break;
-        case Quality::Incredible:
-            quarters = 16;
-            break;
-        case Quality::Perfect:
-            quarters = 32;
-            break;
-        default:
-            return std::nullopt;
-    }
-    return static_cast<uint64_t>(basePrice) * quarters;
-}
-
-std::optional<ItemId> shop_products::cropItem(CropType type) {
-    return farm_products::cropItem(type);
 }

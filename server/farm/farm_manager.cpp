@@ -7,25 +7,33 @@
 #include "interactions/farm_interactions.h"
 #include "loading/farm_loader.h"
 #include "persistence/farm_persistence.h"
+#include "player/player_manager.h"
 #include "queries/farm_status.h"
 
 #include "server_constants.h"
 
-FarmManager::FarmManager(const FarmConfig& config, uint32_t seed):
-        config(config), seed(seed), crops(config), animals(config, seed) {}
+FarmManager::FarmManager(const FarmConfig& config, const PlacementConfig& placement,
+                         const ChestInteractions& chestInteractions, uint32_t seed):
+        config(config),
+        seed(seed),
+        crops(config.crops),
+        animals(config.animals, seed),
+        placement(placement),
+        chestInteractions(chestInteractions) {}
 
 FarmManager::FarmManager(FarmManager&&) noexcept = default;
 FarmManager& FarmManager::operator=(FarmManager&&) noexcept = default;
 
-bool FarmManager::initialize(const FarmLayout& layout, EntityIdGenerator& entityIds) {
-    FarmManager prepared{config, seed};
+std::optional<FarmManager> FarmManager::prepare(const FarmLayout& layout,
+                                                EntityIdGenerator& entityIds,
+                                                const CollisionBox& playerBox) const {
+    FarmManager prepared{config, placement, chestInteractions, seed};
     auto preparedIds = entityIds;
     if (!FarmLoader{}.load(layout, prepared.terrain, prepared.crops, prepared.animals,
-                           prepared.decorations, prepared.chests, preparedIds))
-        return false;
-    *this = std::move(prepared);
+                           prepared.decorations, prepared.chests, preparedIds, playerBox))
+        return std::nullopt;
     entityIds = preparedIds;
-    return true;
+    return prepared;
 }
 
 bool FarmManager::isInitialized() const { return terrain.isInitialized(); }
@@ -50,13 +58,19 @@ std::vector<TileData> FarmManager::backgroundData() const { return terrain.backg
 bool FarmManager::useSelectedItem(PlayerManager& players, uint16_t playerId, Direction direction,
                                   EntityIdGenerator& entityIds,
                                   std::chrono::steady_clock::time_point now) {
-    FarmInteractions interactions{terrain, crops, animals, decorations, chests, groundItems};
+    FarmInteractions interactions{terrain,           crops,       animals,  decorations, chests,
+                                  chestInteractions, groundItems, placement};
     return interactions.interact(players, playerId, entityIds, direction, now);
 }
 
-bool FarmManager::collectNearbyItems(PlayerManager& players, uint16_t playerId) {
-    return FarmInteractions{terrain, crops, animals, decorations, chests, groundItems}
-            .collectNearbyItems(players, playerId);
+bool FarmManager::collectNearbyItems(PlayerManager& players, uint16_t playerId,
+                                     uint16_t pickupRange) {
+    const auto player = players.snapshot(playerId);
+    if (!terrain.isInitialized() || player.getZone() != Zone::Farm)
+        return false;
+    return groundItems.collect(players, playerId, pickupRange, [&](const Position& position) {
+        return terrain.getMap().hasClearPath(player.getPosition(), position);
+    });
 }
 
 bool FarmManager::tillSoil(const Position& position) { return crops.tillSoil(position, terrain); }
@@ -114,22 +128,22 @@ bool FarmManager::removeEmptyChest(EntityId id) {
 std::optional<bool> FarmManager::interactWithChest(PlayerManager& players, uint16_t playerId,
                                                    Direction direction, EntityIdGenerator& ids,
                                                    std::chrono::steady_clock::time_point now) {
-    return chests.interact(players, playerId, terrain.getSpace(), terrain.getMap(), groundItems,
-                           direction, ids, now);
+    return chestInteractions.interact(players, playerId, chests, terrain.getSpace(),
+                                      terrain.getMap(), groundItems, direction, ids, now);
 }
 
 std::optional<OpenChestData> FarmManager::openChestFor(const PlayerSnapshot& player) const {
-    return chests.contentsFor(player, terrain.getMap());
+    return chestInteractions.contentsFor(player, chests, terrain.getMap());
 }
 
 bool FarmManager::depositInChest(PlayerManager& players, uint16_t playerId,
                                  const ItemTransferDTO& command) {
-    return chests.deposit(players, playerId, terrain.getMap(), command);
+    return chestInteractions.deposit(players, playerId, chests, terrain.getMap(), command);
 }
 
 bool FarmManager::withdrawFromChest(PlayerManager& players, uint16_t playerId,
                                     const SelectItemDTO& command) {
-    return chests.withdraw(players, playerId, terrain.getMap(), command);
+    return chestInteractions.withdraw(players, playerId, chests, terrain.getMap(), command);
 }
 
 void FarmManager::update(std::chrono::milliseconds elapsed, EntityIdGenerator& entityIds) {
@@ -170,8 +184,7 @@ std::optional<uint32_t> FarmManager::animalBasePrice(AnimalSpecies species) cons
 std::optional<uint32_t> FarmManager::productBasePrice(ItemId item) const {
     return config.productBasePrice(item);
 }
-FarmPrices FarmManager::prices() const { return config.prices(); }
-const FarmConfig& FarmManager::getConfig() const { return config; }
+FarmPrices FarmManager::prices() const { return config.prices; }
 FarmData FarmManager::getPublicData() const {
     return FarmStatus::build(terrain, crops, animals, decorations, chests, groundItems);
 }
@@ -180,6 +193,6 @@ FarmSaveData FarmManager::getPersistenceData() const {
 }
 
 void FarmManager::restoreData(const FarmRestoreData& saved) {
-    FarmPersistence::restore(saved, config, seed, terrain, crops, animals, decorations, chests,
-                             groundItems);
+    FarmPersistence::restore(saved, config.crops, config.animals, seed, terrain, crops, animals,
+                             decorations, chests, groundItems);
 }

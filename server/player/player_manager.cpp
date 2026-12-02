@@ -2,13 +2,13 @@
 
 #include <utility>
 
-PlayerManager::PlayerManager(const PlayerConfig& config, const MovementRules& movement,
-                             const ZoneDataSource& zones, PlayerInteractions& interactions,
-                             const PlayerSpawnSource& spawns, uint8_t maxPlayers,
-                             ChatServices chatServices):
-        roster(config, movement, spawns, maxPlayers),
-        day(std::chrono::milliseconds{config.dayDurationMs}),
-        chat(*this, std::move(chatServices)),
+PlayerManager::PlayerManager(PlayerFactory factory, const DayConfig& dayConfig, uint16_t giftRange,
+                             const MovementRules& movement, const ZoneDataSource& zones,
+                             PlayerInteractions& interactions, const PlayerSpawnSource& spawns,
+                             uint8_t maxPlayers, ChatServices chatServices):
+        roster(std::move(factory), movement, spawns, maxPlayers),
+        day(dayConfig.duration, dayConfig.clockSpanMinutes),
+        chat(*this, giftRange, std::move(chatServices)),
         commands(*this, roster, day, chat, interactions),
         updates(movement),
         playerStatus(zones),

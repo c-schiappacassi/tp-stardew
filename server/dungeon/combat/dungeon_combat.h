@@ -47,7 +47,7 @@ private:
                                   Direction direction);
 
 public:
-    DungeonCombat(const EnemyConfig& config, uint32_t seed);
+    DungeonCombat(const EnemyConfig& config, const CombatGoals& goals, uint32_t seed);
     bool startVisit(DungeonRooms& rooms, const std::map<uint8_t, DungeonRoomLayout>& layouts,
                     EntityIdGenerator& ids);
     bool needsNewVisit(const PlayerManager& players);

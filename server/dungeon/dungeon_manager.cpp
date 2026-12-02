@@ -4,12 +4,13 @@
 
 #include "player/player_manager.h"
 
-DungeonManager::DungeonManager(const DungeonConfig& config, uint32_t seed):
-        generator(config, seed),
+DungeonManager::DungeonManager(const DungeonConfig& config, const CombatGoals& goals,
+                               uint16_t chestRange, uint32_t seed):
+        generator(config.minerals, seed),
         mining(config.miningRange),
-        loader(config, seed),
-        combat(config.enemies, seed),
-        interactions(rooms, mining, generator, combat) {}
+        loader(config.mineralDensityPercent, config.mineralDensityByRoom, config.chestLoot, seed),
+        combat(config.enemies, goals, seed),
+        interactions(rooms, mining, generator, combat, chestRange) {}
 
 bool DungeonManager::initialize(const std::map<uint8_t, DungeonRoomLayout>& layout,
                                 EntityIdGenerator& entityIds) {
@@ -50,8 +51,9 @@ bool DungeonManager::useSelectedItem(PlayerManager& players, uint16_t playerId, 
 std::vector<LootData> DungeonManager::getGroundItems(uint8_t number) const {
     return rooms.getGroundItems(number);
 }
-bool DungeonManager::collectNearbyItems(PlayerManager& players, uint16_t playerId) {
-    return interactions.collectNearbyItems(players, playerId);
+bool DungeonManager::collectNearbyItems(PlayerManager& players, uint16_t playerId,
+                                        uint16_t pickupRange) {
+    return interactions.collectNearbyItems(players, playerId, pickupRange);
 }
 
 void DungeonManager::update(std::chrono::milliseconds elapsed,
@@ -105,7 +107,7 @@ uint16_t DungeonManager::killEnemies(PlayerManager& players, uint16_t playerId, 
 
 void DungeonManager::removeBrokenMinerals() { rooms.removeBrokenMinerals(); }
 std::optional<OpenChestData> DungeonManager::openChestFor(const PlayerSnapshot& player) const {
-    return rooms.openChestFor(player);
+    return interactions.openChestFor(player);
 }
 
 bool DungeonManager::depositInChest(PlayerManager& players, uint16_t playerId,

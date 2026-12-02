@@ -12,10 +12,10 @@
 #include "server_constants.h"
 #include "town_types.h"
 
-bool TownMap::initialize(const TownConfig& config) {
+bool TownMap::initialize(const TownConfig& config, const CollisionBox& playerBox) {
     const auto& map = config.map;
     const auto limit = std::numeric_limits<uint16_t>::max();
-    if (map.width == 0 || map.height == 0 || map.tileSize < entity_dimensions::PLAYER.width ||
+    if (map.width == 0 || map.height == 0 || map.tileSize < playerBox.getWidth() ||
         static_cast<uint32_t>(map.width) * map.tileSize > limit ||
         static_cast<uint32_t>(map.height) * map.tileSize > limit ||
         static_cast<uint32_t>(map.width) * map.height > 1024 * 1024) {
@@ -74,7 +74,6 @@ bool TownMap::initialize(const TownConfig& config) {
     }
 
     ZoneMap prepared{tiles, map.tileSize};
-    const CollisionBox playerBox{entity_dimensions::PLAYER};
     std::optional<Position> toFarm;
     std::optional<Position> toMine;
     std::set<ZoneMap::Cell> cells;

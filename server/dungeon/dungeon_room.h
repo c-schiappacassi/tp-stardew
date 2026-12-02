@@ -15,6 +15,8 @@
 #include "rooms/room_geometry.h"
 #include "rooms/room_minerals.h"
 
+class ChestInteractions;
+
 class DungeonRoom {
 private:
     uint8_t number;
@@ -55,7 +57,8 @@ public:
     ChestManager& getChests();
     const ChestManager& getChests() const;
     GroundItems& getStorageItems();
-    std::optional<bool> interactWithChest(PlayerManager& players, uint16_t playerId,
+    std::optional<bool> interactWithChest(const ChestInteractions& interactions,
+                                          PlayerManager& players, uint16_t playerId,
                                           Direction direction, EntityIdGenerator& ids,
                                           std::chrono::steady_clock::time_point now);
 };

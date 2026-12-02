@@ -9,6 +9,7 @@
 #include "protocol_types.h"
 
 struct TownConfig;
+class CollisionBox;
 
 class TownMap {
 private:
@@ -21,7 +22,7 @@ private:
     uint16_t tileSizePx = 0;
 
 public:
-    bool initialize(const TownConfig& config);
+    bool initialize(const TownConfig& config, const CollisionBox& playerBox);
     const ZoneMap& getMap() const;
     bool canWalk(const CollisionBounds& bounds) const;
     std::optional<Position> connectionTo(Zone destination) const;

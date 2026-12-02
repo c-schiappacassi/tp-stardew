@@ -51,7 +51,9 @@ Position InteriorTomlReader::positionAt(const toml::node* node, const ZoneMap& t
 }
 
 InteriorTemplate InteriorTomlReader::readTemplate(const toml::table& table, InteriorId id,
-                                                  const std::string& field) {
+                                                  const std::string& field,
+                                                  const CollisionBox& playerBox,
+                                                  uint16_t bedRange) {
     const int width = numberAt(table.get(server_constants::WIDTH), 256,
                                field + server_constants::FIELD_WIDTH);
     const int height = numberAt(table.get(server_constants::HEIGHT), 256,
@@ -140,12 +142,13 @@ InteriorTemplate InteriorTomlReader::readTemplate(const toml::table& table, Inte
     InteriorLayout layout;
     layout.location = {id, 0};
     result.applyTo(layout);
-    if (!Interior::validLayout(layout))
+    if (!Interior::validLayout(layout, playerBox, bedRange))
         invalid(field, server_constants::INVALID_INTERIOR_PASSAGES_BEDS_OR_MERCHANT_POSITION);
     return result;
 }
 
-InteriorTemplates InteriorTomlReader::read(const toml::table& root) {
+InteriorTemplates InteriorTomlReader::read(const toml::table& root, const CollisionBox& playerBox,
+                                           uint16_t bedRange) {
     InteriorTemplates result;
     for (const auto& node:
          arrayAt(root.get(server_constants::INTERIORS), server_constants::INTERIORS)) {
@@ -154,13 +157,20 @@ InteriorTemplates InteriorTomlReader::read(const toml::table& root) {
                 static_cast<InteriorId>(numberAt(table.get(server_constants::INTERIOR_ID),
                                                  static_cast<int>(InteriorId::ComunityCenter),
                                                  server_constants::INTERIORS_INTERIOR_ID));
-        if (!result.emplace(id, readTemplate(table, id, server_constants::INTERIORS)).second)
+        if (!result.emplace(id, readTemplate(table, id, server_constants::INTERIORS, playerBox,
+                                             bedRange))
+                     .second)
             invalid(server_constants::INTERIORS_INTERIOR_ID,
                     server_constants::DUPLICATE_INTERIOR_TEMPLATE);
+    }
+    for (int id = 0; id <= static_cast<int>(InteriorId::ComunityCenter); ++id) {
+        if (!result.contains(static_cast<InteriorId>(id)))
+            invalid("interiors", "missing template for interior_id " + std::to_string(id));
     }
     return result;
 }
 
-InteriorTemplates InteriorTomlReader::readFile(const std::string& path) {
-    return read(toml::parse_file(path));
+InteriorTemplates InteriorTomlReader::readFile(const std::string& path,
+                                               const CollisionBox& playerBox, uint16_t bedRange) {
+    return read(toml::parse_file(path), playerBox, bedRange);
 }

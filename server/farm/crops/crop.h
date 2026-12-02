@@ -32,7 +32,7 @@ private:
 
 public:
     Crop(EntityId id, const Position& position, const CropDefinition& definition,
-         std::chrono::milliseconds dayLength);
+         std::chrono::milliseconds dayLength, const CropQualityThresholds& thresholds);
     EntityId getId() const;
     const Position& getPosition() const;
     CropType getType() const;

@@ -14,6 +14,11 @@ private:
     using RoomView = std::ranges::transform_view<std::ranges::ref_view<const std::vector<Room>>,
                                                  const Interior& (*)(const Room&)>;
     std::vector<Room> rooms;
+    CollisionBox playerBox;
+    uint16_t bedRange;
+    uint16_t merchantRange;
+    PlacementConfig decorationPlacement;
+    ChestInteractions chestInteractions;
 
     static const Interior& commonRoom(const Room& room);
     bool add(const InteriorLayout& layout, EntityIdGenerator& ids);
@@ -26,6 +31,9 @@ private:
     const InteriorPlayer* houseFor(const PlayerSnapshot& player) const;
 
 public:
+    InteriorRooms(const CollisionBox& playerBox, uint16_t bedRange, uint16_t merchantRange,
+                  const PlacementConfig& decorationPlacement,
+                  const ChestInteractions& chestInteractions);
     bool initialize(const std::vector<InteriorLayout>& layouts, EntityIdGenerator& ids);
     bool initializeTown(const std::vector<InteriorLayout>& layouts, EntityIdGenerator& ids);
     const Interior* find(const InteriorLocation& location) const;
@@ -42,7 +50,7 @@ public:
     std::optional<OpenChestData> openChestFor(const PlayerSnapshot& player) const;
     void depositInChest(PlayerManager& players, uint16_t playerId, const ItemTransferDTO& command);
     void withdrawFromChest(PlayerManager& players, uint16_t playerId, const SelectItemDTO& command);
-    void collectNearbyItems(PlayerManager& players, uint16_t playerId);
+    void collectNearbyItems(PlayerManager& players, uint16_t playerId, uint16_t pickupRange);
     std::vector<InteriorData> storageData() const;
     void saveInventories(std::map<uint32_t, std::map<uint8_t, Stack>>& inventories) const;
     void restoreStorage(const std::vector<InteriorData>& saved,

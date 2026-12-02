@@ -9,6 +9,9 @@
 #include <utility>
 #include <vector>
 
+#include "commerce/shop_products.h"
+#include "dungeon/dungeon_types.h"
+
 #include "server_constants.h"
 
 bool ChatCommandParser::number(const std::string& text, uint32_t maximum, uint32_t& value,
@@ -70,7 +73,7 @@ ParsedChatCommand ChatCommandParser::cheat(const std::vector<std::string>& token
     if (name == server_constants::SPAWN_ENEMY) {
         uint32_t amount = 1;
         if ((tokens.size() != 3 && tokens.size() != 4) ||
-            (tokens.size() == 4 && !number(tokens[3], 256, amount))) {
+            (tokens.size() == 4 && !number(tokens[3], EnemyConfig::MAX_ENEMIES_PER_ROOM, amount))) {
             return ChatCommandError{server_constants::USAGE_CHEAT_SPAWN_ENEMY};
         }
         return CheatCommand{CheatAction::SpawnEnemy, amount, tokens[2]};
@@ -83,21 +86,12 @@ ParsedChatCommand ChatCommandParser::cheat(const std::vector<std::string>& token
         }
         Quality quality = Quality::None;
         if (tokens.size() == 5) {
-            const std::pair<std::string_view, Quality> qualities[]{
-                    {server_constants::NONE_2, Quality::None},
-                    {server_constants::BASE, Quality::Base},
-                    {server_constants::GOOD, Quality::Good},
-                    {server_constants::EXCELLENT, Quality::Excellent},
-                    {server_constants::INCREDIBLE, Quality::Incredible},
-                    {server_constants::PERFECT, Quality::Perfect}};
-            const auto found =
-                    std::find_if(std::begin(qualities), std::end(qualities),
-                                 [&](const auto& entry) { return entry.first == tokens[4]; });
-            if (found == std::end(qualities))
+            const auto parsed = shop_products::quality(tokens[4]);
+            if (!parsed)
                 return ChatCommandError{
                         server_constants::
                                 UNKNOWN_QUALITY_USE_NONE_BASE_GOOD_EXCELLENT_INCREDIBLE_OR_PERFECT};
-            quality = found->second;
+            quality = *parsed;
         }
         return CheatCommand{CheatAction::GiveItem, amount, tokens[2], quality};
     }

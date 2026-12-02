@@ -15,6 +15,7 @@ class CommunityChat final: public CommunityChatService {
     CommunityDonations donations;
     CommunityRewards& rewards;
     CommunityState snapshot;
+    CombatGoals goals;
     std::set<uint16_t> visitors;
     std::set<std::string> victoryRecipients;
 
@@ -24,7 +25,7 @@ class CommunityChat final: public CommunityChatService {
     std::vector<ChatMessageData> execute(const ChatCommandContext&, const DonateCoinsCommand&);
 
 public:
-    CommunityChat(CommunityCenter& center, CommunityRewards& rewards);
+    CommunityChat(CommunityCenter& center, CommunityRewards& rewards, const CombatGoals& goals);
     std::vector<ChatMessageData> execute(const ChatCommandContext& context,
                                          const CommunityCommand& command) override;
     std::vector<ChatMessageData> completeCheat(const CheatCommand& command) override;

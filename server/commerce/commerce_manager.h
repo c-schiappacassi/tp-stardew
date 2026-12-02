@@ -21,7 +21,7 @@ class CommerceManager final: public MerchantChatService {
     MerchantChat chat;
 
 public:
-    explicit CommerceManager(WorldManager& world, const MarketConfig& config = {},
+    explicit CommerceManager(WorldManager& world, const MarketConfig& config,
                              uint32_t seed = std::random_device()());
 
     CommerceManager(const CommerceManager&) = delete;

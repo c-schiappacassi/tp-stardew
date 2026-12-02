@@ -1,5 +1,6 @@
 #include "animal_movement.h"
 
+#include <array>
 #include <limits>
 #include <stdexcept>
 
@@ -88,12 +89,14 @@ void AnimalMovement::tick(EntityId id, Placement& placement, std::mt19937& rando
     }
 
     if (ticksUntilDecision == 0) {
-        constexpr Direction choices[]{Direction::None, Direction::Up, Direction::Down,
-                                      Direction::Left, Direction::Right};
-
-        std::uniform_int_distribution<int> choice{0, 4};
-
-        movementDirection = choices[choice(random)];
+        constexpr std::array choices{Direction::Up, Direction::Down, Direction::Left,
+                                     Direction::Right};
+        const auto total =
+                config.idleWeight + static_cast<uint32_t>(choices.size()) * config.directionWeight;
+        const auto choice = std::uniform_int_distribution<uint32_t>{0, total - 1}(random);
+        movementDirection = Direction::None;
+        if (config.directionWeight != 0 && choice >= config.idleWeight)
+            movementDirection = choices[(choice - config.idleWeight) / config.directionWeight];
         ticksUntilDecision = config.decisionIntervalTicks;
     }
 

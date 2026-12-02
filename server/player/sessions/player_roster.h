@@ -36,7 +36,7 @@ private:
     PlayerRecord* findByName(const std::string& name);
 
 public:
-    PlayerRoster(const PlayerConfig& config, const MovementRules& movement,
+    PlayerRoster(PlayerFactory factory, const MovementRules& movement,
                  const PlayerSpawnSource& spawns, uint8_t maxPlayers);
 
     Admission addPlayer(const std::string& name, const PlayerData& appearance,

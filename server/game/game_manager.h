@@ -25,7 +25,7 @@ private:
     void startGame(const std::string& id, const std::shared_ptr<Game>& game);
 
 public:
-    explicit GameManager(const GameConfig& config = {});
+    explicit GameManager(const GameConfig& config);
     ~GameManager();
 
     GameManager(const GameManager&) = delete;

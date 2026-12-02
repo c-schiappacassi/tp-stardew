@@ -5,16 +5,19 @@
 #include <stdexcept>
 #include <utility>
 
+#include "config/gameplay_toml_reader.h"
 #include "config/interior_toml_reader.h"
 
 #include "server_constants.h"
 
 GameManager Server::loadGameManager() {
     for (auto directory = std::filesystem::current_path();; directory = directory.parent_path()) {
-        const auto candidate = directory / server_constants::INTERIORS_TOML_PATH;
-        if (std::filesystem::is_regular_file(candidate)) {
-            GameConfig config;
-            config.interiors = InteriorTomlReader{}.readFile(candidate.string());
+        const auto interiors = directory / server_constants::INTERIORS_TOML_PATH;
+        if (std::filesystem::is_regular_file(interiors)) {
+            auto config = gameplay_toml::readFile(interiors.parent_path() / "gameplay.toml");
+            config.interiors =
+                    InteriorTomlReader::readFile(interiors.string(), config.player.rules.collision,
+                                                 config.worldInteractions.bedRange);
             return GameManager(config);
         }
         if (directory == directory.root_path())

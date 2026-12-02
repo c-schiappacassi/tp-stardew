@@ -7,11 +7,8 @@
 #include "common/map/map_rules.h"
 #include "dungeon/dungeon_types.h"
 #include "entities/entity_dimensions.h"
-#include "world/interiors/interior_layout.h"
 
 #include "server_constants.h"
-
-static_assert(DUNGEON_ROOM_COUNT == map_rules::MINE_LEVEL_COUNT, SERVER_MAP_LEVEL_COUNT_ASSERTION);
 
 ZoneMap MapConverter::convertTerrain(const EditorZoneData& zone, const std::string& name) {
     if (zone.width <= 0 || zone.height <= 0 ||
@@ -80,16 +77,17 @@ std::vector<Position> MapConverter::extraDoorTiles(const ZoneMap& terrain,
     return extra;
 }
 
-FarmLayout MapConverter::convertFarm(const EditorZoneData& zone) {
+FarmLayout MapConverter::convertFarm(const EditorZoneData& zone,
+                                     const InteriorTemplate& houseTemplate) {
     FarmLayout farm;
     farm.terrain = convertTerrain(zone, server_constants::FARM);
 
-    if (zone.buildings.empty() || zone.buildings.size() > 4) {
+    if (zone.buildings.empty() || zone.buildings.size() > map_rules::MAX_FARM_HOUSES) {
         throw std::invalid_argument(
                 server_constants::A_PLAYABLE_FARM_MUST_CONTAIN_BETWEEN_1_AND_4_HOUSES);
     }
     if (zone.playerHouses &&
-        (*zone.playerHouses < 1 ||
+        (*zone.playerHouses < map_rules::MIN_FARM_HOUSES ||
          static_cast<std::size_t>(*zone.playerHouses) != zone.buildings.size())) {
         throw std::invalid_argument(
                 server_constants::FARM_PLAYER_HOUSES_DOES_NOT_MATCH_FARM_BUILDINGS);
@@ -119,7 +117,9 @@ FarmLayout MapConverter::convertFarm(const EditorZoneData& zone) {
                 convertPosition(farm.terrain, map_rules::returnTileOf(building.door),
                                 field + server_constants::FIELD_RETURN);
 
-        InteriorLayout house = makePlayerHouseInterior(static_cast<uint8_t>(index));
+        InteriorLayout house;
+        house.location = {InteriorId::PlayerHouse, static_cast<uint8_t>(index)};
+        houseTemplate.applyTo(house);
         house.outside.zone = Zone::Farm;
         house.outside.position = outside;
         house.extraOutside = extraDoors(farm.terrain, building, field);
@@ -238,10 +238,7 @@ TownConfig MapConverter::convertTown(const EditorZoneData& zone,
         InteriorLayout room;
         room.location = {interiorId, 0};
         room.outside.zone = Zone::Town;
-        if (const auto layout = interiors.find(interiorId); layout != interiors.end())
-            layout->second.applyTo(room);
-        else
-            room = makeTownInterior(interiorId);
+        interiors.at(interiorId).applyTo(room);
 
         room.outside.position = door;
         room.extraOutside = extraDoors(terrain, building, server_constants::TOWN_BUILDING);
@@ -317,13 +314,8 @@ WorldSetup MapConverter::convert(const MapData& data, uint8_t worldId,
 
     WorldSetup setup;
     setup.worldId = worldId;
-    setup.farm = convertFarm(data.farm);
+    setup.farm = convertFarm(data.farm, interiors.at(InteriorId::PlayerHouse));
     setup.townConfig = convertTown(data.town, interiors);
-    for (auto& room: setup.farm.interiors) {
-        const auto found = interiors.find(room.location.interior_id);
-        if (found != interiors.end())
-            found->second.applyTo(room);
-    }
 
     for (std::size_t index = 0; index < data.mineLevels.size(); ++index) {
         const uint8_t level = static_cast<uint8_t>(index + 1);

@@ -6,14 +6,20 @@
 #include <utility>
 
 #include "commerce/commerce_manager.h"
+#include "farm/farm_product.h"
 #include "player/player_manager.h"
 #include "world/world_manager.h"
 
 #include "server_constants.h"
 
-CommunityRewards::CommunityRewards(const CommunityCenter& center, WorldManager& world,
+CommunityRewards::CommunityRewards(const CommunityCenter& center,
+                                   const CommunityRewardConfig& config, WorldManager& world,
                                    CommerceManager& commerce):
-        center(center), world(world), commerce(commerce) {}
+        center(center), config(config), world(world), commerce(commerce) {
+    config.validate();
+}
+
+const CommunityRewardConfig& CommunityRewards::rewardConfig() const { return config; }
 
 void CommunityRewards::updateMarket() {
     if (center.isComplete(CommunityBundle::Money) && !marketRewardScheduled) {
@@ -39,19 +45,18 @@ void CommunityRewards::unlock(PlayerManager& playerManager, uint16_t playerId,
                               CommunityBundle bundle, CommunityPlayerRewards& rewards) {
     switch (bundle) {
         case CommunityBundle::Crops:
-            for (const auto seed: community_bundle::cropRewardSeeds) {
-                rewards.pendingSeeds[seed] = center.getConfig().seedReward;
-            }
+            rewards.pendingSeeds = config.seedRewards;
             break;
         case CommunityBundle::Metals:
-            rewards.pendingCoins += center.getConfig().metalGoldReward;
+            rewards.pendingCoins += config.metalGoldReward;
             break;
         case CommunityBundle::Animals:
-            rewards.pendingCoins += grantAnimals(AnimalSpecies::Cow, 1);
-            rewards.pendingCoins += grantAnimals(AnimalSpecies::Chicken, 2);
+            rewards.pendingCoins += grantAnimals(AnimalSpecies::Cow, config.cowReward);
+            rewards.pendingCoins += grantAnimals(AnimalSpecies::Chicken, config.chickenReward);
             break;
         case CommunityBundle::Combat:
-            playerManager.apply(playerId, player_action::ApplyCombatBonus{});
+            playerManager.apply(playerId,
+                                player_action::ApplyCombatBonus{config.combatBonusPercent});
             break;
         case CommunityBundle::Money:
             break;
@@ -115,21 +120,19 @@ void CommunityRewards::validate(const std::map<std::string, CommunityPlayerRewar
                          [&progress](auto bundle) { return progress.completed.contains(bundle); }))
             throw std::invalid_argument(server_constants::INVALID_GRANTED_REWARD);
         for (const auto& [seed, pending]: rewards.pendingSeeds) {
-            const auto& seeds = community_bundle::cropRewardSeeds;
+            const auto& seeds = farm_products::CROP_SEEDS;
             if (std::find(seeds.begin(), seeds.end(), seed) == seeds.end() ||
-                pending > center.getConfig().seedReward ||
                 (pending != 0 && !rewards.granted.contains(CommunityBundle::Crops))) {
                 throw std::invalid_argument(server_constants::INVALID_PENDING_SEEDS);
             }
         }
         uint64_t maximumCoins = 0;
         if (rewards.granted.contains(CommunityBundle::Metals)) {
-            maximumCoins = center.getConfig().metalGoldReward;
+            maximumCoins = std::numeric_limits<uint32_t>::max();
         }
         if (rewards.granted.contains(CommunityBundle::Animals)) {
-            maximumCoins += world.animalBasePrice(AnimalSpecies::Cow).value_or(0);
-            maximumCoins += 2 * static_cast<uint64_t>(
-                                        world.animalBasePrice(AnimalSpecies::Chicken).value_or(0));
+            maximumCoins += uint64_t{2} * std::numeric_limits<uint8_t>::max() *
+                            std::numeric_limits<uint32_t>::max();
         }
         if (rewards.pendingCoins > maximumCoins)
             throw std::invalid_argument(server_constants::INVALID_PENDING_COINS);
@@ -137,10 +140,11 @@ void CommunityRewards::validate(const std::map<std::string, CommunityPlayerRewar
 }
 
 void CommunityRewards::restore(std::map<std::string, CommunityPlayerRewards> saved,
-                               MarketDiscount discount) {
+                               MarketDiscount discount, bool moneyWasCompleted) {
     validate(saved, center.getProgress(), discount);
     players = std::move(saved);
-    marketRewardScheduled = center.isComplete(CommunityBundle::Money);
+    marketRewardScheduled = moneyWasCompleted;
     commerce.restoreDiscount(discount);
+    updateMarket();
     ++revision;
 }

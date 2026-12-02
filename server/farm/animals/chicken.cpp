@@ -5,9 +5,9 @@
 #include "server_constants.h"
 
 Chicken::Chicken(EntityId id, const Position& position, AnimalType type,
-                 std::chrono::milliseconds productionInterval,
+                 std::chrono::milliseconds productionInterval, uint16_t productionYield,
                  const AnimalMovementConfig& movementConfig):
-        Animal(id, position, type, productionInterval, movementConfig) {
+        Animal(id, position, type, productionInterval, productionYield, movementConfig) {
     if (animalSpeciesForType(type) != AnimalSpecies::Chicken) {
         throw std::invalid_argument(server_constants::THE_VARIANT_DOES_NOT_BELONG_TO_A_CHICKEN);
     }

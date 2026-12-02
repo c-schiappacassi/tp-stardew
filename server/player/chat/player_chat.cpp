@@ -13,8 +13,8 @@
 
 #include "server_constants.h"
 
-PlayerChat::PlayerChat(PlayerManager& manager, ChatServices services):
-        manager(manager), services(std::move(services)) {}
+PlayerChat::PlayerChat(PlayerManager& manager, uint16_t giftRange, ChatServices services):
+        manager(manager), services(std::move(services)), gifts(giftRange) {}
 
 bool PlayerChat::interact(PlayerRecord& sender, Direction direction) const {
     if (!services.merchants || !sender.getPlayer().canAct())

@@ -17,20 +17,21 @@ class ZoneMap;
 
 class FarmTargeting {
 private:
+    uint16_t range;
     static int64_t squaredDistance(const Position& origin, const Position& target);
-    static bool canReach(const PlayerSnapshot& player, const Position& position,
-                         Direction direction, const ZoneMap& map);
+    bool canReach(const PlayerSnapshot& player, const Position& position, Direction direction,
+                  const ZoneMap& map) const;
 
 public:
-    static bool hasClearPath(const Position& origin, const Position& target, const ZoneMap& map);
-    static std::optional<Position> findAdjacentPosition(const PlayerSnapshot& player,
-                                                        Direction direction, const ZoneMap& map,
-                                                        const CollisionBox& collision);
-    static const Crop* findCropToWater(const PlayerSnapshot& player, const FarmTerrain& terrain,
-                                       const CropManager& crops, Direction direction);
-    static std::optional<FarmCollectionTarget> findCollectionTarget(const PlayerSnapshot& player,
-                                                                    const FarmTerrain& terrain,
-                                                                    const CropManager& crops,
-                                                                    const AnimalManager& animals,
-                                                                    Direction direction);
+    explicit FarmTargeting(uint16_t range);
+    std::optional<Position> findAdjacentPosition(const PlayerSnapshot& player, Direction direction,
+                                                 const ZoneMap& map,
+                                                 const CollisionBox& collision) const;
+    const Crop* findCropToWater(const PlayerSnapshot& player, const FarmTerrain& terrain,
+                                const CropManager& crops, Direction direction) const;
+    std::optional<FarmCollectionTarget> findCollectionTarget(const PlayerSnapshot& player,
+                                                             const FarmTerrain& terrain,
+                                                             const CropManager& crops,
+                                                             const AnimalManager& animals,
+                                                             Direction direction) const;
 };

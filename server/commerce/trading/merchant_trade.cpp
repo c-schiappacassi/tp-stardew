@@ -83,21 +83,23 @@ TradeResult MerchantTrade::sell(PlayerManager& players, uint16_t playerId, NpcId
     const auto items = players.inventory(playerId);
     std::vector<std::pair<uint8_t, uint16_t>> quantities;
     uint16_t remaining = command.quantity;
-    uint64_t totalQuarters = 0;
+    uint64_t total = 0;
+    uint64_t fractionalTotal = 0;
     for (const auto& [slot, stack]: items) {
         if (stack.item_id != *item || remaining == 0)
             continue;
-        const auto unitPrice = shop_products::salePriceQuarters(*basePrice, stack.qual);
+        const auto unitPrice = prices.scaledSalePrice(*basePrice, stack.qual);
         if (!unitPrice)
             return {TradeStatus::UnknownQuality};
         const auto quantity = std::min(remaining, stack.quantity);
-        totalQuarters += prices.sellingPrice(*unitPrice) * quantity;
+        total += (*unitPrice / MarketPrices::PRICE_SCALE) * quantity;
+        fractionalTotal += (*unitPrice % MarketPrices::PRICE_SCALE) * quantity;
         quantities.emplace_back(slot, quantity);
         remaining -= quantity;
     }
     if (remaining != 0)
         return {TradeStatus::MissingItems};
-    const uint64_t total = totalQuarters / 4;
+    total += fractionalTotal / MarketPrices::PRICE_SCALE;
     if (total > goldSpace)
         return {TradeStatus::GoldLimit};
     if (!players.apply(playerId, player_action::SellItems{quantities, static_cast<uint32_t>(total)})

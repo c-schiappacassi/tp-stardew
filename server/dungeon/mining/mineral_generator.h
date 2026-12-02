@@ -17,7 +17,7 @@ private:
     const MineralDefinition* choose(uint8_t roomNumber);
 
 public:
-    explicit MineralGenerator(const DungeonConfig& config = {},
+    explicit MineralGenerator(const std::vector<MineralDefinition>& definitions,
                               uint32_t seed = std::random_device()());
 
     std::optional<Mineral> create(EntityId id, uint8_t roomNumber, const Position& position);

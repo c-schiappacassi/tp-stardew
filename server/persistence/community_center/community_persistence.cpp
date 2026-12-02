@@ -6,6 +6,7 @@
 
 #include "commerce/shop_products.h"
 #include "community/application/community_rewards.h"
+#include "farm/farm_product.h"
 
 #include "server_constants.h"
 
@@ -58,7 +59,7 @@ CommunityPlayerRewards CommunityPersistence::readRewards(const CommunitySaveData
             (static_cast<uint64_t>(
                      counter(data, server_constants::REWARDS, name, server_constants::GOLD_HIGH))
              << 32);
-    for (const auto seed: community_bundle::cropRewardSeeds) {
+    for (const auto seed: farm_products::CROP_SEEDS) {
         const auto quantity = counter(data, server_constants::REWARDS, name,
                                       std::string(shop_products::name(seed)));
         if (quantity > UINT16_MAX)
@@ -94,7 +95,7 @@ CommunitySaveData CommunityPersistence::save(const CommunityCenter& center,
         saved[server_constants::GRANTED] = rewardMask(pending.granted);
         saved[server_constants::GOLD_LOW] = static_cast<uint32_t>(pending.pendingCoins);
         saved[server_constants::GOLD_HIGH] = static_cast<uint32_t>(pending.pendingCoins >> 32);
-        for (const auto seed: community_bundle::cropRewardSeeds) {
+        for (const auto seed: farm_products::CROP_SEEDS) {
             const auto quantity = pending.pendingSeeds.find(seed);
             saved[std::string(shop_products::name(seed))] =
                     quantity == pending.pendingSeeds.end() ? 0 : quantity->second;
@@ -106,7 +107,7 @@ CommunitySaveData CommunityPersistence::save(const CommunityCenter& center,
 void CommunityPersistence::restore(CommunityCenter& center, CommunityRewards& rewards,
                                    const CommunitySaveData& data) {
     CommunityProgress progress;
-    for (const auto& [item, required]: center.getConfig().requirements) {
+    for (const auto& [item, required]: center.requirements().items) {
         progress.donations.emplace(
                 item, counter(data, server_constants::PROGRESS, server_constants::ITEMS,
                               std::string(shop_products::name(item))));
@@ -136,5 +137,6 @@ void CommunityPersistence::restore(CommunityCenter& center, CommunityRewards& re
     center.validate(progress);
     rewards.validate(players, progress, marketDiscount);
     center.restore(progress);
-    rewards.restore(std::move(players), marketDiscount);
+    rewards.restore(std::move(players), marketDiscount,
+                    progress.completed.contains(CommunityBundle::Money));
 }

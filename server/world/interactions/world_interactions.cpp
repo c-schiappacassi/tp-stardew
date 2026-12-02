@@ -6,8 +6,13 @@
 #include "world/interiors/interior_rooms.h"
 
 WorldInteractions::WorldInteractions(DungeonManager& dungeon, FarmManager& farm,
-                                     InteriorRooms& interiors, EntityIdGenerator& ids):
-        dungeon(dungeon), farm(farm), interiors(interiors), entityIds(ids) {}
+                                     InteriorRooms& interiors, EntityIdGenerator& ids,
+                                     uint16_t pickupRange):
+        dungeon(dungeon),
+        farm(farm),
+        interiors(interiors),
+        entityIds(ids),
+        pickupRange(pickupRange) {}
 
 void WorldInteractions::useSelectedItem(PlayerManager& players, uint16_t playerId,
                                         Direction direction,
@@ -63,10 +68,10 @@ void WorldInteractions::collectNearbyItems(PlayerManager& players,
     for (const auto id: playerIds) {
         const auto zone = players.snapshot(id).getZone();
         if (zone == Zone::Farm)
-            farm.collectNearbyItems(players, id);
+            farm.collectNearbyItems(players, id, pickupRange);
         else if (zone == Zone::Dungeon)
-            dungeon.collectNearbyItems(players, id);
+            dungeon.collectNearbyItems(players, id, pickupRange);
         else if (zone == Zone::InsideHouse)
-            interiors.collectNearbyItems(players, id);
+            interiors.collectNearbyItems(players, id, pickupRange);
     }
 }

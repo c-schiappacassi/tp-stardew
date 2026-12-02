@@ -12,9 +12,7 @@
 #include "dtos/interior_dtos.h"
 #include "dtos/inventory_dtos.h"
 #include "entities/collision_box.h"
-#include "entities/entity_dimensions.h"
 
-#include "game_time.h"
 #include "position.h"
 #include "protocol_types.h"
 
@@ -32,21 +30,49 @@ struct ToolConfig {
     uint32_t intervalMs;
 };
 
-struct PlayerConfig {
-    uint16_t swordDamage = 20;
-    uint16_t swordRange = 40;
-    uint32_t damageGraceMs = 350;
-    uint8_t passoutGoldPercent = 10;
-    uint32_t dayDurationMs =
-            std::chrono::duration_cast<std::chrono::milliseconds>(game_time::DAY_DURATION).count();
-    std::map<ItemId, ToolConfig> tools{{ItemId::Pickaxe, {2, 500}},
-                                       {ItemId::WateringCan, {2, 500}},
-                                       {ItemId::Shovel, {2, 500}},
-                                       {ItemId::Sword, {2, 500}}};
-    CollisionBox collision{entity_dimensions::PLAYER};
-    CollisionBox hitbox{entity_dimensions::PLAYER_HITBOX};
+struct VitalsConfig {
+    uint8_t lowHealthPercent{};
+    uint8_t lowEnergyPercent{};
+    uint8_t tiredMovementPercent{};
+    uint8_t lowHealthDamagePercent{};
+    uint8_t passoutRecoveryPercent{};
 
     void validate() const;
+};
+
+struct PlacementConfig {
+    uint16_t range{};
+    ToolConfig action{};
+};
+
+struct PlayerStartingConfig {
+    uint16_t initialHealth{};
+    uint16_t initialEnergy{};
+    uint32_t startingGoldMin{};
+    uint32_t startingGoldMax{};
+    std::vector<Stack> startingItems;
+};
+
+struct PlayerRules {
+    uint16_t swordDamage{};
+    uint16_t swordRange{};
+    uint16_t miningPower{};
+    uint16_t lowHealthMiningPower{};
+    uint32_t damageGraceMs{};
+    uint8_t passoutGoldPercent{};
+    std::map<ItemId, ToolConfig> tools;
+    CollisionBox collision{0, 0};
+    CollisionBox hitbox{0, 0};
+
+    void validate() const;
+};
+
+struct PlayerConfig {
+    PlayerStartingConfig starting;
+    PlayerRules rules;
+    VitalsConfig vitals;
+    int movementStep{};
+    uint16_t giftRange{};
 };
 
 namespace player_action {
@@ -98,7 +124,9 @@ struct SetVitals {
     uint16_t energy;
 };
 struct RestoreVitals {};
-struct ApplyCombatBonus {};
+struct ApplyCombatBonus {
+    uint8_t percent;
+};
 struct ReceiveDamage {
     uint16_t damage;
     std::chrono::steady_clock::time_point now;

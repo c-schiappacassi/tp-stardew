@@ -19,7 +19,7 @@ private:
     std::set<ZoneMap::Cell> dirtCells;
 
 public:
-    bool initialize(const FarmLayout& layout);
+    bool initialize(const FarmLayout& layout, const CollisionBox& playerBox);
     bool isInitialized() const;
     bool setMap(const ZoneMap& map);
     bool setReservedPositions(const std::vector<Position>& positions);

@@ -13,13 +13,13 @@
 
 bool FarmLoader::load(const FarmLayout& layout, FarmTerrain& terrain, CropManager& crops,
                       AnimalManager& animals, DecorationManager& decorations, ChestManager& chests,
-                      EntityIdGenerator& ids) {
+                      EntityIdGenerator& ids, const CollisionBox& playerBox) {
     const auto validBase = [](const Position& base) {
         return base.getX() >= 0 && base.getY() > 0 &&
                base.getX() <= std::numeric_limits<uint16_t>::max() &&
                base.getY() <= std::numeric_limits<uint16_t>::max();
     };
-    if (!terrain.initialize(layout))
+    if (!terrain.initialize(layout, playerBox))
         return false;
     auto& space = terrain.getSpace();
     if (!std::all_of(layout.tilledSoil.begin(), layout.tilledSoil.end(),
@@ -67,5 +67,5 @@ bool FarmLoader::load(const FarmLayout& layout, FarmTerrain& terrain, CropManage
         }
         ids.generate();
     }
-    return terrain.canWalk(CollisionBox{entity_dimensions::PLAYER}.at(layout.spawn));
+    return terrain.canWalk(playerBox.at(layout.spawn));
 }

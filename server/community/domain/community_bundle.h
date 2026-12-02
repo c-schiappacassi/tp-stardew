@@ -15,11 +15,8 @@ inline constexpr std::array requiredItems{
         ItemId::Strawberry, ItemId::Scallion, ItemId::Potato, ItemId::Pumpkin, ItemId::Coal,
         ItemId::Lapis,      ItemId::Silver,   ItemId::Gold,   ItemId::Milk,    ItemId::Egg};
 
-inline constexpr std::array cropRewardSeeds{ItemId::StrawberrySeed, ItemId::ScallionSeed,
-                                            ItemId::PotatoSeed, ItemId::PumpkinSeed};
-
 std::string_view name(CommunityBundle bundle);
 std::optional<CommunityBundle> fromName(std::string_view name);
 std::optional<CommunityBundle> forItem(ItemId item);
-bool acceptsQuality(ItemId item, Quality quality);
+bool acceptsQuality(ItemId item, Quality quality, Quality cropMinQuality);
 }  // namespace community_bundle

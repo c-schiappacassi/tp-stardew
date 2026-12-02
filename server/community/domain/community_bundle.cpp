@@ -5,12 +5,12 @@
 
 #include "server_constants.h"
 
-bool community_bundle::acceptsQuality(ItemId item, Quality quality) {
+bool community_bundle::acceptsQuality(ItemId item, Quality quality, Quality cropMinQuality) {
     const auto bundle = forItem(item);
     if (!bundle)
         return false;
-    return *bundle != CommunityBundle::Crops || quality == Quality::Incredible ||
-           quality == Quality::Perfect;
+    return quality <= Quality::Perfect &&
+           (*bundle != CommunityBundle::Crops || quality >= cropMinQuality);
 }
 
 std::string_view community_bundle::name(CommunityBundle bundle) {

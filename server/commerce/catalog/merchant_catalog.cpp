@@ -21,23 +21,26 @@ std::optional<uint32_t> MerchantCatalog::priceOf(const std::vector<ShopItemPrice
     return found->price;
 }
 
-MerchantCatalog::MerchantCatalog(const MarketConfig& config, const MarketPrices& prices,
-                                 uint32_t seed):
-        config(config), prices(prices), random(seed) {
+void RobinShopConfig::validate() const {
     std::set<ItemId> registered;
     std::size_t rotating = 0;
-    for (const auto& product: config.robin.products) {
+    for (const auto& product: products) {
         if (!registered.insert(product.item).second ||
-            (product.item != ItemId::Chest && !decoration_items::isDecoration(product.item)) ||
-            product.rotates != (product.item != ItemId::Chest)) {
+            (product.item != ItemId::Chest && !decoration_items::isDecoration(product.item))) {
             throw std::invalid_argument(server_constants::INVALID_ROBIN_CATALOG);
         }
         if (product.rotates)
             ++rotating;
     }
-    if (config.robin.dailyRotationCount > rotating) {
+    if (dailyRotationCount > rotating) {
         throw std::invalid_argument(server_constants::ROBIN_ROTATION_EXCEEDS_THE_CATALOG_SIZE);
     }
+}
+
+MerchantCatalog::MerchantCatalog(const MarketCatalogConfig& config, const MarketPrices& prices,
+                                 uint32_t seed):
+        config(config), prices(prices), random(seed) {
+    config.robin.validate();
     advanceDay();
 }
 
@@ -77,10 +80,7 @@ std::vector<ChatMessageData> MerchantCatalog::messages(NpcId merchant,
     const std::string name{shop_products::merchantName(merchant)};
     std::vector<ChatMessageData> messages{{name, server_constants::CATALOG_UNIT_PRICES_IN_GOLD}};
     if (prices.hasDiscount())
-        messages.push_back(
-                {name,
-                 server_constants::
-                         COMMUNITY_REWARD_ACTIVE_TODAY_BUY_AT_HALF_PRICE_AND_SELL_FOR_DOUBLE});
+        messages.push_back({name, prices.discountDescription()});
     const auto add = [&](std::string_view product, uint32_t price, bool buys) {
         auto prefix = server_constants::SELLING_PREFIX;
         uint64_t unitPrice;
@@ -116,10 +116,11 @@ std::vector<ChatMessageData> MerchantCatalog::messages(NpcId merchant,
         }
     }
     if (merchant == NpcId::Pierre || merchant == NpcId::Clint) {
-        messages.push_back(
-                {name,
-                 server_constants::
-                         BUYING_PRICES_ARE_FOR_BASE_QUALITY_ITEM_QUALITY_GOOD_X1_25_EXCELLENT});
+        const auto& rates = prices.qualitySalePercents();
+        messages.push_back({name, "Quality prices: good " + std::to_string(rates[0]) +
+                                          "%, excellent " + std::to_string(rates[1]) + "%."});
+        messages.push_back({name, "Incredible " + std::to_string(rates[2]) + "%, perfect " +
+                                          std::to_string(rates[3]) + "%."});
     }
     return messages;
 }

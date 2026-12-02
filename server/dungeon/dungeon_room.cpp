@@ -4,6 +4,7 @@
 #include <utility>
 #include <vector>
 
+#include "chests/interactions/chest_interactions.h"
 #include "dungeon/dungeon_types.h"
 
 #include "server_constants.h"
@@ -106,7 +107,8 @@ ChestManager& DungeonRoom::getChests() { return chests; }
 const ChestManager& DungeonRoom::getChests() const { return chests; }
 GroundItems& DungeonRoom::getStorageItems() { return storageItems; }
 
-std::optional<bool> DungeonRoom::interactWithChest(PlayerManager& players, uint16_t playerId,
+std::optional<bool> DungeonRoom::interactWithChest(const ChestInteractions& interactions,
+                                                   PlayerManager& players, uint16_t playerId,
                                                    Direction direction, EntityIdGenerator& ids,
                                                    std::chrono::steady_clock::time_point now) {
     std::vector<CollisionBounds> obstacles;
@@ -119,12 +121,9 @@ std::optional<bool> DungeonRoom::interactWithChest(PlayerManager& players, uint1
             obstacles.push_back(enemy.bounds(enemy.getPosition()));
     }
     for (const auto& [id, trap]: combat.traps) {
-        int height = 8;
-        if (trap.data.type == TrapType::Spikes) {
-            height = 16;
-        }
-        obstacles.push_back(CollisionBox{16, height}.at(trap.data.pos));
+        obstacles.push_back(trap.bounds);
     }
     space.setObstacles(obstacles);
-    return chests.interact(players, playerId, space, getMap(), storageItems, direction, ids, now);
+    return interactions.interact(players, playerId, chests, space, getMap(), storageItems,
+                                 direction, ids, now);
 }

@@ -7,9 +7,9 @@
 
 #include "server_constants.h"
 
-PlayerRoster::PlayerRoster(const PlayerConfig& config, const MovementRules& movement,
+PlayerRoster::PlayerRoster(PlayerFactory factory, const MovementRules& movement,
                            const PlayerSpawnSource& spawns, uint8_t maxPlayers):
-        maxPlayers(maxPlayers), factory(config), movement(movement), spawns(spawns) {}
+        maxPlayers(maxPlayers), factory(std::move(factory)), movement(movement), spawns(spawns) {}
 
 PlayerRoster::Admission PlayerRoster::addPlayer(const std::string& name,
                                                 const PlayerData& appearance,

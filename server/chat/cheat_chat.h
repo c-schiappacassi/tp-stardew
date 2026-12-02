@@ -15,9 +15,6 @@ class CheatChat final: public CheatChatService {
     WorldManager& world;
     std::function<void()> endDay;
 
-    static const std::pair<std::string_view, ItemId> tools[4];
-
-    static std::optional<ItemId> itemNamed(const std::string& name);
     static std::vector<ChatMessageData> listGiveItems();
 
     static std::string giveItem(PlayerManager& players, uint16_t playerId,

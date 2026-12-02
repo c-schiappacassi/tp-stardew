@@ -5,6 +5,7 @@
 #include <optional>
 #include <vector>
 
+#include "entities/collision_box.h"
 #include "world/world_types.h"
 
 class DungeonManager;
@@ -39,6 +40,7 @@ private:
     const TownMap& town;
     const InteriorRooms& interiors;
     EntityIdGenerator& ids;
+    CollisionBox playerBox;
     std::optional<Entrance> entrance;
     std::optional<FarmTownPassage> farmTown;
     std::map<uint16_t, ReturnPoint> mineReturns;
@@ -60,7 +62,8 @@ private:
 
 public:
     WorldTravel(DungeonManager& dungeon, const FarmManager& farm, const TownMap& town,
-                const InteriorRooms& interiors, EntityIdGenerator& ids);
+                const InteriorRooms& interiors, EntityIdGenerator& ids,
+                const CollisionBox& playerBox);
     void configureFarm(const FarmLayout& layout);
     void resetDungeon();
     bool configureEntrance(const DungeonEntrance& data);

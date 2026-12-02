@@ -3,11 +3,16 @@
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <span>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 #include "chests/chest_types.h"
+#include "common/map/map_rules.h"
 #include "dtos/combat_dtos.h"
 #include "dtos/inventory_dtos.h"
+#include "entities/collision_box.h"
 #include "world/zone_map.h"
 
 #include "game_time.h"
@@ -22,46 +27,88 @@ struct MiningResult {
 
 // Enemy Definitions & Combat Config
 struct EnemyDefinition {
-    uint16_t health = 40;
-    uint16_t damage = 8;
-    uint16_t speed = 32;
-    uint16_t range = 20;
-    uint32_t attackMs = 1000;
+    uint16_t health{};
+    uint16_t damage{};
+    uint16_t speed{};
+    uint16_t range{};
+    uint32_t attackMs{};
+    uint32_t attackAnimationMs{};
+    uint16_t frenzyDamagePercent{};
+    uint16_t frenzySpeedPercent{};
+};
+
+namespace dungeon_enemies {
+std::span<const std::pair<EnemyType, std::string_view>> types();
+
+inline constexpr uint32_t scaledDamage(uint16_t damage, uint16_t percent) {
+    return static_cast<uint32_t>(damage) * percent / 100;
+}
+}  // namespace dungeon_enemies
+
+struct EnemySpawnConfig {
+    std::map<EnemyType, EnemyDefinition> definitions;
+    CollisionBox collision{0, 0};
+    uint16_t spawnSafetyRange{};
+    uint8_t skeletonsPerRoom{};
+    uint8_t orcGroupEvery{};
+    uint16_t orcGroupMin{};
+    uint16_t orcGroupMax{};
+    uint8_t vampirePairEvery{};
+    uint8_t skullEvery{};
+    uint16_t maxEnemiesPerRoom{};
+};
+
+struct DungeonTrapConfig {
+    CollisionBox spikeCollision{0, 0};
+    CollisionBox wallFlameCollision{0, 0};
+    uint32_t inactiveMs{};
+    uint32_t warningMs{};
+    uint32_t activeMs{};
+    uint32_t hitMs{};
+    uint16_t damage{};
+    uint16_t wallFlameRange{};
+    uint8_t spikesPerRoom{};
+    uint8_t wallFlamesPerRoom{};
+};
+
+struct EnemyDeathConfig {
+    uint32_t skeletonReviveMs{};
+    uint32_t corpseMs{};
 };
 
 struct EnemyConfig {
-    std::map<EnemyType, EnemyDefinition> definitions{
-            {EnemyType::Skeleton, {40, 8, 32, 20, 1000}},
-            {EnemyType::Orc, {70, 12, 36, 20, 1200}},
-            {EnemyType::VampireMale, {100, 18, 40, 22, 1000}},
-            {EnemyType::VampireFemale, {90, 12, 60, 22, 900}},
-            {EnemyType::Skull, {1, 10, 0, 160, 1500}}};
-    uint32_t skeletonReviveMs = 7000;
-    uint32_t vampireReviveMs = 3000;
-    uint16_t bloodRadius = 80;
-    uint16_t flameSpeed = 80;
-    uint32_t flameLifetimeMs = 4000;
-    uint32_t trapInactiveMs = 2000;
-    uint32_t trapWarningMs = 700;
-    uint32_t trapActiveMs = 1000;
-    uint32_t trapHitMs = 800;
-    uint16_t trapDamage = 12;
-    uint16_t wallFlameRange = 64;
-    uint16_t spawnSafetyRange = 64;
-    uint8_t skeletonsPerRoom = 1;
-    uint8_t spikesPerRoom = 1;
-    uint8_t wallFlamesPerRoom = 1;
-    uint8_t orcGroupEvery = 3;
-    uint8_t vampirePairEvery = 4;
-    uint8_t skullEvery = 5;
-    uint8_t orcSilverChance = 20;
-    uint8_t miningAmbushChance = 10;
-    uint8_t goldChance = 75;
-    uint16_t goldMin = 2;
-    uint16_t goldMax = 10;
-    uint16_t maxEnemiesPerRoom = 32;
+    static constexpr uint16_t MAX_ENEMIES_PER_ROOM = 256;
+    static constexpr uint16_t MAX_TRAPS_PER_ROOM = 256;
+    static constexpr uint16_t MAX_PROJECTILES_PER_ROOM = 128;
+    static constexpr uint16_t MAX_VAMPIRE_FRENZY_SPEED_PERCENT = 1000;
+    static constexpr uint16_t MIN_FLAME_SPEED = 2;
+
+    EnemySpawnConfig spawn;
+    DungeonTrapConfig traps;
+    EnemyDeathConfig death;
+    uint32_t vampireReviveMs{};
+    uint16_t bloodRadius{};
+    uint16_t flameSpeed{};
+    uint32_t flameLifetimeMs{};
+    uint16_t maxProjectilesPerRoom{};
+    uint8_t greenFlameChance{};
+    uint8_t greenFlameSpeedPercent{};
+    uint16_t greenFlameDamagePercent{};
+    uint16_t orcAmbushMin{};
+    uint8_t orcSilverChance{};
+    uint16_t orcSilverQuantity{};
+    uint8_t miningAmbushChance{};
+    uint8_t goldChance{};
+    uint16_t goldMin{};
+    uint16_t goldMax{};
 
     void validate() const;
+};
+
+struct CombatGoals {
+    uint8_t consecutiveSkeletonRooms{};
+    uint8_t vampiresFromPair{};
+    uint16_t orcsFromGroup{};
 };
 
 // Entrance & Room Passages
@@ -89,7 +136,7 @@ struct DungeonRoomLayout {
 };
 
 // Dungeon Config & Minerals
-inline constexpr uint8_t DUNGEON_ROOM_COUNT = 10;
+inline constexpr uint8_t DUNGEON_ROOM_COUNT = map_rules::MINE_LEVEL_COUNT;
 
 struct MineralDefinition {
     ResourceType type;
@@ -100,14 +147,17 @@ struct MineralDefinition {
     uint8_t rewardChance;
 };
 
+struct ChestLootStack {
+    std::vector<ItemId> items;
+    uint16_t minQuantity;
+    uint16_t maxQuantity;
+};
+
 struct DungeonConfig {
     EnemyConfig enemies;
-    std::vector<MineralDefinition> minerals{
-            {ResourceType::CoalRock, 2, 60, 1, {ItemId::Coal, 1, Quality::None}, 100},
-            {ResourceType::LapisRock, 4, 25, 1, {ItemId::Lapis, 1, Quality::None}, 85},
-            {ResourceType::SilverRock, 6, 10, 1, {ItemId::Silver, 1, Quality::None}, 100},
-            {ResourceType::GoldRock, 8, 5, 5, {ItemId::Gold, 1, Quality::None}, 100}};
-    uint16_t miningRange = 64;
-    uint8_t mineralDensityPercent = 10;
+    std::vector<MineralDefinition> minerals;
+    uint16_t miningRange{};
+    uint8_t mineralDensityPercent{};
     std::map<uint8_t, uint8_t> mineralDensityByRoom;
+    std::vector<ChestLootStack> chestLoot;
 };

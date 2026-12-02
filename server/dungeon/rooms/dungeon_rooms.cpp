@@ -4,7 +4,6 @@
 #include <vector>
 
 #include "dungeon/dungeon_types.h"
-#include "player/queries/player_snapshot.h"
 
 DungeonRooms::DungeonRooms() {
     for (uint8_t number = 1; number <= DUNGEON_ROOM_COUNT; ++number) {
@@ -96,17 +95,6 @@ std::vector<LootData> DungeonRooms::getGroundItems(uint8_t number) const {
         return room->getGroundItems().getPublicData();
     }
     return std::vector<LootData>{};
-}
-
-std::optional<OpenChestData> DungeonRooms::openChestFor(const PlayerSnapshot& player) const {
-    if (player.getZone() != Zone::Dungeon) {
-        return std::nullopt;
-    }
-    const auto* room = find(player.getDungeonLevel());
-    if (room) {
-        return room->getChests().contentsFor(player, room->getMap());
-    }
-    return std::nullopt;
 }
 
 void DungeonRooms::removeBrokenMinerals() {

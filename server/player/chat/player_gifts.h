@@ -23,6 +23,7 @@ private:
         Stack stack;
     };
 
+    uint16_t range;
     std::map<uint16_t, Offer> offers;
 
     void offer(PlayerRecord& sender, PlayerRecord& recipient, uint16_t quantity,
@@ -32,11 +33,12 @@ private:
 
     static void reply(PlayerRecord& player, const std::string& text);
     static bool giftable(ItemId item);
-    static bool nearby(const Player& sender, const Player& recipient);
+    bool nearby(const Player& sender, const Player& recipient) const;
     static std::string description(const Stack& stack);
     static std::string mention(const std::string& name);
 
 public:
+    explicit PlayerGifts(uint16_t range);
     void execute(PlayerRoster& players, PlayerRecord& sender, const GiftCommand& command,
                  bool actionsBlocked);
     void onDisconnect(uint16_t playerId) noexcept;

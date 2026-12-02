@@ -16,6 +16,7 @@ enum class AnimalSpecies;
 
 class CommunityRewards {
     const CommunityCenter& center;
+    CommunityRewardConfig config;
     WorldManager& world;
     CommerceManager& commerce;
     std::map<std::string, CommunityPlayerRewards> players;
@@ -27,7 +28,9 @@ class CommunityRewards {
                 CommunityPlayerRewards& rewards);
 
 public:
-    CommunityRewards(const CommunityCenter& center, WorldManager& world, CommerceManager& commerce);
+    CommunityRewards(const CommunityCenter& center, const CommunityRewardConfig& config,
+                     WorldManager& world, CommerceManager& commerce);
+    const CommunityRewardConfig& rewardConfig() const;
     void updateMarket();
     CommunityRewardDelivery collect(PlayerManager& playerManager, uint16_t playerId,
                                     const std::string& name);
@@ -38,5 +41,6 @@ public:
 
     void validate(const std::map<std::string, CommunityPlayerRewards>& saved,
                   const CommunityProgress& progress, MarketDiscount discount) const;
-    void restore(std::map<std::string, CommunityPlayerRewards> saved, MarketDiscount discount);
+    void restore(std::map<std::string, CommunityPlayerRewards> saved, MarketDiscount discount,
+                 bool moneyWasCompleted);
 };

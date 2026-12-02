@@ -12,6 +12,8 @@ ChatMessageData CommunityMessages::message(const std::string& text) {
 }
 
 std::vector<ChatMessageData> CommunityMessages::status(const CommunityCenter& center,
+                                                       const CommunityRewardConfig& rewards,
+                                                       const CombatGoals& combatGoals,
                                                        const std::string& name) {
     std::vector<ChatMessageData> result;
     const auto bundleStatus = [&](CommunityBundle bundle) {
@@ -38,9 +40,9 @@ std::vector<ChatMessageData> CommunityMessages::status(const CommunityCenter& ce
     if (!bundle)
         return {message(server_constants::UNKNOWN_BUNDLE_USE_CROPS_METALS_ANIMALS_COMBAT_OR_MONEY)};
     result.push_back(message(server_constants::BUNDLE_PREFIX + bundleStatus(*bundle)));
-    const auto& config = center.getConfig();
+    const auto& requirements = center.requirements();
     const auto& progress = center.getProgress();
-    for (const auto& [item, required]: config.requirements) {
+    for (const auto& [item, required]: requirements.items) {
         if (community_bundle::forItem(item) != bundle)
             continue;
         result.push_back(message(std::string(shop_products::name(item)) +
@@ -50,22 +52,25 @@ std::vector<ChatMessageData> CommunityMessages::status(const CommunityCenter& ce
     }
     switch (*bundle) {
         case CommunityBundle::Crops:
-            result.push_back(
-                    message(server_constants::INCREDIBLE_OR_PERFECT_QUALITY_ONLY_REWARD_PREFIX +
-                            std::to_string(config.seedReward) +
-                            server_constants::SEEDS_OF_EACH_CROP_PER_PLAYER_SUFFIX));
+            result.push_back(message("Minimum crop quality is " +
+                                     std::string(shop_products::name(requirements.cropMinQuality)) +
+                                     "."));
+            for (const auto& [seed, quantity]: rewards.seedRewards) {
+                result.push_back(message("Reward per player is " + std::to_string(quantity) + " " +
+                                         std::string(shop_products::name(seed)) + "."));
+            }
             break;
         case CommunityBundle::Metals:
             result.push_back(message(server_constants::REWARD_PREFIX +
-                                     std::to_string(config.metalGoldReward) +
+                                     std::to_string(rewards.metalGoldReward) +
                                      server_constants::COINS_PER_PLAYER_SUFFIX));
             result.push_back(message(
                     server_constants::GOLD_IS_THE_MINERAL_DONATE_CURRENCY_WITH_DONATE_COINS));
             break;
         case CommunityBundle::Animals:
-            result.push_back(message(
-                    server_constants::
-                            REWARD_PER_PLAYER_1_COW_AND_2_CHICKENS_OR_THEIR_PURCHASE_PRICE));
+            result.push_back(message("Reward per player: " + std::to_string(rewards.cowReward) +
+                                     " cows and " + std::to_string(rewards.chickenReward) +
+                                     " chickens, or their purchase price if there is no room."));
             break;
         case CommunityBundle::Combat: {
             const auto condition = [&](bool complete, const std::string& description) {
@@ -76,22 +81,24 @@ std::vector<ChatMessageData> CommunityMessages::status(const CommunityCenter& ce
                 result.push_back(message(prefix + description));
             };
             condition(progress.combat.skeletons,
-                      server_constants::TEXT_3_SKELETONS_FROM_CONSECUTIVE_ROOMS);
-            condition(progress.combat.vampires,
-                      server_constants::TEXT_2_VAMPIRES_FROM_THE_SAME_PAIR);
-            condition(progress.combat.orcs, server_constants::TEXT_4_ORCS_FROM_THE_SAME_GROUP);
+                      std::to_string(combatGoals.consecutiveSkeletonRooms) +
+                              " consecutive rooms with a defeated skeleton.");
+            condition(progress.combat.vampires, std::to_string(combatGoals.vampiresFromPair) +
+                                                        " vampires from the same pair.");
+            condition(progress.combat.orcs,
+                      std::to_string(combatGoals.orcsFromGroup) + " orcs from the same group.");
             condition(progress.combat.skull,
                       server_constants::SURVIVE_A_ROOM_WITH_A_SKULL_WITHOUT_TAKING_DAMAGE);
-            result.push_back(message(
-                    server_constants::TRACKED_AUTOMATICALLY_REWARD_25_MAXIMUM_HEALTH_AND_ENERGY));
+            result.push_back(message("Tracked automatically. Reward: +" +
+                                     std::to_string(rewards.combatBonusPercent) +
+                                     "% maximum health and energy."));
             break;
         }
         case CommunityBundle::Money:
             result.push_back(message(server_constants::COINS_PREFIX +
                                      std::to_string(progress.coins) + server_constants::SLASH +
-                                     std::to_string(config.moneyRequired)));
-            result.push_back(message(
-                    server_constants::REWARD_THE_NEXT_DAY_BUY_AT_HALF_PRICE_AND_SELL_FOR_DOUBLE));
+                                     std::to_string(requirements.coins)));
+            result.push_back(message("Reward the next day: market discount for one day."));
             break;
     }
     return result;
@@ -127,15 +134,15 @@ ChatMessageData CommunityMessages::donation(const CommunityCenter& center,
         case CommunityDonationError::None:
             break;
     }
-    const auto& config = center.getConfig();
+    const auto& requirements = center.requirements();
     const auto& progress = center.getProgress();
     std::string product = server_constants::COINS;
     auto donated = progress.coins;
-    auto required = config.moneyRequired;
+    auto required = requirements.coins;
     if (item) {
         product = shop_products::name(*item);
         donated = progress.donations.at(*item);
-        required = config.requirements.at(*item);
+        required = requirements.items.at(*item);
     }
     return message(server_constants::YOU_DONATED_PREFIX + std::to_string(result.amount) +
                    server_constants::SPACE + product + server_constants::FIELD_PROGRESS_PREFIX +

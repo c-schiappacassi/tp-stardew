@@ -8,7 +8,7 @@
 
 #include "dtos/farm_dtos.h"
 #include "entities/entity_id.h"
-#include "farm/farm_product.h"
+#include "farm/farm_types.h"
 
 #include "animal_movement.h"
 #include "animal_species.h"
@@ -24,19 +24,21 @@ private:
     AnimalType type;
     AnimalMovement movement;
     std::chrono::milliseconds productionInterval;
+    uint16_t productionYield;
     std::chrono::milliseconds productionElapsed{0};
     uint32_t availableProducts = 0;
 
     friend class AnimalManager;
     bool moveTo(const Position& base, Placement& placement);
     void advanceMovement(Placement& placement, std::mt19937& random);
+    void finishProductionForCheat();
 
 protected:
     enum class ProductionMode { WaitForCollection, Accumulate };
 
     Animal(EntityId id, const Position& base, AnimalType type,
-           std::chrono::milliseconds productionInterval,
-           const AnimalMovementConfig& movementConfig = {});
+           std::chrono::milliseconds productionInterval, uint16_t productionYield,
+           const AnimalMovementConfig& movementConfig);
     void advanceProduction(std::chrono::milliseconds elapsed, ProductionMode mode);
 
 public:

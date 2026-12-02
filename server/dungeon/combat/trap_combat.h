@@ -9,10 +9,10 @@
 class DungeonRoom;
 class EntityIdGenerator;
 struct CombatContext;
-struct EnemyConfig;
+struct DungeonTrapConfig;
 
 namespace trap_combat {
-bool populate(DungeonRoom& room, const DungeonRoomLayout& layout, const EnemyConfig& config,
+bool populate(DungeonRoom& room, const DungeonRoomLayout& layout, const DungeonTrapConfig& config,
               EntityIdGenerator& ids, std::mt19937& random);
 void update(CombatContext& context, DungeonRoom& room, const std::vector<Combatant>& players);
 }  // namespace trap_combat

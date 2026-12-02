@@ -27,6 +27,7 @@ private:
     std::string id;
     std::string name;
     uint8_t worldId;
+    int playerStep;
     uint32_t currentDay = 1;
     CommandQueue input;
     mutable std::mutex mtx;
@@ -55,7 +56,7 @@ private:
 
 public:
     Game(const std::string& id, const std::string& name, uint8_t worldId, PreparedWorld prepared,
-         const GameConfig& config = {}, ChatServices chatServices = {},
+         const GameConfig& config, ChatServices chatServices = {},
          std::optional<uint32_t> savedSeed = std::nullopt);
 
     Game(const Game&) = delete;

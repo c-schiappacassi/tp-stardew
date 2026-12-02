@@ -13,6 +13,7 @@ target_sources(taller_server_core
         dungeon/combat/enemy_behavior.cpp
         dungeon/combat/projectile_combat.cpp
         dungeon/combat/trap_combat.cpp
+        config/gameplay_toml_reader.cpp
         config/interior_toml_reader.cpp
         network/acceptor.cpp
         network/client_handler.cpp
@@ -232,7 +233,6 @@ target_sources(taller_server_core
         world/interiors/interior.h
         world/interiors/interior_player.h
         world/interiors/interior_town.h
-        world/interiors/interior_layout.h
         world/interiors/interior_furniture_position.h
         world/interiors/interior_rooms.h
         world/loading/map_converter.h
@@ -265,7 +265,6 @@ target_sources(taller_server_core
         farm/decorations/decoration_items.h
         farm/farm_types.h
         farm/farm_config.h
-        farm/farm_constants.h
         farm/farm_product.h
         farm/animals/animal_species.h
         farm/animals/animal.h
@@ -291,6 +290,7 @@ target_sources(taller_server_core
         game/time/game_clock.h
         player/ports/player_spawn_source.h
         config/config_types.h
+        config/gameplay_toml_reader.h
         config/toml_helpers.h
         config/interior_toml_reader.h
         persistence/persistence_serializer.h
@@ -311,7 +311,7 @@ target_sources(taller_server_core
 )
 
 target_include_directories(taller_server_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(taller_server_core PUBLIC taller_common tomlplusplus::tomlplusplus)
+target_link_libraries(taller_server_core PUBLIC taller_common taller_map tomlplusplus::tomlplusplus)
 set_project_warnings(taller_server_core ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
 
 if(TALLER_SERVER)

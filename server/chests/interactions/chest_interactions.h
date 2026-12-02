@@ -5,6 +5,7 @@
 
 #include "dtos/command_dtos.h"
 #include "dtos/inventory_dtos.h"
+#include "player/player_types.h"
 
 #include "game_time.h"
 #include "position.h"
@@ -22,31 +23,32 @@ class ZoneMap;
 
 class ChestInteractions {
 private:
-    static constexpr uint16_t INTERACTION_RANGE = 32;
-    static constexpr uint16_t ACTION_ENERGY = 2;
-    static constexpr std::chrono::milliseconds ACTION_INTERVAL{500};
+    uint16_t range;
+    std::optional<ToolConfig> placementAction;
 
     static bool supportsChests(const PlayerSnapshot& player);
     static bool overlapsPlayer(const PlayerManager& players, const PlayerSnapshot& player,
                                const CollisionBounds& bounds);
 
-    static bool canAccess(const PlayerSnapshot& player, const ChestSnapshot& chest,
-                          const ZoneMap& terrain);
-    static std::optional<ChestSnapshot> findTarget(const PlayerSnapshot& player,
-                                                   const ChestManager& chests,
-                                                   const ZoneMap& terrain, Direction direction);
+    bool canAccess(const PlayerSnapshot& player, const ChestSnapshot& chest,
+                   const ZoneMap& terrain) const;
+    std::optional<ChestSnapshot> findTarget(const PlayerSnapshot& player,
+                                            const ChestManager& chests, const ZoneMap& terrain,
+                                            Direction direction) const;
 
 public:
-    static std::optional<bool> interact(PlayerManager& players, uint16_t playerId,
-                                        ChestManager& chests, Placement& placement,
-                                        const ZoneMap& terrain, GroundItems& groundItems,
-                                        Direction direction, EntityIdGenerator& ids,
-                                        std::chrono::steady_clock::time_point now);
-    static bool deposit(PlayerManager& players, uint16_t playerId, ChestManager& chests,
-                        const ZoneMap& terrain, const ItemTransferDTO& command);
-    static bool withdraw(PlayerManager& players, uint16_t playerId, ChestManager& chests,
-                         const ZoneMap& terrain, const SelectItemDTO& command);
-    static std::optional<OpenChestData> contentsFor(const PlayerSnapshot& player,
-                                                    const ChestManager& chests,
-                                                    const ZoneMap& terrain);
+    explicit ChestInteractions(uint16_t range,
+                               std::optional<ToolConfig> placementAction = std::nullopt);
+    std::optional<bool> interact(PlayerManager& players, uint16_t playerId, ChestManager& chests,
+                                 Placement& placement, const ZoneMap& terrain,
+                                 GroundItems& groundItems, Direction direction,
+                                 EntityIdGenerator& ids,
+                                 std::chrono::steady_clock::time_point now) const;
+    bool deposit(PlayerManager& players, uint16_t playerId, ChestManager& chests,
+                 const ZoneMap& terrain, const ItemTransferDTO& command) const;
+    bool withdraw(PlayerManager& players, uint16_t playerId, ChestManager& chests,
+                  const ZoneMap& terrain, const SelectItemDTO& command) const;
+    std::optional<OpenChestData> contentsFor(const PlayerSnapshot& player,
+                                             const ChestManager& chests,
+                                             const ZoneMap& terrain) const;
 };

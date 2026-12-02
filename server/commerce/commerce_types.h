@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <vector>
 
@@ -31,13 +32,10 @@ struct RobinProductConfig {
 };
 
 struct RobinShopConfig {
-    uint8_t dailyRotationCount = 7;
-    std::vector<RobinProductConfig> products{
-            {ItemId::Chest, 250, false},    {ItemId::Chair, 500, true},
-            {ItemId::Table, 300, true},     {ItemId::Bonsai, 350, true},
-            {ItemId::BeigeRug, 200, true},  {ItemId::SimpleLamp, 400, true},
-            {ItemId::BookShelf, 600, true}, {ItemId::RoundTable, 450, true},
-            {ItemId::GreenStool, 150, true}};
+    uint8_t dailyRotationCount{};
+    std::vector<RobinProductConfig> products;
+
+    void validate() const;
 };
 
 struct ShopItemPrice {
@@ -45,12 +43,19 @@ struct ShopItemPrice {
     uint32_t price;
 };
 
-struct MarketConfig {
+struct MarketPricingConfig {
+    uint8_t discountBuyPercent{};
+    uint16_t discountSellPercent{};
+    std::array<uint16_t, 4> qualitySalePercents{};
+};
+
+struct MarketCatalogConfig {
     RobinShopConfig robin;
-    std::vector<ShopItemPrice> seeds{{ItemId::StrawberrySeed, 10},
-                                     {ItemId::ScallionSeed, 5},
-                                     {ItemId::PotatoSeed, 8},
-                                     {ItemId::PumpkinSeed, 20}};
-    std::vector<ShopItemPrice> minerals{
-            {ItemId::Coal, 10}, {ItemId::Lapis, 40}, {ItemId::Silver, 50}, {ItemId::Gold, 80}};
+    std::vector<ShopItemPrice> seeds;
+    std::vector<ShopItemPrice> minerals;
+};
+
+struct MarketConfig {
+    MarketPricingConfig pricing;
+    MarketCatalogConfig catalog;
 };

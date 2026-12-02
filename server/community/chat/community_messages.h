@@ -12,6 +12,8 @@ class CommunityMessages {
 public:
     static ChatMessageData message(const std::string& text);
     static std::vector<ChatMessageData> status(const CommunityCenter& center,
+                                               const CommunityRewardConfig& rewards,
+                                               const CombatGoals& combatGoals,
                                                const std::string& name);
     static ChatMessageData donation(const CommunityCenter& center,
                                     const CommunityDonationResult& result,

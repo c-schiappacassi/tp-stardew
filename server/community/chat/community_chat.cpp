@@ -8,8 +8,13 @@
 #include "community_messages.h"
 #include "server_constants.h"
 
-CommunityChat::CommunityChat(CommunityCenter& center, CommunityRewards& rewards):
-        center(center), donations(center), rewards(rewards), snapshot(center, rewards) {}
+CommunityChat::CommunityChat(CommunityCenter& center, CommunityRewards& rewards,
+                             const CombatGoals& goals):
+        center(center),
+        donations(center),
+        rewards(rewards),
+        snapshot(center, rewards),
+        goals(goals) {}
 
 std::vector<ChatMessageData> CommunityChat::execute(const ChatCommandContext& context,
                                                     const CommunityCommand& command) {
@@ -18,7 +23,7 @@ std::vector<ChatMessageData> CommunityChat::execute(const ChatCommandContext& co
 
 std::vector<ChatMessageData> CommunityChat::execute(const ChatCommandContext&,
                                                     const CommunityStatusCommand& command) {
-    return CommunityMessages::status(center, command.bundle);
+    return CommunityMessages::status(center, rewards.rewardConfig(), goals, command.bundle);
 }
 
 std::vector<ChatMessageData> CommunityChat::execute(const ChatCommandContext& context,

@@ -9,13 +9,15 @@
 
 #include "crop.h"
 
-class FarmConfig;
+struct FarmCropConfig;
 class FarmTerrain;
 
 class CropManager {
 private:
     std::vector<CropDefinition> definitions;
     std::chrono::milliseconds dayLength;
+    std::chrono::milliseconds emptySoilLifetime;
+    CropQualityThresholds qualityThresholds;
     std::map<EntityId, Crop> crops;
     std::set<ZoneMap::Cell> tilledSoil;
     std::map<ZoneMap::Cell, std::chrono::milliseconds> emptySoilElapsed;
@@ -23,7 +25,7 @@ private:
     const CropDefinition* findDefinition(CropType type) const;
 
 public:
-    explicit CropManager(const FarmConfig& config);
+    explicit CropManager(const FarmCropConfig& config);
     bool hasTilledSoil() const;
     bool tillSoil(const Position& position, const FarmTerrain& terrain);
     bool isTilled(const Position& position, const Placement& placement) const;

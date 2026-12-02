@@ -2,6 +2,7 @@
 
 #include <vector>
 
+#include "entities/collision_box.h"
 #include "entities/placement/placement_space.h"
 #include "world/world_types.h"
 
@@ -16,8 +17,9 @@ private:
     std::vector<Position> extraOutside;
     Position returnPosition;
     BackgroundData background;
+    CollisionBox playerBox;
 
-    bool hasAccessibleLayout(const std::vector<Position>& beds) const;
+    bool hasAccessibleLayout(const std::vector<Position>& beds, uint16_t bedRange) const;
 
 protected:
     Position entry;
@@ -25,13 +27,14 @@ protected:
     PlacementSpace space;
     std::vector<CollisionBounds> obstacles;
 
-    explicit Interior(const InteriorLayout& layout);
-    bool canApproachBed(const Position& position, const Position& bed) const;
+    Interior(const InteriorLayout& layout, const CollisionBox& playerBox);
+    bool canApproachBed(const Position& position, const Position& bed, uint16_t range) const;
     ZoneMap walkingMap() const;
 
 public:
     virtual ~Interior();
-    static bool validLayout(const InteriorLayout& layout);
+    static bool validLayout(const InteriorLayout& layout, const CollisionBox& playerBox,
+                            uint16_t bedRange);
 
     const InteriorLocation& getLocation() const;
     const WorldLocation& getOutside() const;
