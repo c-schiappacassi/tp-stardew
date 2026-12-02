@@ -9,9 +9,7 @@ void RecvThread::run() {
         while (should_keep_running()) {
             ServerStatus status;
             protocolo.recv(status);
-            while (should_keep_running() && !recv_queue.try_push(status)) {
-                std::this_thread::sleep_for(std::chrono::milliseconds(5));
-            }
+            recv_queue.push(status);
         }
     } catch (const std::exception&) {}
     connected = false;

@@ -94,7 +94,7 @@ GameSession Game::resumeGame(const ResumeGameDTO& dto, const std::shared_ptr<Out
 CommandSubmission Game::enqueueCommand(uint16_t playerId, std::shared_ptr<CommandDTO> command) {
     try {
         PlayerCommand entry{playerId, std::move(command)};
-        while (!input.try_push(entry)) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        input.push(entry);
         return CommandSubmission::Enqueued;
     } catch (const ClosedQueue&) {
         return CommandSubmission::GameClosed;

@@ -22,6 +22,9 @@ struct ClosedQueue: public std::runtime_error {
  * Two additional methods, try_push() and try_pop() allow
  * non-blocking operations.
  *
+ * A push() blocked on a full queue is woken up by close() and
+ * raises ClosedQueue.
+ *
  * On a closed queue, any method will raise ClosedQueue.
  *
  * */
@@ -83,12 +86,10 @@ public:
     void push(T const& val) {
         std::unique_lock<std::mutex> lck(mtx);
 
+        is_not_full.wait(lck, [this] { return closed || q.size() < this->max_size; });
+
         if (closed) {
             throw ClosedQueue();
-        }
-
-        while (q.size() == this->max_size) {
-            is_not_full.wait(lck);
         }
 
         if (q.empty()) {
@@ -128,6 +129,7 @@ public:
 
         closed = true;
         is_not_empty.notify_all();
+        is_not_full.notify_all();
     }
 
 private:
@@ -192,12 +194,10 @@ public:
     void push(void* const& val) {
         std::unique_lock<std::mutex> lck(mtx);
 
+        is_not_full.wait(lck, [this] { return closed || q.size() < this->max_size; });
+
         if (closed) {
             throw ClosedQueue();
-        }
-
-        while (q.size() == this->max_size) {
-            is_not_full.wait(lck);
         }
 
         if (q.empty()) {
@@ -237,6 +237,7 @@ public:
 
         closed = true;
         is_not_empty.notify_all();
+        is_not_full.notify_all();
     }
 
 private:
