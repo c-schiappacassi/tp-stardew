@@ -3,8 +3,8 @@
 #include <map>
 #include <vector>
 
-#include "dungeon/contracts/dungeon_layout.h"
 #include "dungeon/dungeon_room.h"
+#include "dungeon/dungeon_types.h"
 #include "dungeon/enemies/enemy_generator.h"
 #include "player/queries/player_query_types.h"
 
@@ -47,7 +47,7 @@ private:
                                   Direction direction);
 
 public:
-    DungeonCombat(const EnemyConfig& config, uint32_t seed);
+    DungeonCombat(const EnemyConfig& config, const CombatGoals& goals, uint32_t seed);
     bool startVisit(DungeonRooms& rooms, const std::map<uint8_t, DungeonRoomLayout>& layouts,
                     EntityIdGenerator& ids);
     bool needsNewVisit(const PlayerManager& players);

@@ -1,24 +1,30 @@
 #include "combat_progress.h"
 
+CombatProgress::CombatProgress(const CombatGoals& goals): goals(goals) {}
+
 void CombatProgress::newVisit() { players.clear(); }
 
 void CombatProgress::defeat(uint16_t playerId, uint8_t room, const Enemy& enemy) {
     auto& evidence = players[playerId];
     switch (enemy.getType()) {
-        case EnemyType::Skeleton:
+        case EnemyType::Skeleton: {
             evidence.skeletonRooms.insert(room);
-            for (uint8_t first = 1; first <= 8; ++first) {
-                if (evidence.skeletonRooms.contains(first) &&
-                    evidence.skeletonRooms.contains(first + 1) &&
-                    evidence.skeletonRooms.contains(first + 2)) {
+            int previous = -1;
+            unsigned consecutive = 0;
+            for (auto floor: evidence.skeletonRooms) {
+                consecutive = floor == previous + 1 ? consecutive + 1 : 1;
+                if (consecutive >= goals.consecutiveSkeletonRooms) {
                     completed.skeletons = true;
+                    break;
                 }
+                previous = floor;
             }
             break;
+        }
         case EnemyType::Orc:
             if (enemy.getGroupId() != 0) {
                 evidence.groups[enemy.getGroupId()].insert(enemy.getId());
-                if (evidence.groups[enemy.getGroupId()].size() >= 4) {
+                if (evidence.groups[enemy.getGroupId()].size() >= goals.orcsFromGroup) {
                     completed.orcs = true;
                 }
             }
@@ -27,7 +33,7 @@ void CombatProgress::defeat(uint16_t playerId, uint8_t room, const Enemy& enemy)
         case EnemyType::VampireFemale:
             if (enemy.getPairId() != 0) {
                 evidence.pairs[enemy.getPairId()].insert(enemy.getId());
-                if (evidence.pairs[enemy.getPairId()].size() == 2) {
+                if (evidence.pairs[enemy.getPairId()].size() >= goals.vampiresFromPair) {
                     completed.vampires = true;
                 }
             }

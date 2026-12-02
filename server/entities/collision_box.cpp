@@ -4,6 +4,8 @@ CollisionBox::CollisionBox(int width, int height): width(width), height(height) 
 
 CollisionBox::CollisionBox(entity_dimensions::Size size): CollisionBox(size.width, size.height) {}
 
+int CollisionBox::getWidth() const { return width; }
+
 bool CollisionBox::isValid() const { return width > 0 && height > 0; }
 
 CollisionBounds CollisionBox::at(const Position& base) const {

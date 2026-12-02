@@ -7,12 +7,11 @@
 #include <random>
 #include <vector>
 
-#include "dungeon/contracts/dungeon_entrance.h"
 #include "dungeon/dungeon_manager.h"
+#include "dungeon/dungeon_types.h"
 #include "entities/entity_id_generator.h"
 #include "farm/farm_manager.h"
-#include "farm/loading/farm_layout.h"
-#include "farm/queries/farm_prices.h"
+#include "farm/farm_types.h"
 #include "interactions/world_interactions.h"
 #include "interiors/interior_rooms.h"
 #include "loading/world_loader.h"
@@ -50,8 +49,9 @@ private:
     WorldPersistence persistence;
 
 public:
-    explicit WorldManager(const DungeonConfig& config = {}, uint32_t seed = std::random_device()(),
-                          const FarmConfig& farmConfig = FarmConfig{});
+    WorldManager(const DungeonConfig& dungeonConfig, const FarmConfig& farmConfig,
+                 const CombatGoals& goals, const CollisionBox& playerBox,
+                 const WorldInteractionConfig& interactionConfig, uint32_t seed);
 
     WorldManager(const WorldManager&) = delete;
     WorldManager& operator=(const WorldManager&) = delete;
@@ -59,7 +59,7 @@ public:
     WorldManager& operator=(WorldManager&&) = delete;
 
     static PreparedWorld prepareMap(const MapData& data, uint8_t worldId,
-                                    const InteriorTemplates& interiors = {});
+                                    const InteriorTemplates& interiors);
     bool loadFarm(uint8_t worldId, const FarmLayout& layout);
     bool loadDungeon(uint8_t worldId, const std::map<uint8_t, DungeonRoomLayout>& layout);
     bool loadTown(const TownConfig& config);

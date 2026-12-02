@@ -8,18 +8,27 @@
 #include "dungeon/rooms/dungeon_rooms.h"
 #include "entities/entity_id_generator.h"
 
-std::map<uint8_t, Stack> DungeonLoader::chestLoot(std::mt19937& random) {
-    const ItemId valuables[]{ItemId::Lapis, ItemId::Silver, ItemId::Gold};
-    return {{0,
-             {ItemId::Coal, std::uniform_int_distribution<uint16_t>{2, 5}(random), Quality::None}},
-            {1,
-             {valuables[std::uniform_int_distribution<int>{0, 2}(random)],
-              std::uniform_int_distribution<uint16_t>{1, 3}(random), Quality::None}}};
+std::map<uint8_t, Stack> DungeonLoader::chestLoot(std::mt19937& random) const {
+    std::map<uint8_t, Stack> result;
+    for (std::size_t slot = 0; slot < loot.size(); ++slot) {
+        const auto& stack = loot[slot];
+        const auto index = stack.items.size() == 1 ? 0 :
+                                                     std::uniform_int_distribution<std::size_t>{
+                                                             0, stack.items.size() - 1}(random);
+        const auto quantity = std::uniform_int_distribution<uint16_t>{stack.minQuantity,
+                                                                      stack.maxQuantity}(random);
+        result.emplace(static_cast<uint8_t>(slot),
+                       Stack{stack.items[index], quantity, Quality::None});
+    }
+    return result;
 }
 
-DungeonLoader::DungeonLoader(const DungeonConfig& config, uint32_t seed):
-        densityPercent(config.mineralDensityPercent),
-        densitiesByRoom(config.mineralDensityByRoom),
+DungeonLoader::DungeonLoader(uint8_t densityPercent,
+                             const std::map<uint8_t, uint8_t>& densitiesByRoom,
+                             const std::vector<ChestLootStack>& loot, uint32_t seed):
+        densityPercent(densityPercent),
+        densitiesByRoom(densitiesByRoom),
+        loot(loot),
         random(seed) {}
 
 bool DungeonLoader::initialize(const std::map<uint8_t, DungeonRoomLayout>& layout,

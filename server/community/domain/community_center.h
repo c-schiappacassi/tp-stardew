@@ -1,19 +1,18 @@
 #pragma once
 
-#include "community_config.h"
-#include "community_progress.h"
+#include "community/community_types.h"
 
 class CommunityCenter {
-    CommunityConfig config;
+    CommunityRequirements config;
     CommunityProgress progress;
     uint64_t revision = 0;
 
     void checkBundles();
 
 public:
-    explicit CommunityCenter(const CommunityConfig& config = {});
+    explicit CommunityCenter(const CommunityRequirements& config);
 
-    const CommunityConfig& getConfig() const;
+    const CommunityRequirements& requirements() const;
     const CommunityProgress& getProgress() const;
     uint64_t getRevision() const;
     bool isComplete(CommunityBundle bundle) const;

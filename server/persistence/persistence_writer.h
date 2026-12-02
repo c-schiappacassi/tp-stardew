@@ -15,6 +15,7 @@ public:
 
     void writeIndex(const std::vector<GameIndexDTO>& games) const;
     void writeGame(const PersistenceDTO& game) const;
+    void eraseGame(const std::string& gameId) const;
 
 private:
     std::filesystem::path directory;

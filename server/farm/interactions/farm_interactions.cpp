@@ -1,48 +1,28 @@
 #include "farm_interactions.h"
 
-#include "chests/chest_manager.h"
+#include "chests/interactions/chest_interactions.h"
 #include "entities/entity_id_generator.h"
 #include "farm/animals/animal_manager.h"
 #include "farm/crops/crop_manager.h"
 #include "farm/decorations/decoration_manager.h"
-#include "farm/farm_constants.h"
+#include "farm/farm_product.h"
 #include "farm/spatial/farm_terrain.h"
 #include "items/ground_items.h"
 #include "player/player_manager.h"
 
-std::optional<CropType> FarmInteractions::cropTypeForSeed(ItemId item) {
-    switch (item) {
-        case ItemId::StrawberrySeed:
-            return CropType::Strawberry;
-        case ItemId::ScallionSeed:
-            return CropType::Scallion;
-        case ItemId::PotatoSeed:
-            return CropType::Potato;
-        case ItemId::PumpkinSeed:
-            return CropType::Pumpkin;
-        default:
-            return std::nullopt;
-    }
-}
-
 FarmInteractions::FarmInteractions(FarmTerrain& terrain, CropManager& crops, AnimalManager& animals,
                                    DecorationManager& decorations, ChestManager& chests,
-                                   GroundItems& groundItems):
+                                   const ChestInteractions& chestInteractions,
+                                   GroundItems& groundItems, const PlacementConfig& placement):
         terrain(terrain),
         crops(crops),
         animals(animals),
         decorations(decorations),
         chests(chests),
-        groundItems(groundItems) {}
-
-bool FarmInteractions::collectNearbyItems(PlayerManager& players, uint16_t playerId) const {
-    const auto player = players.snapshot(playerId);
-    if (!terrain.isInitialized() || player.getZone() != Zone::Farm)
-        return false;
-    return groundItems.collect(players, playerId, [&](const Position& position) {
-        return targeting.hasClearPath(player.getPosition(), position, terrain.getMap());
-    });
-}
+        chestInteractions(chestInteractions),
+        groundItems(groundItems),
+        targeting(placement.range),
+        placementAction(placement.action) {}
 
 bool FarmInteractions::useShovel(const PlayerManager& players, uint16_t playerId,
                                  Direction direction, EntityIdGenerator& entityIds) const {
@@ -96,7 +76,7 @@ bool FarmInteractions::placeSelectedItem(PlayerManager& players, uint16_t player
                                          EntityIdGenerator& entityIds, Direction direction,
                                          ItemId item) const {
     const auto player = players.snapshot(playerId);
-    const auto cropType = cropTypeForSeed(item);
+    const auto cropType = farm_products::cropForSeed(item);
     CollisionBox box{entity_dimensions::CROP};
     if (!cropType) {
         box = Decoration::collisionBoxFor(item, direction);
@@ -132,7 +112,7 @@ bool FarmInteractions::applySelectedItem(PlayerManager& players, uint16_t player
         case ItemId::Shovel:
             return useShovel(players, playerId, direction, entityIds);
         default:
-            if (cropTypeForSeed(item) || Decoration::isDecoration(item)) {
+            if (farm_products::cropForSeed(item) || Decoration::isDecoration(item)) {
                 return placeSelectedItem(players, playerId, entityIds, direction, item);
             }
             return collectProduct(players, playerId, direction, entityIds);
@@ -147,9 +127,9 @@ bool FarmInteractions::interact(PlayerManager& players, uint16_t playerId,
         return false;
     }
     const auto* selectedItem = player.getSelectedItem();
-    if (const auto handled =
-                chests.interact(players, playerId, terrain.getSpace(), terrain.getMap(),
-                                groundItems, direction, entityIds, now))
+    if (const auto handled = chestInteractions.interact(players, playerId, chests,
+                                                        terrain.getSpace(), terrain.getMap(),
+                                                        groundItems, direction, entityIds, now))
         return *handled;
     players.apply(playerId, player_action::CloseChest{});
     if (!player.canPerformAction(now))
@@ -167,7 +147,9 @@ bool FarmInteractions::interact(PlayerManager& players, uint16_t playerId,
         return players.apply(playerId, player_action::UseTool{now}).applied;
     }
     return players
-            .apply(playerId, player_action::PerformAction{farm_constants::ACTION_ENERGY,
-                                                          farm_constants::ACTION_INTERVAL, now})
+            .apply(playerId,
+                   player_action::PerformAction{
+                           placementAction.energyCost,
+                           std::chrono::milliseconds{placementAction.intervalMs}, now})
             .applied;
 }

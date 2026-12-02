@@ -108,11 +108,11 @@ enum class CropState : uint8_t { JustPlanted, Sprouting, Growing, Ready };
 
 enum class Quality : uint8_t {
     None = 0,
-    Base = 1,        // x1
-    Good = 2,        // x1.25
-    Excellent = 3,   // x2
-    Incredible = 4,  // x4
-    Perfect = 5      // x8
+    Base = 1,
+    Good = 2,
+    Excellent = 3,
+    Incredible = 4,
+    Perfect = 5
 };
 
 enum class LootKind : uint8_t { Item = 0, Gold = 1 };

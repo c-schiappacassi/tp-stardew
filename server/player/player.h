@@ -13,13 +13,13 @@
 #include "dtos/inventory_dtos.h"
 #include "dtos/player_dtos.h"
 #include "inventory/inventory.h"
+#include "player/player_types.h"
 #include "queries/player_snapshot.h"
 #include "state/player_activity.h"
 #include "state/player_location.h"
 #include "state/player_vitals.h"
 
 #include "game_time.h"
-#include "player_config.h"
 #include "position.h"
 #include "protocol_types.h"
 
@@ -39,13 +39,14 @@ private:
     uint8_t currentSlot = 0;
     uint32_t gold;
     PlayerVitals vitals;
-    PlayerConfig config;
+    PlayerRules rules;
 
     void resetActivity();
 
 public:
     Player(const PlayerData& initialData, uint8_t inventoryCapacity, uint16_t maxHealth,
-           uint16_t maxEnergy, uint32_t initialGold, const PlayerConfig& config = {});
+           uint16_t maxEnergy, uint32_t initialGold, const PlayerRules& rules,
+           const VitalsConfig& vitalsConfig);
 
     const std::string& getCharacterName() const;
     void setMovement(Direction direction);
@@ -96,7 +97,7 @@ public:
     uint16_t getSwordDamage() const;
     uint16_t getMiningPower() const;
     uint16_t getSwordRange() const;
-    void applyCombatBonus();
+    void applyCombatBonus(uint8_t percent);
 
     bool selectSlot(uint8_t slot);
     bool addItem(const Stack& stack);

@@ -7,8 +7,9 @@
 #include "world/zone_map.h"
 
 DungeonInteractions::DungeonInteractions(DungeonRooms& rooms, DungeonMining& mining,
-                                         MineralGenerator& generator, DungeonCombat& combat):
-        rooms(rooms), mining(mining), generator(generator), combat(combat) {}
+                                         MineralGenerator& generator, DungeonCombat& combat,
+                                         uint16_t chestRange):
+        rooms(rooms), mining(mining), generator(generator), combat(combat), chests(chestRange) {}
 
 bool DungeonInteractions::completeMining(DungeonRoom& room, const MiningResult& result) const {
     if (result.droppedSilver)
@@ -37,7 +38,8 @@ bool DungeonInteractions::useSelectedItem(PlayerManager& players, uint16_t playe
     if (!room)
         return false;
     const auto* item = player.getSelectedItem();
-    if (const auto handled = room->interactWithChest(players, playerId, direction, ids, now))
+    if (const auto handled =
+                room->interactWithChest(chests, players, playerId, direction, ids, now))
         return *handled;
     if (!player.canPerformAction(now))
         return false;
@@ -47,23 +49,33 @@ bool DungeonInteractions::useSelectedItem(PlayerManager& players, uint16_t playe
                                                         direction, now));
 }
 
-bool DungeonInteractions::collectNearbyItems(PlayerManager& players, uint16_t playerId) const {
+bool DungeonInteractions::collectNearbyItems(PlayerManager& players, uint16_t playerId,
+                                             uint16_t pickupRange) const {
     const auto player = players.snapshot(playerId);
     if (player.getZone() != Zone::Dungeon)
         return false;
     auto* room = rooms.find(player.getDungeonLevel());
     if (!room)
         return false;
-    const bool stored =
-            room->getStorageItems().collect(players, playerId, [&](const Position& position) {
+    const bool stored = room->getStorageItems().collect(
+            players, playerId, pickupRange, [&](const Position& position) {
                 return room->getMap().hasClearPath(player.getPosition(), position);
             });
-    const bool collected =
-            room->getGroundItems().collect(players, playerId, [&](const Position& position) {
+    const bool collected = room->getGroundItems().collect(
+            players, playerId, pickupRange, [&](const Position& position) {
                 return room->hasClearLine(player.getCollisionCenter(),
                                           Position{position.getX(), position.getY() - 1});
             });
     return collected || stored;
+}
+
+std::optional<OpenChestData> DungeonInteractions::openChestFor(const PlayerSnapshot& player) const {
+    if (player.getZone() != Zone::Dungeon)
+        return std::nullopt;
+    const auto* room = rooms.find(player.getDungeonLevel());
+    if (room)
+        return chests.contentsFor(player, room->getChests(), room->getMap());
+    return std::nullopt;
 }
 
 bool DungeonInteractions::depositInChest(PlayerManager& players, uint16_t playerId,
@@ -73,7 +85,7 @@ bool DungeonInteractions::depositInChest(PlayerManager& players, uint16_t player
         return false;
     }
     auto* room = rooms.find(player.getDungeonLevel());
-    return room && room->getChests().deposit(players, playerId, room->getMap(), command);
+    return room && chests.deposit(players, playerId, room->getChests(), room->getMap(), command);
 }
 
 bool DungeonInteractions::withdrawFromChest(PlayerManager& players, uint16_t playerId,
@@ -83,5 +95,5 @@ bool DungeonInteractions::withdrawFromChest(PlayerManager& players, uint16_t pla
         return false;
     }
     auto* room = rooms.find(player.getDungeonLevel());
-    return room && room->getChests().withdraw(players, playerId, room->getMap(), command);
+    return room && chests.withdraw(players, playerId, room->getChests(), room->getMap(), command);
 }

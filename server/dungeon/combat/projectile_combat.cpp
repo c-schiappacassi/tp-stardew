@@ -55,10 +55,11 @@ bool advanceProjectile(CombatContext& context, Projectile& projectile, DungeonRo
 void projectile_combat::launch(CombatContext& context, const Enemy& enemy,
                                const PlayerSnapshot& target, DungeonRoom& room) {
     auto& projectiles = room.getCombat().projectiles;
-    if (projectiles.size() >= 128 || context.entityIds.getNextId() == 0) {
+    if (projectiles.size() >= context.config.maxProjectilesPerRoom ||
+        context.entityIds.getNextId() == 0) {
         return;
     }
-    const bool green = context.generator.roll(50);
+    const bool green = context.generator.roll(context.config.greenFlameChance);
     const auto origin = enemy.bounds(enemy.getPosition()).center();
     const auto destination = target.getHitboxCenter();
     const double dx = destination.getX() - origin.getX();
@@ -68,8 +69,9 @@ void projectile_combat::launch(CombatContext& context, const Enemy& enemy,
     uint16_t damage = enemy.damage();
     FlameType type = FlameType::Blue;
     if (green) {
-        speed /= 2.0;
-        damage = static_cast<uint16_t>(damage * 2);
+        speed *= context.config.greenFlameSpeedPercent / 100.0;
+        damage = static_cast<uint16_t>(
+                dungeon_enemies::scaledDamage(damage, context.config.greenFlameDamagePercent));
         type = FlameType::Green;
     }
     const auto id = context.entityIds.generate();
@@ -84,11 +86,11 @@ void projectile_combat::launch(CombatContext& context, const Enemy& enemy,
 void projectile_combat::launch(CombatContext& context, const TrapData& trap, DungeonRoom& room) {
     auto& projectiles = room.getCombat().projectiles;
     if (trap.type != TrapType::WallFlame || trap.range == 0 || trap.dir == Direction::None ||
-        trap.dir > Direction::Right || projectiles.size() >= 128 ||
+        trap.dir > Direction::Right || projectiles.size() >= context.config.maxProjectilesPerRoom ||
         context.entityIds.getNextId() == 0) {
         return;
     }
-    const auto origin = CollisionBox{16, 8}.at(trap.pos).center();
+    const auto origin = context.config.traps.wallFlameCollision.at(trap.pos).center();
     const auto step = enemy_navigation::offsetPosition(origin, trap.dir, 1);
     const double speed = context.config.flameSpeed;
     const auto rangeLifetime = CombatTime{
@@ -100,7 +102,7 @@ void projectile_combat::launch(CombatContext& context, const TrapData& trap, Dun
             Projectile{ProjectileData{id, origin, FlameType::Common},
                        static_cast<double>(origin.getX()), static_cast<double>(origin.getY()),
                        speed * (step.getX() - origin.getX()), speed * (step.getY() - origin.getY()),
-                       context.config.trapDamage, context.time + lifetime, context.time});
+                       context.config.traps.damage, context.time + lifetime, context.time});
 }
 
 void projectile_combat::update(CombatContext& context, DungeonRoom& room,

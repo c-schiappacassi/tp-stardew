@@ -44,14 +44,15 @@ FarmSaveData FarmPersistence::save(const FarmTerrain& terrain, const CropManager
     return saved;
 }
 
-void FarmPersistence::restore(const FarmRestoreData& saved, const FarmConfig& config, uint32_t seed,
+void FarmPersistence::restore(const FarmRestoreData& saved, const FarmCropConfig& cropConfig,
+                              const FarmAnimalConfig& animalConfig, uint32_t seed,
                               FarmTerrain& terrain, CropManager& crops, AnimalManager& animals,
                               DecorationManager& decorations, ChestManager& chests,
                               GroundItems& groundItems) {
     if (!terrain.isInitialized())
         throw std::runtime_error(server_constants::FARM_NOT_INITIALIZED);
-    crops = CropManager(config);
-    animals = AnimalManager(config, seed);
+    crops = CropManager(cropConfig);
+    animals = AnimalManager(animalConfig, seed);
     decorations = DecorationManager();
     chests = ChestManager();
     groundItems = GroundItems();
@@ -62,8 +63,6 @@ void FarmPersistence::restore(const FarmRestoreData& saved, const FarmConfig& co
                      [&](const Position& position) { return crops.tillSoil(position, terrain); }))
         throw std::runtime_error(server_constants::FAILED_TO_RESTORE_TILLED_SOIL);
     for (const CropData& data: saved.farm.crops) {
-        if (!crops.plant(data.id, data.pos, data.type, space))
-            throw std::runtime_error(server_constants::FAILED_TO_RESTORE_CROP);
         const auto growth = saved.cropGrowthProgress.find(data.id);
         const auto water = saved.cropWaterRemainingTime.find(data.id);
         const auto harvested = saved.harvestedCrops.find(data.id);
@@ -75,6 +74,15 @@ void FarmPersistence::restore(const FarmRestoreData& saved, const FarmConfig& co
             water->second > static_cast<uint64_t>(INT64_MAX))
             throw std::runtime_error(server_constants::MISSING_CROP_PROGRESS);
         const bool wasRegrowing = regrowing != saved.regrowingCrops.end() && regrowing->second;
+        const auto definition =
+                std::ranges::find(cropConfig.definitions, data.type, &CropDefinition::type);
+        if (wasRegrowing && definition != cropConfig.definitions.end() &&
+            definition->regrowthTime.count() == 0 && crops.isTilled(data.pos, space)) {
+            // This plant was already harvested. The new rules leave its plot empty.
+            continue;
+        }
+        if (!crops.plant(data.id, data.pos, data.type, space))
+            throw std::runtime_error(server_constants::FAILED_TO_RESTORE_CROP);
         crops.findMutable(data.id)->restoreProgress(
                 std::chrono::milliseconds{static_cast<int64_t>(growth->second)},
                 std::chrono::milliseconds{static_cast<int64_t>(water->second)}, harvested->second,
@@ -88,7 +96,8 @@ void FarmPersistence::restore(const FarmRestoreData& saved, const FarmConfig& co
         }
     }
     for (const AnimalData& data: saved.farm.animals) {
-        if (!animals.add(data.id, data.pos, data.type, space))
+        // The current purchase limit may be lower than the saved herd size.
+        if (!animals.add(data.id, data.pos, data.type, space, false))
             throw std::runtime_error(server_constants::FAILED_TO_RESTORE_ANIMAL);
         const auto production = saved.animalProductionProgress.find(data.id);
         const auto products = saved.animalAvailableProducts.find(data.id);

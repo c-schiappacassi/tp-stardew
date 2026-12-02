@@ -8,12 +8,14 @@
 #include "chests/chest_manager.h"
 #include "chests/chest_types.h"
 #include "combat/combat_types.h"
-#include "contracts/dungeon_room_passages.h"
 #include "dtos/map_dtos.h"
+#include "dungeon/dungeon_types.h"
 #include "entities/placement/placement_space.h"
 #include "items/ground_items.h"
 #include "rooms/room_geometry.h"
 #include "rooms/room_minerals.h"
+
+class ChestInteractions;
 
 class DungeonRoom {
 private:
@@ -55,7 +57,8 @@ public:
     ChestManager& getChests();
     const ChestManager& getChests() const;
     GroundItems& getStorageItems();
-    std::optional<bool> interactWithChest(PlayerManager& players, uint16_t playerId,
+    std::optional<bool> interactWithChest(const ChestInteractions& interactions,
+                                          PlayerManager& players, uint16_t playerId,
                                           Direction direction, EntityIdGenerator& ids,
                                           std::chrono::steady_clock::time_point now);
 };

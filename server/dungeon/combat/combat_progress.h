@@ -16,8 +16,10 @@ class CombatProgress {
     };
     std::map<uint16_t, Evidence> players;
     CombatProgressData completed;
+    CombatGoals goals;
 
 public:
+    explicit CombatProgress(const CombatGoals& goals);
     void newVisit();
     void defeat(uint16_t playerId, uint8_t room, const Enemy& enemy);
     void enter(uint16_t playerId, uint8_t room, bool skull);

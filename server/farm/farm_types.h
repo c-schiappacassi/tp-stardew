@@ -46,15 +46,14 @@ struct CropDefinition {
     std::chrono::milliseconds wateringInterval;
     std::chrono::milliseconds regrowthTime;
     uint32_t toleratedMissedWaterings;
-    uint32_t basePrice;
+    uint16_t yield;
 };
 
 struct AnimalDefinition {
     AnimalSpecies species;
     std::chrono::milliseconds productionInterval;
     std::size_t maxCount;
-    uint32_t basePrice;
-    uint32_t productPrice;
+    uint16_t yield;
     AnimalMovementConfig movement{};
     CollisionBox collision;
 };
@@ -115,7 +114,7 @@ struct FarmLayout {
     std::vector<Position> extraTownDoors;
     std::optional<Position> townReturn;
     std::vector<InteriorLayout> interiors;
-    uint8_t playerHouses = 4;
+    uint8_t playerHouses{};
 };
 
 // Persistence

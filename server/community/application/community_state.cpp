@@ -11,21 +11,22 @@ CommunityState::CommunityState(const CommunityCenter& center, const CommunityRew
 
 CommunityRewardData CommunityState::rewardFor(CommunityBundle bundle) const {
     CommunityRewardData reward;
+    const auto& config = rewards.rewardConfig();
     switch (bundle) {
         case CommunityBundle::Crops:
-            for (const auto seed: community_bundle::cropRewardSeeds) {
-                reward.items.push_back({seed, center.getConfig().seedReward, Quality::None});
+            for (const auto& [seed, quantity]: config.seedRewards) {
+                reward.items.push_back({seed, quantity, Quality::None});
             }
             break;
         case CommunityBundle::Metals:
-            reward.coins = center.getConfig().metalGoldReward;
+            reward.coins = config.metalGoldReward;
             break;
         case CommunityBundle::Animals:
-            reward.cows = 1;
-            reward.chickens = 2;
+            reward.cows = config.cowReward;
+            reward.chickens = config.chickenReward;
             break;
         case CommunityBundle::Combat:
-            reward.statsBonusPercent = 25;
+            reward.statsBonusPercent = config.combatBonusPercent;
             break;
         case CommunityBundle::Money:
             reward.marketDiscountNextDay = true;
@@ -45,7 +46,7 @@ CommunityStateData CommunityState::forPlayer(const PlayerSnapshot& player, const
     const auto& progress = center.getProgress();
     const auto personal = rewards.pendingFor(name);
     state.coinsDonated = progress.coins;
-    state.coinsRequired = center.getConfig().moneyRequired;
+    state.coinsRequired = center.requirements().coins;
     state.combat = progress.combat;
     state.pendingCoins = personal.pendingCoins;
     for (const auto& [seed, amount]: personal.pendingSeeds) {
@@ -60,9 +61,9 @@ CommunityStateData CommunityState::forPlayer(const PlayerSnapshot& player, const
         entry.reward = rewardFor(bundle);
         auto quality = Quality::None;
         if (bundle == CommunityBundle::Crops) {
-            quality = Quality::Incredible;
+            quality = center.requirements().cropMinQuality;
         }
-        for (const auto& [item, required]: center.getConfig().requirements) {
+        for (const auto& [item, required]: center.requirements().items) {
             if (community_bundle::forItem(item) == bundle) {
                 entry.items.push_back({item, progress.donations.at(item), required, quality});
             }

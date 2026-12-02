@@ -26,8 +26,14 @@ bool DungeonCombat::hasSkull(const DungeonRoom& room) {
     return false;
 }
 
-DungeonCombat::DungeonCombat(const EnemyConfig& config, uint32_t seed):
-        config(config), generator(config, seed), trapRandom(seed), routeRandom(seed) {}
+DungeonCombat::DungeonCombat(const EnemyConfig& config, const CombatGoals& goals, uint32_t seed):
+        config(config),
+        generator(config.spawn, seed),
+        trapRandom(seed),
+        routeRandom(seed),
+        progress(goals) {
+    config.validate();
+}
 
 bool DungeonCombat::startVisit(DungeonRooms& rooms,
                                const std::map<uint8_t, DungeonRoomLayout>& layouts,
@@ -42,12 +48,12 @@ bool DungeonCombat::startVisit(DungeonRooms& rooms,
     rooms.shuffle(preparedRouteRandom);
     for (auto& [number, room]: rooms) {
         const auto& layout = layouts.at(number);
-        if (layout.traps.size() > 256 ||
+        if (layout.traps.size() > EnemyConfig::MAX_TRAPS_PER_ROOM ||
             room.getMap().getCellSize() > std::numeric_limits<uint16_t>::max()) {
             return false;
         }
         if (!preparedGenerator.populate(room, ids, layout.reservedPositions) ||
-            !trap_combat::populate(room, layout, config, ids, preparedTrapRandom)) {
+            !trap_combat::populate(room, layout, config.traps, ids, preparedTrapRandom)) {
             return false;
         }
         preparedReservations.emplace(number, layout.reservedPositions);
@@ -121,7 +127,7 @@ bool DungeonCombat::attack(PlayerManager& players, uint16_t playerId, DungeonRoo
     if (!players.apply(playerId, player_action::UseTool{now}).applied) {
         return false;
     }
-    if (!target || !target->hit(damage, clock, config)) {
+    if (!target || !target->hit(damage, clock, config.death)) {
         return true;
     }
     enemy_defeat::reward(context, playerId, *target, room);
@@ -195,7 +201,7 @@ void DungeonCombat::spawnPendingAmbush(DungeonRoom& room, const std::vector<Comb
     auto reserved = roomReservations.at(room.getNumber());
     std::transform(combatants.begin(), combatants.end(), std::back_inserter(reserved),
                    [](const auto& actor) { return actor.player.getPosition(); });
-    if (generator.spawnOrcs(room, ids, reserved)) {
+    if (generator.spawnOrcs(room, ids, reserved, config.orcAmbushMin)) {
         --pending;
     }
 }
@@ -291,7 +297,7 @@ uint16_t DungeonCombat::killEnemies(PlayerManager& players, uint16_t playerId, D
             players, config, generator, progress, ids, clock, std::chrono::steady_clock::now()};
     uint16_t killed = 0;
     for (auto& [id, enemy]: room.getCombat().enemies) {
-        if ((!nearestOnly || &enemy == nearest) && enemy.kill(clock, config)) {
+        if ((!nearestOnly || &enemy == nearest) && enemy.kill(clock, config.death)) {
             enemy_defeat::reward(context, playerId, enemy, room);
             ++killed;
         }

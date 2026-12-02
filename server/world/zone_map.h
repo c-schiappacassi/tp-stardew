@@ -53,5 +53,5 @@ public:
     std::optional<Position> findAdjacentPosition(const Position& origin, Direction direction,
                                                  const CollisionBounds& actorBounds,
                                                  const CollisionBox& collision,
-                                                 uint16_t range = 32) const;
+                                                 uint16_t range) const;
 };

@@ -19,7 +19,7 @@ void scheduleVampireRevival(const CombatContext& context, const PlayerSnapshot& 
         const auto distance =
                 enemy_navigation::squaredDistance(enemy.getPosition(), player.getPosition());
         if (distance <= squaredRadius) {
-            enemy.receiveBlood(context.time, context.config);
+            enemy.receiveBlood(context.time, context.config.vampireReviveMs);
         }
     }
 }
@@ -29,18 +29,15 @@ void combat_damage::apply(CombatContext& context, uint16_t playerId, uint16_t am
                           DungeonRoom& room) {
     auto& players = context.players;
     const auto player = players.snapshot(playerId);
-    const auto before = player.getVitals();
     if (players.apply(playerId, player_action::ReceiveDamage{amount, context.actionTime}).amount ==
         0) {
         return;
     }
     context.progress.damage(playerId);
 
-    const auto after = players.snapshot(playerId).getVitals();
-    const bool crossedBloodThreshold =
-            static_cast<uint32_t>(before.health) * 5 > before.maxHealth &&
-            static_cast<uint32_t>(after.health) * 5 <= after.maxHealth;
-    if (after.health == 0 || crossedBloodThreshold) {
+    const auto after = players.snapshot(playerId);
+    const bool crossedBloodThreshold = !player.hasLowHealth() && after.hasLowHealth();
+    if (after.getVitals().health == 0 || crossedBloodThreshold) {
         scheduleVampireRevival(context, player, room);
     }
 }

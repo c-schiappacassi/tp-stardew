@@ -9,7 +9,7 @@
 #include "animator.h"
 #include "constants.h"
 #include "render_info.h"
-#include "sprite.h"
+#include "sprites/sprite.h"
 #include "utils.h"
 
 class ClipPlayer {

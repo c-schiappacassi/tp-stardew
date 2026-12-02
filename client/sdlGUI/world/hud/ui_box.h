@@ -8,9 +8,9 @@
 #include <SDL2/SDL.h>
 #include <SDL2pp/SDL2pp.hh>
 
-#include "../../draw_helpers.h"
-#include "../../render_info.h"
-#include "../../sprite.h"
+#include "sdlGUI/draw_helpers.h"
+#include "sdlGUI/render_info.h"
+#include "sdlGUI/sprites/sprite.h"
 
 #include "chat_pixel_font.h"
 #include "pixel_font.h"

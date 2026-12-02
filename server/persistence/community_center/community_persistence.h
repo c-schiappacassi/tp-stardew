@@ -4,7 +4,7 @@
 #include <set>
 #include <string>
 
-#include "community/application/community_reward_data.h"
+#include "community/community_types.h"
 
 #include "community_save_data.h"
 

@@ -6,17 +6,21 @@
 
 #include "chests/chest_manager.h"
 #include "chests/chest_types.h"
+#include "chests/interactions/chest_interactions.h"
 #include "entities/placement/placement_space.h"
 #include "items/ground_items.h"
 
 class ChestRoom {
 private:
+    ChestInteractions interactions;
+    uint16_t pickupRange;
     ChestManager chests;
     PlacementSpace space;
     std::vector<CollisionBounds> fixedObstacles;
     GroundItems groundItems;
 
 public:
+    ChestRoom(const ChestInteractions& interactions, uint16_t pickupRange);
     bool initialize(const ZoneMap& terrain, const std::vector<Position>& reserved,
                     const std::vector<CollisionBounds>& obstacles,
                     const std::vector<ChestSpawn>& initial, EntityIdGenerator& ids);

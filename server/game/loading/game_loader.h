@@ -14,6 +14,6 @@ private:
 
 public:
     static PreparedWorld prepare(const std::string& mapPath, uint8_t worldId,
-                                 const InteriorTemplates& interiors = {});
+                                 const InteriorTemplates& interiors);
     static void initialize(WorldManager& world, const WorldSetup& setup);
 };

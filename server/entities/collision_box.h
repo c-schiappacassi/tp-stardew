@@ -14,6 +14,7 @@ public:
     CollisionBox(int width, int height);
     explicit CollisionBox(entity_dimensions::Size size);
 
+    int getWidth() const;
     bool isValid() const;
     CollisionBounds at(const Position& base) const;
 };

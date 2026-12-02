@@ -155,8 +155,8 @@ PlayerActionResult CommandRouter::applyAction(Player& player, const player_actio
     return {true, 0};
 }
 PlayerActionResult CommandRouter::applyAction(Player& player,
-                                              const player_action::ApplyCombatBonus&) {
-    player.applyCombatBonus();
+                                              const player_action::ApplyCombatBonus& action) {
+    player.applyCombatBonus(action.percent);
     return {true, 0};
 }
 PlayerActionResult CommandRouter::applyAction(Player& player,

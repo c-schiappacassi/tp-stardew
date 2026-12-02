@@ -2,6 +2,7 @@
 
 #include "common/map/map_rules.h"
 #include "dungeon/dungeon_manager.h"
+#include "entities/entity_dimensions.h"
 #include "farm/farm_manager.h"
 #include "player/queries/player_snapshot.h"
 #include "town/town_map.h"
@@ -20,8 +21,10 @@ ConstMapData WorldQueries::buildConstMap() const {
 
     if (const auto entrance = travel.getDungeonEntrance(Zone::Farm)) {
         const int rowsBelow = map_rules::doorRowsBelowSprite(PortalId::FarmToMine);
-        map.farm.portals.push_back({Position(entrance->getX(), entrance->getY() - rowsBelow * 16),
-                                    PortalId::FarmToMine});
+        map.farm.portals.push_back(
+                {Position(entrance->getX(),
+                          entrance->getY() - rowsBelow * entity_dimensions::TILE_SIZE),
+                 PortalId::FarmToMine});
     }
     map.levels.resize(DUNGEON_ROOM_COUNT);
     for (uint8_t number = 1; number <= DUNGEON_ROOM_COUNT; ++number) {

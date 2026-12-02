@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-#include "chat/commands/trade_command.h"
+#include "chat/chat_types.h"
 #include "commerce/commerce_types.h"
 
 #include "protocol_types.h"

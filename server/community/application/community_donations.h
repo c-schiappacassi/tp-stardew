@@ -1,8 +1,7 @@
 #pragma once
 
+#include "community/community_types.h"
 #include "community/domain/community_center.h"
-
-#include "community_donation_result.h"
 
 class PlayerManager;
 class PlayerSnapshot;

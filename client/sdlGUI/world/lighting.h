@@ -8,6 +8,7 @@
 
 #include "sdlGUI/draw_helpers.h"
 #include "sdlGUI/render_info.h"
+#include "sdlGUI/sprites/scoped_tint.h"
 
 #include "game_time.h"
 

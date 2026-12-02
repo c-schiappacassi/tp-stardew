@@ -7,13 +7,14 @@
 #include "server_constants.h"
 
 Animal::Animal(EntityId id, const Position& position, AnimalType type,
-               std::chrono::milliseconds productionInterval,
+               std::chrono::milliseconds productionInterval, uint16_t productionYield,
                const AnimalMovementConfig& movementConfig):
         id(id),
         type(type),
         movement(position, movementConfig),
-        productionInterval(productionInterval) {
-    if (id == 0 || productionInterval.count() <= 0) {
+        productionInterval(productionInterval),
+        productionYield(productionYield) {
+    if (id == 0 || productionInterval.count() <= 0 || productionYield == 0) {
         throw std::invalid_argument(server_constants::INVALID_ANIMAL_IDENTIFIER_OR_TIME);
     }
 }
@@ -68,12 +69,20 @@ void Animal::advanceProduction(std::chrono::milliseconds elapsed, ProductionMode
         return;
     }
     if (mode == ProductionMode::WaitForCollection) {
-        availableProducts = 1;
+        availableProducts = productionYield;
         productionElapsed = std::chrono::milliseconds{0};
         return;
     }
     const uint64_t capacity = std::numeric_limits<uint32_t>::max() - availableProducts;
-    availableProducts += static_cast<uint32_t>(std::min(produced, capacity));
+    const auto amount =
+            produced > capacity / productionYield ? capacity : produced * productionYield;
+    availableProducts += static_cast<uint32_t>(amount);
+}
+
+void Animal::finishProductionForCheat() {
+    productionElapsed = std::chrono::milliseconds{0};
+    if (availableProducts == 0)
+        availableProducts = productionYield;
 }
 
 std::optional<FarmProduct> Animal::getProduction() const {
@@ -94,9 +103,9 @@ std::optional<FarmProduct> Animal::collect() {
 }
 
 void Animal::restoreProgress(std::chrono::milliseconds elapsed, uint32_t products) {
-    if (elapsed.count() < 0 || elapsed >= productionInterval) {
+    if (elapsed.count() < 0) {
         throw std::invalid_argument(server_constants::INVALID_SAVED_ANIMAL_PROGRESS);
     }
-    productionElapsed = elapsed;
+    productionElapsed = std::min(elapsed, productionInterval - std::chrono::milliseconds{1});
     availableProducts = products;
 }

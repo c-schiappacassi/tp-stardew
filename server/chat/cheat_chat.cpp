@@ -7,37 +7,19 @@
 #include <utility>
 
 #include "commerce/shop_products.h"
+#include "common/map/map_rules.h"
+#include "dungeon/dungeon_types.h"
 #include "player/player_manager.h"
 #include "world/world_manager.h"
 
 #include "server_constants.h"
 
-const std::pair<std::string_view, ItemId> CheatChat::tools[4]{
-        {server_constants::PICKAXE, ItemId::Pickaxe},
-        {server_constants::WATERING_CAN, ItemId::WateringCan},
-        {server_constants::SHOVEL, ItemId::Shovel},
-        {server_constants::SWORD, ItemId::Sword}};
-
-std::optional<ItemId> CheatChat::itemNamed(const std::string& name) {
-    for (const auto& [keyword, item]: tools) {
-        if (name == keyword)
-            return item;
-    }
-    return shop_products::item(name);
-}
-
 std::vector<ChatMessageData> CheatChat::listGiveItems() {
     constexpr std::size_t LINE_LENGTH = 100;
     std::vector<ChatMessageData> messages{
             {server_constants::CHEATS, server_constants::GIVE_ITEMS_HEADER}};
-    std::vector<std::string_view> names;
-    std::transform(std::begin(tools), std::end(tools), std::back_inserter(names),
-                   [](const auto& tool) { return tool.first; });
-    const auto products = shop_products::itemNames();
-    names.insert(names.end(), products.begin(), products.end());
-
     std::string line;
-    for (const auto name: names) {
+    for (const auto name: shop_products::itemNames()) {
         if (!line.empty() &&
             line.size() + std::size(server_constants::ITEM_LIST_SEPARATOR) - 1 + name.size() >
                     LINE_LENGTH) {
@@ -62,13 +44,13 @@ CheatChat::CheatChat(WorldManager& world, std::function<void()> endDay):
 
 std::string CheatChat::giveItem(PlayerManager& players, uint16_t playerId,
                                 const CheatCommand& command) {
-    const auto item = itemNamed(command.target);
+    const auto item = shop_products::item(command.target);
     if (!item)
         return server_constants::UNKNOWN_ITEM_USE_CHEAT_ITEMS;
     if (command.amount == 0 || command.amount > std::numeric_limits<uint16_t>::max()) {
         return server_constants::ITEM_AMOUNT_MUST_BE_BETWEEN_1_AND_65535;
     }
-    if (!shop_products::salePrice(0, command.quality))
+    if (command.quality > Quality::Perfect)
         return server_constants::UNKNOWN_QUALITY;
     if (!players.apply(playerId,
                        player_action::AddItem{
@@ -91,7 +73,7 @@ std::string CheatChat::warp(const ChatCommandContext& context, const CheatComman
     } else if (command.target == server_constants::MINE) {
         zone = Zone::Dungeon;
     } else if (command.target == server_constants::HOME) {
-        if (context.playerId == 0 || context.playerId > 4)
+        if (context.playerId == 0 || context.playerId > map_rules::MAX_FARM_HOUSES)
             return server_constants::YOUR_HOUSE_IS_NOT_AVAILABLE;
         inside = {InteriorId::PlayerHouse, static_cast<uint8_t>(context.playerId - 1)};
     } else {
@@ -229,23 +211,16 @@ std::vector<ChatMessageData> CheatChat::execute(const ChatCommandContext& contex
         case CheatAction::SpawnEnemy: {
             if (player.getZone() != Zone::Dungeon)
                 return reply(server_constants::ENTER_THE_MINE_FIRST_CHEAT_WARP_MINE_1);
-            const std::pair<std::string_view, EnemyType> types[]{
-                    {server_constants::SKELETON, EnemyType::Skeleton},
-                    {server_constants::ORC, EnemyType::Orc},
-                    {server_constants::VAMPIRE_MALE, EnemyType::VampireMale},
-                    {server_constants::VAMPIRE_FEMALE, EnemyType::VampireFemale},
-                    {server_constants::VAMPIRE_PAIR, EnemyType::VampireMale},
-                    {server_constants::SKULL, EnemyType::Skull}};
-            const auto found =
-                    std::find_if(std::begin(types), std::end(types),
-                                 [&](const auto& entry) { return entry.first == command.target; });
-            if (found == std::end(types))
-                return reply(server_constants::UNKNOWN_ENEMY_CHEAT_HELP);
             const bool pairs = command.target == server_constants::VAMPIRE_PAIR;
-            if (command.amount == 0 || command.amount > 256 ||
-                !world.spawnEnemies(players, playerId, found->second,
-                                    static_cast<uint16_t>(command.amount), pairs,
-                                    context.occupiedPositions)) {
+            const auto types = dungeon_enemies::types();
+            const auto found = std::ranges::find_if(
+                    types, [&](const auto& entry) { return entry.second == command.target; });
+            if (!pairs && found == types.end())
+                return reply(server_constants::UNKNOWN_ENEMY_CHEAT_HELP);
+            const auto type = pairs ? EnemyType::VampireMale : found->first;
+            if (command.amount == 0 || command.amount > EnemyConfig::MAX_ENEMIES_PER_ROOM ||
+                !world.spawnEnemies(players, playerId, type, static_cast<uint16_t>(command.amount),
+                                    pairs, context.occupiedPositions)) {
                 return reply(
                         server_constants::
                                 CANNOT_SPAWN_ENEMIES_CHECK_YOUR_STATE_FREE_SPACE_AND_THE_ROOM_S);

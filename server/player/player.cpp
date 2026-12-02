@@ -8,7 +8,8 @@
 #include "server_constants.h"
 
 Player::Player(const PlayerData& initialData, uint8_t inventoryCapacity, uint16_t maxHealth,
-               uint16_t maxEnergy, uint32_t initialGold, const PlayerConfig& config):
+               uint16_t maxEnergy, uint32_t initialGold, const PlayerRules& rules,
+               const VitalsConfig& vitalsConfig):
         characterName(initialData.characterName),
         location(initialData),
         activity(initialData),
@@ -19,9 +20,9 @@ Player::Player(const PlayerData& initialData, uint8_t inventoryCapacity, uint16_
         pantsColor(initialData.pantsColor),
         inventory(inventoryCapacity),
         gold(initialGold),
-        vitals(maxHealth, maxEnergy),
-        config(config) {
-    config.validate();
+        vitals(maxHealth, maxEnergy, vitalsConfig),
+        rules(rules) {
+    rules.validate();
 }
 
 const std::string& Player::getCharacterName() const { return characterName; }
@@ -83,12 +84,12 @@ bool Player::canReach(const Position& target, uint16_t range) const {
 }
 
 CollisionBounds Player::getCollisionBounds(const Position& position) const {
-    return config.collision.at(position);
+    return rules.collision.at(position);
 }
 
 Position Player::getCollisionCenter() const { return getCollisionBounds(getPosition()).center(); }
 
-CollisionBounds Player::getHitboxBounds() const { return config.hitbox.at(getPosition()); }
+CollisionBounds Player::getHitboxBounds() const { return rules.hitbox.at(getPosition()); }
 
 Position Player::getHitboxCenter() const { return getHitboxBounds().center(); }
 
@@ -102,8 +103,7 @@ bool Player::isSleeping() const { return activity.isSleeping(); }
 
 void Player::passOut() {
     if (activity.passOut())
-        gold -= static_cast<uint32_t>(static_cast<uint64_t>(gold) * config.passoutGoldPercent /
-                                      100);
+        gold -= static_cast<uint32_t>(static_cast<uint64_t>(gold) * rules.passoutGoldPercent / 100);
 }
 
 bool Player::sleep(std::optional<Position> bed) {
@@ -171,7 +171,7 @@ bool Player::canUseTool(std::chrono::steady_clock::time_point now) const {
         return false;
     }
 
-    return config.tools.contains(item->item_id);
+    return rules.tools.contains(item->item_id);
 }
 
 bool Player::useTool(std::chrono::steady_clock::time_point now) {
@@ -180,7 +180,7 @@ bool Player::useTool(std::chrono::steady_clock::time_point now) {
     }
 
     const ItemId item = getSelectedItem()->item_id;
-    const ToolConfig& tool = config.tools.at(item);
+    const ToolConfig& tool = rules.tools.at(item);
     const Direction toolDirection = activity.getDirection();
     if (!performAction(tool.energyCost, std::chrono::milliseconds{tool.intervalMs}, now)) {
         return false;
@@ -197,24 +197,21 @@ uint16_t Player::receiveDamage(uint16_t damage, std::chrono::steady_clock::time_
     if (!canBeAttacked())
         return 0;
     const auto applied =
-            vitals.receiveDamage(damage, now, std::chrono::milliseconds{config.damageGraceMs});
+            vitals.receiveDamage(damage, now, std::chrono::milliseconds{rules.damageGraceMs});
     if (vitals.getHealth() == 0)
         passOut();
     return applied;
 }
 
-uint16_t Player::getSwordDamage() const { return vitals.swordDamage(config.swordDamage); }
+uint16_t Player::getSwordDamage() const { return vitals.swordDamage(rules.swordDamage); }
 
 uint16_t Player::getMiningPower() const {
-    if (vitals.hasLowHealth()) {
-        return 1;
-    }
-    return 2;
+    return vitals.hasLowHealth() ? rules.lowHealthMiningPower : rules.miningPower;
 }
 
-uint16_t Player::getSwordRange() const { return config.swordRange; }
+uint16_t Player::getSwordRange() const { return rules.swordRange; }
 
-void Player::applyCombatBonus() { vitals.applyCombatBonus(); }
+void Player::applyCombatBonus(uint8_t percent) { vitals.applyCombatBonus(percent); }
 
 bool Player::selectSlot(uint8_t slot) {
     if (!canAct()) {
@@ -257,7 +254,9 @@ const Stack* Player::getSelectedItem() const { return inventory.getSlot(currentS
 uint8_t Player::getSelectedSlot() const { return currentSlot; }
 
 bool Player::transferItemsTo(Inventory& destination, uint8_t slot, uint16_t quantity) {
-    return canAct() && inventory.transferTo(destination, slot, quantity);
+    const auto* item = inventory.getSlot(slot);
+    return canAct() && item && !Inventory::isTool(item->item_id) &&
+           inventory.transferTo(destination, slot, quantity);
 }
 
 bool Player::transferItemsTo(Player& destination, uint8_t slot, uint16_t quantity) {
@@ -382,6 +381,4 @@ void Player::resetActivity() {
     vitals.clearDamageGrace();
 }
 
-PlayerSnapshot Player::snapshot() const {
-    return PlayerSnapshot{*this, config, activity.actionReadyAt()};
-}
+PlayerSnapshot Player::snapshot() const { return PlayerSnapshot{*this}; }

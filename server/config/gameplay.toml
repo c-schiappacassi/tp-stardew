@@ -1,0 +1,256 @@
+# Configuración del servidor. Los cambios se aplican al reiniciar el proceso.
+# Los valores de este archivo reproducen el balance original del servidor.
+# Las distancias y dimensiones están en píxeles. Los tiempos *_ms están en milisegundos.
+
+[day]
+duration_ms = 840000
+# Cantidad de minutos que avanza el reloj del juego durante el día.
+clock_span_minutes = 1200
+
+[player]
+# Salud, energía y oro iniciales para personajes nuevos.
+initial_health = 100
+initial_energy = 100
+starting_gold_min = 0
+starting_gold_max = 100
+# Se agregan en este orden al crear un personaje.
+starting_items = [
+    { item = "pickaxe", quantity = 1, quality = "none" },
+    { item = "watering_can", quantity = 1, quality = "none" },
+    { item = "shovel", quantity = 1, quality = "none" },
+    { item = "sword", quantity = 1, quality = "none" },
+]
+movement_step = 4
+sword_damage = 20
+sword_range = 40
+mining_power = 2
+low_health_mining_power = 1
+damage_grace_ms = 350
+passout_gold_percent = 10
+
+[player.vitals]
+low_health_percent = 20
+low_energy_percent = 10
+tired_movement_percent = 50
+low_health_damage_percent = 50
+passout_recovery_percent = 50
+
+[player.collision]
+width = 8
+height = 8
+
+[player.hitbox]
+width = 8
+height = 24
+
+[player.tools]
+pickaxe = { energy_cost = 2, interval_ms = 500 }
+watering_can = { energy_cost = 2, interval_ms = 500 }
+shovel = { energy_cost = 2, interval_ms = 500 }
+sword = { energy_cost = 2, interval_ms = 500 }
+
+[player.interactions]
+pickup_range = 24
+farm_range = 32
+chest_range = 32
+merchant_range = 32
+bed_range = 22
+gift_range = 32
+farm_placement = { energy_cost = 2, interval_ms = 500 }
+chest_placement = { energy_cost = 2, interval_ms = 500 }
+
+[dungeon]
+mining_range = 64
+mineral_density_percent = 10
+# Cada fila define un stack. Si hay varios ítems, se elige uno al azar.
+chest_loot = [
+    { items = ["coal"], min_quantity = 2, max_quantity = 5 },
+    { items = ["lapis", "silver", "gold"], min_quantity = 1, max_quantity = 3 },
+]
+
+[dungeon.mineral_density_by_room]
+# Por ejemplo, 3 = 20 fija la densidad del piso 3 en 20 %.
+
+[dungeon.minerals]
+coal = { hits_to_break = 2, spawn_weight = 60, first_room = 1, reward_item = "coal", reward_quantity = 1, reward_percent = 100 }
+lapis = { hits_to_break = 4, spawn_weight = 25, first_room = 1, reward_item = "lapis", reward_quantity = 1, reward_percent = 85 }
+silver = { hits_to_break = 6, spawn_weight = 10, first_room = 1, reward_item = "silver", reward_quantity = 1, reward_percent = 100 }
+gold = { hits_to_break = 8, spawn_weight = 5, first_room = 5, reward_item = "gold", reward_quantity = 1, reward_percent = 100 }
+
+[dungeon.enemies]
+skeleton_revive_ms = 7000
+vampire_revive_ms = 3000
+blood_radius = 80
+corpse_ms = 2000
+vampire_frenzy_damage_percent = 200
+vampire_frenzy_speed_percent = 200
+
+[dungeon.enemies.collision]
+width = 12
+height = 8
+
+[dungeon.enemies.stats]
+# speed en píxeles por segundo.
+skeleton = { health = 40, damage = 8, speed = 32, range = 20, attack_ms = 1000, attack_animation_ms = 360 }
+orc = { health = 70, damage = 12, speed = 36, range = 20, attack_ms = 1200, attack_animation_ms = 360 }
+vampire_male = { health = 100, damage = 18, speed = 40, range = 22, attack_ms = 1000, attack_animation_ms = 360 }
+vampire_female = { health = 90, damage = 12, speed = 60, range = 22, attack_ms = 900, attack_animation_ms = 360 }
+# La calavera permanece quieta y su vida se muestra en el estado del juego.
+skull = { health = 1, damage = 10, range = 160, attack_ms = 1500, attack_animation_ms = 360 }
+
+[dungeon.enemies.flames]
+speed = 80
+lifetime_ms = 4000
+max_per_room = 128
+green_chance_percent = 50
+green_speed_percent = 50
+green_damage_percent = 200
+
+[dungeon.enemies.traps]
+inactive_ms = 2000
+warning_ms = 700
+active_ms = 1000
+hit_interval_ms = 800
+damage = 12
+wall_flame_range = 64
+spikes_per_room = 1
+wall_flames_per_room = 1
+spike_collision = { width = 16, height = 16 }
+wall_flame_collision = { width = 16, height = 8 }
+
+[dungeon.enemies.spawn]
+safety_range = 64
+max_per_room = 32
+skeletons_per_room = 1
+# Un 0 desactiva la aparición periódica de ese grupo.
+orc_group_every = 3
+orc_group_min = 4
+orc_group_max = 6
+orc_ambush_min = 3
+vampire_pair_every = 4
+skull_every = 5
+mining_ambush_percent = 10
+
+[dungeon.enemies.loot]
+orc_silver_percent = 20
+orc_silver_quantity = 1
+gold_percent = 75
+gold_min = 2
+gold_max = 10
+
+[farm]
+empty_soil_days = 2
+
+[farm.crop_quality]
+# Puntaje de cuidado mínimo para cada calidad.
+good_percent = 20
+excellent_percent = 40
+incredible_percent = 60
+perfect_percent = 80
+
+[farm.animal_quality]
+# Pesos relativos de calidad para leche y huevos.
+base_weight = 1
+good_weight = 1
+excellent_weight = 1
+incredible_weight = 1
+perfect_weight = 1
+
+[farm.crops]
+# Los días de crecimiento se calculan con day.duration_ms.
+# waterings_per_day divide la duración del día para calcular cuánto dura cada riego.
+# regrowth_days = 0 indica que el cultivo no vuelve a crecer después de cosechar.
+strawberry = { growth_days = 4, waterings_per_day = 2, regrowth_days = 1, tolerated_missed_waterings = 0, base_price = 25, yield = 1 }
+scallion = { growth_days = 2, waterings_per_day = 3, regrowth_days = 0, tolerated_missed_waterings = 0, base_price = 12, yield = 1 }
+potato = { growth_days = 3, waterings_per_day = 2, regrowth_days = 0, tolerated_missed_waterings = 1, base_price = 18, yield = 1 }
+pumpkin = { growth_days = 7, waterings_per_day = 1, regrowth_days = 0, tolerated_missed_waterings = 0, base_price = 50, yield = 1 }
+
+[farm.animals.cow]
+production_days = 2
+max_count = 5
+base_price = 80
+product_price = 30
+yield = 1
+step_per_tick = 1
+decision_interval_ticks = 30
+idle_weight = 1
+direction_weight = 1
+collision = { width = 24, height = 12 }
+
+[farm.animals.chicken]
+production_days = 1
+max_count = 10
+base_price = 20
+product_price = 3
+yield = 1
+step_per_tick = 1
+decision_interval_ticks = 30
+idle_weight = 1
+direction_weight = 1
+collision = { width = 12, height = 8 }
+
+[market.pricing]
+discount_buy_percent = 50
+discount_sell_percent = 200
+good_sale_percent = 125
+excellent_sale_percent = 200
+incredible_sale_percent = 400
+perfect_sale_percent = 800
+
+[market.seeds]
+strawberry_seed = 10
+scallion_seed = 5
+potato_seed = 8
+pumpkin_seed = 20
+
+[market.minerals]
+coal = 10
+lapis = 40
+silver = 50
+gold = 80
+
+[market.robin]
+daily_rotation_count = 7
+
+products = [
+    { item = "chest", price = 250, rotates = false },
+    { item = "chair", price = 500, rotates = true },
+    { item = "table", price = 300, rotates = true },
+    { item = "bonsai", price = 350, rotates = true },
+    { item = "beige_rug", price = 200, rotates = true },
+    { item = "simple_lamp", price = 400, rotates = true },
+    { item = "book_shelf", price = 600, rotates = true },
+    { item = "round_table", price = 450, rotates = true },
+    { item = "green_stool", price = 150, rotates = true },
+]
+
+[community]
+money_required = 10000
+metal_gold_reward = 500
+cow_reward = 1
+chicken_reward = 2
+combat_bonus_percent = 25
+crop_min_quality = "incredible"
+
+[community.seed_rewards]
+strawberry_seed = 5
+scallion_seed = 5
+potato_seed = 5
+pumpkin_seed = 5
+
+[community.combat]
+consecutive_skeleton_rooms = 3
+vampires_from_pair = 2
+orcs_from_group = 4
+
+[community.requirements]
+strawberry = 3
+scallion = 3
+potato = 3
+pumpkin = 3
+coal = 10
+lapis = 7
+silver = 5
+gold = 3
+milk = 5
+egg = 10

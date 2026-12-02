@@ -2,8 +2,9 @@
 
 #include <memory>
 
+#include "farm/farm_types.h"
+
 #include "animal.h"
-#include "animal_definition.h"
 
 class AnimalFactory {
 public:

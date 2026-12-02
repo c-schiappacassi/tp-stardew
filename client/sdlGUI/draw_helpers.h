@@ -9,7 +9,7 @@
 
 #include "position.h"
 #include "render_info.h"
-#include "sprite.h"
+#include "sprites/sprite.h"
 #include "utils.h"
 
 inline constexpr int BOB_AMPLITUDE = 2;

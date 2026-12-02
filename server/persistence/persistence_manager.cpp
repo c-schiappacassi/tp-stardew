@@ -134,24 +134,32 @@ void PersistenceManager::updateGameIndex(const GameIndexDTO& game) {
     throw std::runtime_error(server_constants::GAME_IS_NOT_REGISTERED_PREFIX + game.id);
 }
 
-void PersistenceManager::createGame(const PersistenceDTO& game, const std::string& mapPath) {
+void PersistenceManager::createGame(const PersistenceDTO& game,
+                                    const std::string& mapPath) {
     if (gameExists(game.id)) {
-        throw std::runtime_error(server_constants::GAME_ALREADY_EXISTS_PREFIX + game.id);
+        throw std::runtime_error(
+            server_constants::GAME_ALREADY_EXISTS_PREFIX + game.id);
     }
 
     if (mapPath.empty()) {
-        throw std::invalid_argument(server_constants::GAME_MAP_PATH_IS_REQUIRED);
+        throw std::invalid_argument(
+            server_constants::GAME_MAP_PATH_IS_REQUIRED);
     }
     GameIndexDTO entry = indexFromGame(game);
     entry.mapPath = mapPath;
 
     writer.writeGame(game);
 
-    games.push_back(entry);
     try {
-        saveIndex();
+        games.push_back(entry);
+        try {
+            saveIndex();
+        } catch (...) {
+            games.pop_back();
+            throw;
+        }
     } catch (...) {
-        games.pop_back();
+        writer.eraseGame(game.id);
         throw;
     }
 }
@@ -180,7 +188,7 @@ void PersistenceManager::saveGame(const PersistenceDTO& game) {
     writer.writeGame(game);
     GameIndexDTO updated = indexFromGame(game);
     updated.mapPath = entry->mapPath;
-    // A player can register after the end-of-day snapshot was taken.
+
     for (const auto& name: entry->users) {
         const auto& preview = entry->playerPreviews.at(name);
         if (preview.initialPlayer && updated.playerPreviews.emplace(name, preview).second)

@@ -10,8 +10,11 @@
 
 #include "server_constants.h"
 
-CropManager::CropManager(const FarmConfig& config):
-        definitions(config.crops), dayLength(config.dayLength) {
+CropManager::CropManager(const FarmCropConfig& config):
+        definitions(config.definitions),
+        dayLength(config.dayLength),
+        emptySoilLifetime(config.emptySoilLifetime),
+        qualityThresholds(config.cropQuality) {
     config.validate();
 }
 
@@ -28,12 +31,17 @@ bool CropManager::restoreEmptySoilElapsed(const Position& position,
                                           std::chrono::milliseconds elapsed,
                                           const Placement& placement) {
     const auto cell = placement.cellAt(position);
-    if (!cell || elapsed.count() < 0 || elapsed >= 2 * dayLength)
+    if (!cell || elapsed.count() < 0)
         return false;
     const auto it = emptySoilElapsed.find(*cell);
     if (it == emptySoilElapsed.end())
         return false;
-    it->second = elapsed;
+    if (elapsed >= emptySoilLifetime) {
+        tilledSoil.erase(*cell);
+        emptySoilElapsed.erase(it);
+    } else {
+        it->second = elapsed;
+    }
     return true;
 }
 
@@ -70,7 +78,7 @@ bool CropManager::plant(EntityId id, const Position& position, CropType type,
         !placement.isAvailable(CollisionBox{entity_dimensions::CROP}.at(position))) {
         return false;
     }
-    Crop crop{id, position, *definition, dayLength};
+    Crop crop{id, position, *definition, dayLength, qualityThresholds};
     PlacementReservation reservation{placement, id, position,
                                      CollisionBox{entity_dimensions::CROP}};
     if (!reservation.isReserved() || !crops.emplace(id, std::move(crop)).second) {
@@ -109,7 +117,7 @@ void CropManager::update(std::chrono::milliseconds elapsed) {
     if (elapsed.count() < 0)
         throw std::invalid_argument(server_constants::NEGATIVE_TIME);
     for (auto it = emptySoilElapsed.begin(); it != emptySoilElapsed.end();) {
-        if (elapsed >= 2 * dayLength - it->second) {
+        if (elapsed >= emptySoilLifetime - it->second) {
             tilledSoil.erase(it->first);
             it = emptySoilElapsed.erase(it);
         } else {

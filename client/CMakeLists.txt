@@ -18,10 +18,17 @@ target_sources(taller_client
     sdlGUI/animator.cpp
     sdlGUI/game_ui.cpp
     sdlGUI/asset_handling/asset_manager.cpp
-    sdlGUI/audio/audio.cpp
-    sdlGUI/sprite.cpp
 
+    sdlGUI/audio/audio.cpp
     sdlGUI/audio/sound_emitter.cpp
+
+    sdlGUI/sprites/scoped_alpha.cpp
+    sdlGUI/sprites/scoped_tint.cpp
+    sdlGUI/sprites/sprite.cpp
+    sdlGUI/sprites/flippable_sprite.cpp
+    sdlGUI/sprites/animated_frame.cpp
+    sdlGUI/sprites/tool_frame.cpp
+
 
     sdlGUI/ui/input_event.cpp
     sdlGUI/ui/sdl_input.cpp
@@ -144,7 +151,12 @@ target_sources(taller_client
     sdlGUI/camera.h
     sdlGUI/sync_views.h
     sdlGUI/draw_helpers.h
-    sdlGUI/sprite.h
+    sdlGUI/sprites/scoped_alpha.h
+    sdlGUI/sprites/scoped_tint.h
+    sdlGUI/sprites/sprite.h
+    sdlGUI/sprites/flippable_sprite.h
+    sdlGUI/sprites/animated_frame.h
+    sdlGUI/sprites/tool_frame.h
 
     sdlGUI/asset_handling/sprite_defs.h
     sdlGUI/asset_handling/asset_manager.h

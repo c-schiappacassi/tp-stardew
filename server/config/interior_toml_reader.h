@@ -6,7 +6,9 @@
 
 #include <toml++/toml.hpp>
 
-#include "world/interiors/interior_layout.h"
+#include "world/world_types.h"
+
+class CollisionBox;
 
 class InteriorTomlReader {
 private:
@@ -19,9 +21,12 @@ private:
     static Position positionAt(const toml::node* node, const ZoneMap& terrain, int width,
                                int height, const std::string& field);
     static InteriorTemplate readTemplate(const toml::table& table, InteriorId id,
-                                         const std::string& field);
+                                         const std::string& field, const CollisionBox& playerBox,
+                                         uint16_t bedRange);
 
 public:
-    static InteriorTemplates readFile(const std::string& path);
-    static InteriorTemplates read(const toml::table& root);
+    static InteriorTemplates readFile(const std::string& path, const CollisionBox& playerBox,
+                                      uint16_t bedRange);
+    static InteriorTemplates read(const toml::table& root, const CollisionBox& playerBox,
+                                  uint16_t bedRange);
 };
