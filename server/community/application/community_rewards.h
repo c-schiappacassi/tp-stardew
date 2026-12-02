@@ -3,9 +3,9 @@
 #include <map>
 #include <string>
 
+#include "community/community_types.h"
 #include "community/domain/community_center.h"
 
-#include "community_reward_data.h"
 #include "protocol_types.h"
 
 class CommerceManager;

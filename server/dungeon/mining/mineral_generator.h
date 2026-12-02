@@ -5,7 +5,7 @@
 #include <random>
 #include <vector>
 
-#include "dungeon/dungeon_config.h"
+#include "dungeon/dungeon_types.h"
 
 #include "mineral.h"
 

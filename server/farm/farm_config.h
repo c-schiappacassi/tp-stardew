@@ -6,9 +6,7 @@
 #include <optional>
 #include <vector>
 
-#include "animals/animal_definition.h"
-#include "crops/crop_definition.h"
-#include "queries/farm_prices.h"
+#include "farm/farm_types.h"
 
 #include "game_time.h"
 

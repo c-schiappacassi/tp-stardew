@@ -12,8 +12,8 @@
 #include "chests/chest_manager.h"
 #include "crops/crop_manager.h"
 #include "decorations/decoration_manager.h"
+#include "farm/farm_types.h"
 #include "items/ground_items.h"
-#include "persistence/farm_save_data.h"
 #include "spatial/farm_terrain.h"
 
 #include "farm_config.h"

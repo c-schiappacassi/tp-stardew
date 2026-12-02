@@ -7,12 +7,11 @@
 #include <random>
 #include <vector>
 
-#include "dungeon/contracts/dungeon_entrance.h"
 #include "dungeon/dungeon_manager.h"
+#include "dungeon/dungeon_types.h"
 #include "entities/entity_id_generator.h"
 #include "farm/farm_manager.h"
-#include "farm/loading/farm_layout.h"
-#include "farm/queries/farm_prices.h"
+#include "farm/farm_types.h"
 #include "interactions/world_interactions.h"
 #include "interiors/interior_rooms.h"
 #include "loading/world_loader.h"

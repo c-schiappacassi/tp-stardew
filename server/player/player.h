@@ -13,13 +13,13 @@
 #include "dtos/inventory_dtos.h"
 #include "dtos/player_dtos.h"
 #include "inventory/inventory.h"
+#include "player/player_types.h"
 #include "queries/player_snapshot.h"
 #include "state/player_activity.h"
 #include "state/player_location.h"
 #include "state/player_vitals.h"
 
 #include "game_time.h"
-#include "player_config.h"
 #include "position.h"
 #include "protocol_types.h"
 

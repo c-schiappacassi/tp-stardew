@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-#include "dungeon/dungeon_config.h"
+#include "dungeon/dungeon_types.h"
 
 bool RoomGeometry::isPointClear(const ZoneMap& map, const RoomMinerals& minerals,
                                 const Position& pos) {

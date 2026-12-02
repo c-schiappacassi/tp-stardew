@@ -149,7 +149,6 @@ target_sources(taller_server_core
     # .h files
         server_constants.h
         dungeon/enemies/enemy.h
-        dungeon/contracts/enemy_definition.h
         dungeon/enemies/enemy_generator.h
         dungeon/enemies/enemy_navigation.h
         dungeon/combat/dungeon_combat.h
@@ -166,38 +165,29 @@ target_sources(taller_server_core
         network/server_protocol.h
         player/chat/player_chat.h
         player/chat/player_gifts.h
-        chat/chat_command_context.h
-        chat/chat_services.h
-        chat/parsed_chat_command.h
-        chat/commands/trade_command.h
-        chat/commands/gift_command.h
-        chat/commands/cheat_command.h
-        chat/commands/community_command.h
+        chat/chat_types.h
         chat/services/merchant_chat_service.h
         chat/services/cheat_chat_service.h
         chat/services/community_chat_service.h
         chat/chat_command_parser.h
         chat/cheat_chat.h
+        community/community_types.h
         community/community_manager.h
         community/domain/community_bundle.h
-        community/domain/community_config.h
-        community/domain/community_progress.h
         community/domain/community_center.h
-        community/application/community_donation_result.h
         community/application/community_donations.h
-        community/application/community_reward_data.h
         community/application/community_rewards.h
         community/application/community_state.h
         community/chat/community_chat.h
         community/chat/community_messages.h
         persistence/community_center/community_persistence.h
         persistence/community_center/community_save_data.h
+        commerce/commerce_types.h
         commerce/commerce_manager.h
         commerce/chat/merchant_chat.h
         commerce/catalog/merchant_catalog.h
         commerce/trading/merchant_trade.h
         commerce/market_prices.h
-        commerce/shop_config.h
         commerce/shop_products.h
         game/game.h
         game/game_manager.h
@@ -230,15 +220,13 @@ target_sources(taller_server_core
         entities/collision_bounds.h
         entities/entity_dimensions.h
         entities/furniture_manager.h
+        dungeon/dungeon_types.h
         dungeon/dungeon_room.h
         dungeon/mining/mineral.h
         dungeon/rooms/dungeon_rooms.h
         dungeon/interactions/dungeon_interactions.h
-        dungeon/contracts/dungeon_entrance.h
         dungeon/dungeon_manager.h
         entities/entity_id_generator.h
-        dungeon/dungeon_config.h
-        player/player_config.h
         world/loading/world_loading_types.h
         world/interactions/world_interactions.h
         world/interiors/interior.h
@@ -269,20 +257,15 @@ target_sources(taller_server_core
         dungeon/rooms/room_minerals.h
         dungeon/rooms/dungeon_travel.h
         dungeon/rooms/room_geometry.h
-        dungeon/contracts/dungeon_room_passages.h
         dungeon/mining/dungeon_mining.h
         dungeon/loading/dungeon_loader.h
-        dungeon/contracts/dungeon_layout.h
         dungeon/mining/mineral_placement.h
         farm/spatial/farm_terrain.h
         farm/persistence/farm_persistence.h
-        farm/persistence/farm_save_data.h
-        farm/queries/farm_prices.h
         farm/decorations/decoration_items.h
+        farm/farm_types.h
         farm/farm_config.h
         farm/farm_constants.h
-        farm/crops/crop_definition.h
-        farm/animals/animal_definition.h
         farm/farm_product.h
         farm/animals/animal_species.h
         farm/animals/animal.h
@@ -307,7 +290,6 @@ target_sources(taller_server_core
         farm/decorations/decoration_manager.h
         game/time/game_clock.h
         player/ports/player_spawn_source.h
-        farm/loading/farm_layout.h
         config/config_types.h
         config/toml_helpers.h
         config/interior_toml_reader.h

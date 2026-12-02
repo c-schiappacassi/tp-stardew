@@ -1,6 +1,6 @@
-#include "player_config.h"
-
 #include <stdexcept>
+
+#include "player/player_types.h"
 
 #include "server_constants.h"
 

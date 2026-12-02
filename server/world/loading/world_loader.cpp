@@ -6,7 +6,7 @@
 
 #include "dungeon/dungeon_manager.h"
 #include "farm/farm_manager.h"
-#include "farm/loading/farm_layout.h"
+#include "farm/farm_types.h"
 #include "town/town_map.h"
 #include "town/town_types.h"
 #include "world/interiors/interior_rooms.h"

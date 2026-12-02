@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <string>
 
-#include "chat/chat_services.h"
+#include "chat/chat_types.h"
 
 #include "player_gifts.h"
 #include "protocol_types.h"

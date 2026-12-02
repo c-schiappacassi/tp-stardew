@@ -1,7 +1,6 @@
 #pragma once
 
-#include "community_config.h"
-#include "community_progress.h"
+#include "community/community_types.h"
 
 class CommunityCenter {
     CommunityConfig config;

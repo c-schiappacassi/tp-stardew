@@ -8,7 +8,7 @@
 #include <optional>
 #include <string>
 
-#include "chat/chat_services.h"
+#include "chat/chat_types.h"
 #include "commands/game_command_queue.h"
 #include "commerce/commerce_manager.h"
 #include "community/community_manager.h"

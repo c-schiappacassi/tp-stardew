@@ -3,7 +3,7 @@
 #include <random>
 #include <vector>
 
-#include "dungeon/contracts/dungeon_layout.h"
+#include "dungeon/dungeon_types.h"
 #include "player/queries/player_query_types.h"
 
 class DungeonRoom;

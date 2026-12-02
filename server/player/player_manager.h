@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-#include "chat/chat_services.h"
+#include "chat/chat_types.h"
 #include "commands/command_router.h"
 #include "player/chat/player_chat.h"
 #include "player/time/day_cycle.h"

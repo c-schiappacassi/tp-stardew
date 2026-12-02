@@ -4,8 +4,7 @@
 #include <optional>
 #include <vector>
 
-#include "chat/chat_command_context.h"
-#include "chat/commands/trade_command.h"
+#include "chat/chat_types.h"
 #include "dtos/player_dtos.h"
 
 #include "game_time.h"

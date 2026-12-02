@@ -1,6 +1,6 @@
 #pragma once
 
-#include "farm_save_data.h"
+#include "farm/farm_types.h"
 
 class FarmConfig;
 class FarmTerrain;

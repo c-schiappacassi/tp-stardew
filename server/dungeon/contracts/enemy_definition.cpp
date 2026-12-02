@@ -1,7 +1,7 @@
-#include "enemy_definition.h"
-
 #include <initializer_list>
 #include <stdexcept>
+
+#include "dungeon/dungeon_types.h"
 
 #include "server_constants.h"
 

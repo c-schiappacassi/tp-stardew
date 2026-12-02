@@ -4,7 +4,7 @@
 #include <map>
 #include <string>
 
-#include "chat/commands/gift_command.h"
+#include "chat/chat_types.h"
 #include "dtos/inventory_dtos.h"
 
 #include "game_time.h"

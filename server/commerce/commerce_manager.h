@@ -7,10 +7,10 @@
 #include "catalog/merchant_catalog.h"
 #include "chat/merchant_chat.h"
 #include "chat/services/merchant_chat_service.h"
+#include "commerce/commerce_types.h"
 #include "trading/merchant_trade.h"
 
 #include "market_prices.h"
-#include "shop_config.h"
 
 class WorldManager;
 

@@ -5,7 +5,7 @@
 #include <utility>
 
 #include "common/map/map_rules.h"
-#include "dungeon/dungeon_config.h"
+#include "dungeon/dungeon_types.h"
 #include "entities/entity_dimensions.h"
 #include "world/interiors/interior_layout.h"
 

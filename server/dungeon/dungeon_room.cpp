@@ -4,7 +4,8 @@
 #include <utility>
 #include <vector>
 
-#include "dungeon_config.h"
+#include "dungeon/dungeon_types.h"
+
 #include "server_constants.h"
 
 DungeonRoom::DungeonRoom(uint8_t number): number(number), visitDepth(number) {

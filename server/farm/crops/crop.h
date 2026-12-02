@@ -7,8 +7,8 @@
 #include "dtos/farm_dtos.h"
 #include "entities/entity_id.h"
 #include "farm/farm_product.h"
+#include "farm/farm_types.h"
 
-#include "crop_definition.h"
 #include "crop_quality.h"
 #include "game_time.h"
 #include "position.h"

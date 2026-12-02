@@ -8,9 +8,9 @@
 #include <vector>
 
 #include "entities/placement/placement.h"
+#include "farm/farm_types.h"
 
 #include "animal.h"
-#include "animal_definition.h"
 
 class FarmConfig;
 class GroundItems;

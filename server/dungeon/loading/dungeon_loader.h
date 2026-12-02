@@ -3,8 +3,7 @@
 #include <map>
 #include <random>
 
-#include "dungeon/contracts/dungeon_layout.h"
-#include "dungeon/dungeon_config.h"
+#include "dungeon/dungeon_types.h"
 #include "dungeon/mining/mineral_placement.h"
 
 class MineralGenerator;

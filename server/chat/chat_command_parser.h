@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-#include "parsed_chat_command.h"
+#include "chat/chat_types.h"
 
 class ChatCommandParser {
 public:

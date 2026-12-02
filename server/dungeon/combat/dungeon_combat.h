@@ -3,8 +3,8 @@
 #include <map>
 #include <vector>
 
-#include "dungeon/contracts/dungeon_layout.h"
 #include "dungeon/dungeon_room.h"
+#include "dungeon/dungeon_types.h"
 #include "dungeon/enemies/enemy_generator.h"
 #include "player/queries/player_query_types.h"
 

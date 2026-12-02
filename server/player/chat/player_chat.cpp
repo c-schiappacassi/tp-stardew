@@ -5,7 +5,7 @@
 #include <utility>
 #include <vector>
 
-#include "chat/chat_command_context.h"
+#include "chat/chat_types.h"
 #include "chat/services/cheat_chat_service.h"
 #include "chat/services/community_chat_service.h"
 #include "chat/services/merchant_chat_service.h"

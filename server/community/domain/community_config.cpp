@@ -1,6 +1,6 @@
-#include "community_config.h"
-
 #include <stdexcept>
+
+#include "community/community_types.h"
 
 #include "community_bundle.h"
 #include "server_constants.h"

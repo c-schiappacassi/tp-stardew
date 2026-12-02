@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-#include "dungeon/contracts/dungeon_room_passages.h"
+#include "dungeon/dungeon_types.h"
 
 #include "room_minerals.h"
 

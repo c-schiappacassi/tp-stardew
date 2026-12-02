@@ -1,7 +1,7 @@
 #pragma once
 
 #include "player/player.h"
-#include "player/player_config.h"
+#include "player/player_types.h"
 
 class PlayerFactory {
 private:

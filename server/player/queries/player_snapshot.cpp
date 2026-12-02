@@ -1,7 +1,7 @@
 #include "player_snapshot.h"
 
 #include "player/player.h"
-#include "player/player_config.h"
+#include "player/player_types.h"
 #include "player/state/player_location.h"
 
 PlayerSnapshot::PlayerSnapshot(const Player& player, const PlayerConfig& config,

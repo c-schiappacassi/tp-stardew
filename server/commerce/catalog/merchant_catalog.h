@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-#include "commerce/shop_config.h"
+#include "commerce/commerce_types.h"
 #include "dtos/player_dtos.h"
 
 #include "game_time.h"

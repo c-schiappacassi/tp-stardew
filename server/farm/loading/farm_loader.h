@@ -1,6 +1,6 @@
 #pragma once
 
-#include "farm_layout.h"
+#include "farm/farm_types.h"
 
 class FarmTerrain;
 class CropManager;

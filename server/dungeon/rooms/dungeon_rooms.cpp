@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <vector>
 
-#include "dungeon/dungeon_config.h"
+#include "dungeon/dungeon_types.h"
 #include "player/queries/player_snapshot.h"
 
 DungeonRooms::DungeonRooms() {

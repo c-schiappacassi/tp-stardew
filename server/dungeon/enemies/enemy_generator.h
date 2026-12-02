@@ -4,7 +4,7 @@
 #include <random>
 #include <vector>
 
-#include "dungeon/contracts/enemy_definition.h"
+#include "dungeon/dungeon_types.h"
 #include "entities/entity_id_generator.h"
 
 #include "position.h"

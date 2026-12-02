@@ -6,7 +6,7 @@
 #include <utility>
 
 #include "dtos/combat_dtos.h"
-#include "dungeon/contracts/enemy_definition.h"
+#include "dungeon/dungeon_types.h"
 #include "entities/collision_box.h"
 
 #include "game_time.h"

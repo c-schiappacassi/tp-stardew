@@ -2,10 +2,10 @@
 
 #include <algorithm>
 
-#include "dungeon/contracts/dungeon_entrance.h"
 #include "dungeon/dungeon_manager.h"
+#include "dungeon/dungeon_types.h"
 #include "farm/farm_manager.h"
-#include "farm/loading/farm_layout.h"
+#include "farm/farm_types.h"
 #include "player/player_manager.h"
 #include "town/town_map.h"
 #include "world/interiors/interior_rooms.h"

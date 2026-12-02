@@ -8,7 +8,7 @@
 #include "commerce/market_prices.h"
 #include "commerce/shop_products.h"
 #include "farm/decorations/decoration_items.h"
-#include "farm/queries/farm_prices.h"
+#include "farm/farm_types.h"
 
 #include "server_constants.h"
 
