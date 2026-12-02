@@ -4,8 +4,9 @@
 #include <optional>
 #include <vector>
 
-#include "protocol_types.h"
 #include "world/zone_map.h"
+
+#include "protocol_types.h"
 
 struct TownConfig;
 
@@ -25,7 +26,7 @@ public:
     bool canWalk(const CollisionBounds& bounds) const;
     std::optional<Position> connectionTo(Zone destination) const;
     bool isFarmDoor(const Position& position) const;
-    uint16_t getWidth() const { return widthTiles; }
-    uint16_t getHeight() const { return heightTiles; }
-    uint16_t getTileSize() const { return tileSizePx; }
+    uint16_t getWidth() const;
+    uint16_t getHeight() const;
+    uint16_t getTileSize() const;
 };

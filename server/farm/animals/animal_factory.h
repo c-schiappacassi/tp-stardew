@@ -7,5 +7,6 @@
 
 class AnimalFactory {
 public:
-    static std::unique_ptr<Animal> create(EntityId id, const Position& position, AnimalType type,const AnimalDefinition& definition);
+    static std::unique_ptr<Animal> create(EntityId id, const Position& position, AnimalType type,
+                                          const AnimalDefinition& definition);
 };

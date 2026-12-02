@@ -1,52 +1,48 @@
 #include "animal_manager.h"
-#include "farm/farm_config.h"
 
 #include <algorithm>
 #include <utility>
 
-#include "animal_factory.h"
 #include "entities/entity_id_generator.h"
 #include "entities/placement/placement_reservation.h"
+#include "farm/farm_config.h"
 #include "items/ground_items.h"
+
+#include "animal_factory.h"
 
 Quality AnimalManager::rollProductQuality(std::mt19937& random) {
     return static_cast<Quality>(std::uniform_int_distribution<int>{
-        static_cast<int>(Quality::Base), static_cast<int>(Quality::Perfect)}(random));
+            static_cast<int>(Quality::Base), static_cast<int>(Quality::Perfect)}(random));
 }
 
 AnimalManager::AnimalManager(const FarmConfig& config, uint32_t seed):
-    definitions(config.animals), random(seed) {
+        definitions(config.animals), random(seed) {
     config.validate();
 }
 
 const AnimalDefinition* AnimalManager::findDefinition(AnimalSpecies species) const {
-    for (const auto& definition : definitions) {
-        if (definition.species == species) {
-            return &definition;
-        }
-    }
-
-    return nullptr;
+    const auto found = std::find_if(
+            definitions.begin(), definitions.end(),
+            [species](const auto& definition) { return definition.species == species; });
+    return found != definitions.end() ? &*found : nullptr;
 }
 
 std::size_t AnimalManager::countSpecies(AnimalSpecies species) const {
     return static_cast<std::size_t>(std::count_if(
-        animals.begin(), animals.end(),
-        [species](const auto& entry) {
-            return entry.second->getSpecies() == species;
-        }));
+            animals.begin(), animals.end(),
+            [species](const auto& entry) { return entry.second->getSpecies() == species; }));
 }
 
 bool AnimalManager::add(EntityId id, const Position& position, AnimalType type,
-    Placement& placement) {
+                        Placement& placement) {
     const auto species = animalSpeciesForType(type);
     if (!species) {
         return false;
     }
     const auto* definition = findDefinition(*species);
 
-    if (!definition || id == 0 || animals.contains(id) ||
-        placement.contains(id) || !placement.isAvailable(definition->collision.at(position)) ||
+    if (!definition || id == 0 || animals.contains(id) || placement.contains(id) ||
+        !placement.isAvailable(definition->collision.at(position)) ||
         countSpecies(*species) >= definition->maxCount) {
         return false;
     }
@@ -94,7 +90,8 @@ std::optional<FarmProduct> AnimalManager::collect(EntityId id) {
     return product;
 }
 
-bool AnimalManager::dropProduction(EntityId id, GroundItems& groundItems, EntityIdGenerator& entityIds) {
+bool AnimalManager::dropProduction(EntityId id, GroundItems& groundItems,
+                                   EntityIdGenerator& entityIds) {
     const auto it = animals.find(id);
     if (it == animals.end()) {
         return false;
@@ -114,8 +111,9 @@ bool AnimalManager::dropProduction(EntityId id, GroundItems& groundItems, Entity
     return true;
 }
 
-void AnimalManager::update(std::chrono::milliseconds elapsed, Placement& placement,GroundItems& groundItems, EntityIdGenerator& entityIds) {
-    for (auto& [id, animal] : animals) {
+void AnimalManager::update(std::chrono::milliseconds elapsed, Placement& placement,
+                           GroundItems& groundItems, EntityIdGenerator& entityIds) {
+    for (auto& [id, animal]: animals) {
         animal->updateProduction(elapsed);
         if (animal->dropsProductsAutomatically()) {
             dropProduction(id, groundItems, entityIds);
@@ -134,7 +132,9 @@ const Animal* AnimalManager::find(EntityId id) const {
     }
 }
 
-const std::map<EntityId, std::unique_ptr<Animal>>& AnimalManager::getAnimals() const { return animals; }
+const std::map<EntityId, std::unique_ptr<Animal>>& AnimalManager::getAnimals() const {
+    return animals;
+}
 
 Animal* AnimalManager::findMutable(EntityId id) {
     const auto it = animals.find(id);
@@ -144,15 +144,18 @@ Animal* AnimalManager::findMutable(EntityId id) {
     return it->second.get();
 }
 
-std::size_t AnimalManager::care(Placement& placement, GroundItems& groundItems, EntityIdGenerator& entityIds) {
+std::size_t AnimalManager::care(Placement& placement, GroundItems& groundItems,
+                                EntityIdGenerator& entityIds) {
     for (auto& [id, animal]: animals)
-        animal->restoreProgress(std::chrono::milliseconds{0}, std::max<uint32_t>(1, animal->getAvailableProducts()));
+        animal->restoreProgress(std::chrono::milliseconds{0},
+                                std::max<uint32_t>(1, animal->getAvailableProducts()));
     update(std::chrono::milliseconds{0}, placement, groundItems, entityIds);
     return animals.size();
 }
 
 bool AnimalManager::buy(AnimalSpecies species, uint16_t quantity, std::optional<AnimalType> variant,
-    Placement& placement, const ZoneMap& map, EntityIdGenerator& ids, std::mt19937& variants) {
+                        Placement& placement, const ZoneMap& map, EntityIdGenerator& ids,
+                        std::mt19937& variants) {
     if (quantity == 0)
         return false;
     const auto types = animalTypesForSpecies(species);

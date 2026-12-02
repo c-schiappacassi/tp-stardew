@@ -3,7 +3,9 @@
 #include "../../draw_helpers.h"
 #include "../../render_info.h"
 
-OreView::OreView(const MineralData& data): type(data.type), state(data.state == MineralState::Broken ? ResourceState::Broken : ResourceState::Intact) {
+OreView::OreView(const MineralData& data):
+        type(data.type),
+        state(data.state == MineralState::Broken ? ResourceState::Broken : ResourceState::Intact) {
     health_trigger.add<OreHitSound>(sfx);
     update(data);
 }

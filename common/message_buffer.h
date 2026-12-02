@@ -1,11 +1,11 @@
 #pragma once
 
-#include "constants.h"
-
 #include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
+
+#include "constants.h"
 
 
 class MessageBuffer {

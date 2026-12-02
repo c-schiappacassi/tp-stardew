@@ -45,7 +45,8 @@ void PlayerLocation::advance(Direction direction, int step) {
     position = nextPosition(direction, step);
 }
 
-bool PlayerLocation::relocate(Zone destination, uint8_t level, const Position& target,std::optional<InteriorLocation> inside) {
+bool PlayerLocation::relocate(Zone destination, uint8_t level, const Position& target,
+                              std::optional<InteriorLocation> inside) {
     if (target.getX() < 0 || target.getY() < 0)
         return false;
     if ((destination == Zone::InsideHouse) != inside.has_value() ||

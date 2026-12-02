@@ -1,17 +1,16 @@
 #pragma once
 #include <optional>
 
+#include "../../draw_helpers.h"
+#include "../../render_info.h"
 #include "../../utils.h"
 #include "../entity_view.h"
-#include "../../render_info.h"
-#include "../../draw_helpers.h"
-#include "flat_rules.h"
+#include "dtos/furniture_dtos.h"
 
+#include "flat_rules.h"
+#include "game_time.h"
 #include "position.h"
 #include "protocol_types.h"
-
-#include "dtos/furniture_dtos.h"
-#include "game_time.h"
 
 class FurnitureView: public EntityView {
 private:

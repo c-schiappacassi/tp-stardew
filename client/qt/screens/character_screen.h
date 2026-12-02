@@ -1,14 +1,14 @@
-#ifndef CHARACTERSCREEN_H
-#define CHARACTERSCREEN_H
+#pragma once
 
 #include <QPixmap>
 #include <QWidget>
 #include <vector>
 
 #include "dtos/player_dtos.h"
-#include "protocol_types.h"
 #include "qt/common/farmer_sprites.h"
 #include "qt/common/menu_helpers.h"
+
+#include "protocol_types.h"
 
 class QGridLayout;
 class QHBoxLayout;
@@ -18,7 +18,7 @@ class QSlider;
 class QVBoxLayout;
 class SpriteButton;
 
-class CharacterScreen : public QWidget {
+class CharacterScreen: public QWidget {
     Q_OBJECT
 
 public:
@@ -50,7 +50,8 @@ private:
     QHBoxLayout* makeTopRow(QVBoxLayout* rightColumn);
     QGridLayout* makeSelectorRows();
     SpriteButton* makeOkButton();
-    QSlider* addSelectorRow(QGridLayout* layout, int row, const QString& title, const std::vector<int>& models, int& index, bool withColor);
+    QSlider* addSelectorRow(QGridLayout* layout, int row, const QString& title,
+                            const std::vector<int>& models, int& index, bool withColor);
     void updatePreview();
 
     QLabel* portrait;
@@ -68,5 +69,3 @@ private:
     QSlider* hairColorSlider = nullptr;
     QSlider* pantsColorSlider = nullptr;
 };
-
-#endif  // CHARACTERSCREEN_H

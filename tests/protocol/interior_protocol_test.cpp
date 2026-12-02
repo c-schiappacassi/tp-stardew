@@ -36,7 +36,7 @@ TEST(InteriorProtocolTest, InteriorWithNpc) {
     ProtocolConnection connection;
     ConstMapData sent;
     sent.marnies.interior = InteriorBackgroundData{Position(10, 20), InteriorId::MarniesShop,
-                                                  NpcData{Position(30, 40), NpcId::Marnie}};
+                                                   NpcData{Position(30, 40), NpcId::Marnie}};
 
     connection.server.sendConstMap(sent);
     ConstMapData received;
@@ -55,8 +55,8 @@ TEST(InteriorProtocolTest, InteriorWithNpc) {
 TEST(InteriorProtocolTest, CommunityCenterWithoutNpc) {
     ProtocolConnection connection;
     ConstMapData sent;
-    sent.community_center.interior = InteriorBackgroundData{
-        Position(15, 25), InteriorId::ComunityCenter, std::nullopt};
+    sent.community_center.interior =
+            InteriorBackgroundData{Position(15, 25), InteriorId::ComunityCenter, std::nullopt};
 
     connection.server.sendConstMap(sent);
     ConstMapData received;

@@ -1,9 +1,10 @@
 #include "recv_thread.h"
 
-RecvThread::RecvThread(Queue<ServerStatus>& queue, ClientProtocol& prot, std::atomic<bool>& connected):
-            recv_queue(queue), protocolo(prot), connected(connected) {}
+RecvThread::RecvThread(Queue<ServerStatus>& queue, ClientProtocol& prot,
+                       std::atomic<bool>& connected):
+        recv_queue(queue), protocolo(prot), connected(connected) {}
 
-void  RecvThread::run() {
+void RecvThread::run() {
     try {
         while (should_keep_running()) {
             ServerStatus status;
@@ -12,13 +13,11 @@ void  RecvThread::run() {
                 std::this_thread::sleep_for(std::chrono::milliseconds(5));
             }
         }
-    } catch (const std::exception&) {
-    }
+    } catch (const std::exception&) {}
     connected = false;
 }
 
-void  RecvThread::stop() {
+void RecvThread::stop() {
     Thread::stop();
     recv_queue.close();
 }
-

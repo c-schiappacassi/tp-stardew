@@ -1,5 +1,7 @@
 #include "hitboxes.h"
 
+#include <algorithm>
+
 #include <SDL2/SDL.h>
 #include <SDL2pp/SDL2pp.hh>
 
@@ -34,8 +36,9 @@ std::size_t Hitboxes::size() const { return rects.size(); }
 
 std::optional<std::size_t> Hitboxes::hit(int x, int y) const {
     const SDL2pp::Point p = to_output(x, y);
-    for (std::size_t i = 0; i < rects.size(); ++i) {
-        if (rects[i].Contains(p)) return i;
-    }
-    return std::nullopt;
+    const auto found = std::find_if(rects.begin(), rects.end(),
+                                    [&p](const auto& rect) { return rect.Contains(p); });
+    if (found == rects.end())
+        return std::nullopt;
+    return static_cast<std::size_t>(found - rects.begin());
 }

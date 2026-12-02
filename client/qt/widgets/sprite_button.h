@@ -1,10 +1,9 @@
-#ifndef SPRITEBUTTON_H
-#define SPRITEBUTTON_H
+#pragma once
 
 #include <QAbstractButton>
 #include <QPixmap>
 
-class SpriteButton : public QAbstractButton {
+class SpriteButton: public QAbstractButton {
     Q_OBJECT
 
 public:
@@ -17,7 +16,4 @@ protected:
 private:
     QPixmap normal;
     QPixmap hover;
-
 };
-
-#endif  // SPRITEBUTTON_H

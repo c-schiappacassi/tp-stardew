@@ -16,8 +16,9 @@ const QSize fieldSize(400, 90);
 NewGameScreen::NewGameScreen(QWidget* parent): CharacterScreen(parent) {
     farmNameInput = new QLineEdit(panel);
     farmNameInput->setMaxLength(16);
-    farmNameInput->setStyleSheet(QString("QLineEdit { background: transparent; border: none; font: bold 32px; color: %1; }")
-        .arg(TEXT_COLOR));
+    farmNameInput->setStyleSheet(QString("QLineEdit { background: transparent; border: none; font: "
+                                         "bold 32px; color: %1; }")
+                                         .arg(TEXT_COLOR));
 
     QGridLayout* fieldsLayout = new QGridLayout();
     fieldsLayout->setHorizontalSpacing(10);
@@ -48,10 +49,6 @@ void NewGameScreen::confirm() {
     }
 }
 
-QString NewGameScreen::farmName() const {
-    return farmNameInput->text().trimmed();
-}
+QString NewGameScreen::farmName() const { return farmNameInput->text().trimmed(); }
 
-std::string NewGameScreen::mapPath() const {
-    return mapSelector->mapPath();
-}
+std::string NewGameScreen::mapPath() const { return mapSelector->mapPath(); }

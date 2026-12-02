@@ -17,21 +17,32 @@ int64_t FarmTargeting::squaredDistance(const Position& origin, const Position& t
     return dx * dx + dy * dy;
 }
 
-bool FarmTargeting::hasClearPath(const Position& origin, const Position& target, const ZoneMap& map) const { return map.hasClearPath(origin, target); }
-
-bool FarmTargeting::canReach(const PlayerSnapshot& player, const Position& position, Direction direction, const ZoneMap& map) const {
-    return map.canReach(player.getPosition(), position, direction, farm_constants::INTERACTION_RANGE);
+bool FarmTargeting::hasClearPath(const Position& origin, const Position& target,
+                                 const ZoneMap& map) {
+    return map.hasClearPath(origin, target);
 }
 
-std::optional<Position> FarmTargeting::findAdjacentPosition(const PlayerSnapshot& player, Direction direction, const ZoneMap& map, const CollisionBox& collision) const {
-    return map.findAdjacentPosition(player.getPosition(), direction, player.getCollisionBounds(player.getPosition()), collision, farm_constants::INTERACTION_RANGE);
+bool FarmTargeting::canReach(const PlayerSnapshot& player, const Position& position,
+                             Direction direction, const ZoneMap& map) {
+    return map.canReach(player.getPosition(), position, direction,
+                        farm_constants::INTERACTION_RANGE);
 }
 
-const Crop* FarmTargeting::findCropToWater(const PlayerSnapshot& player, const FarmTerrain& terrain, const CropManager& crops, Direction direction) const {
+std::optional<Position> FarmTargeting::findAdjacentPosition(const PlayerSnapshot& player,
+                                                            Direction direction, const ZoneMap& map,
+                                                            const CollisionBox& collision) {
+    return map.findAdjacentPosition(player.getPosition(), direction,
+                                    player.getCollisionBounds(player.getPosition()), collision,
+                                    farm_constants::INTERACTION_RANGE);
+}
+
+const Crop* FarmTargeting::findCropToWater(const PlayerSnapshot& player, const FarmTerrain& terrain,
+                                           const CropManager& crops, Direction direction) {
     const Crop* closestCrop = nullptr;
     int64_t closestDistance = std::numeric_limits<int64_t>::max();
     for (const auto& [id, crop]: crops.getCrops()) {
-        if (crop.isReady() || crop.isWatered() || !canReach(player, crop.getPosition(), direction, terrain.getMap())) {
+        if (crop.isReady() || crop.isWatered() ||
+            !canReach(player, crop.getPosition(), direction, terrain.getMap())) {
             continue;
         }
         const auto distance = squaredDistance(player.getPosition(), crop.getPosition());
@@ -43,11 +54,13 @@ const Crop* FarmTargeting::findCropToWater(const PlayerSnapshot& player, const F
     return closestCrop;
 }
 
-std::optional<FarmCollectionTarget> FarmTargeting::findCollectionTarget(const PlayerSnapshot& player, const FarmTerrain& terrain,
-    const CropManager& crops, const AnimalManager& animals, Direction direction) const {
+std::optional<FarmCollectionTarget> FarmTargeting::findCollectionTarget(
+        const PlayerSnapshot& player, const FarmTerrain& terrain, const CropManager& crops,
+        const AnimalManager& animals, Direction direction) {
     std::optional<FarmCollectionTarget> closestTarget;
     int64_t closestDistance = std::numeric_limits<int64_t>::max();
-    const auto considerProduct = [&](EntityId id, const Position& position, FarmProductSource source, const FarmProduct& product) {
+    const auto considerProduct = [&](EntityId id, const Position& position,
+                                     FarmProductSource source, const FarmProduct& product) {
         if (!canReach(player, position, direction, terrain.getMap())) {
             return;
         }
@@ -69,7 +82,8 @@ std::optional<FarmCollectionTarget> FarmTargeting::findCollectionTarget(const Pl
         }
         const auto product = animal->getProduction();
         if (product) {
-            considerProduct(animal->getId(), animal->getPosition(), FarmProductSource::Animal, *product);
+            considerProduct(animal->getId(), animal->getPosition(), FarmProductSource::Animal,
+                            *product);
         }
     }
     return closestTarget;

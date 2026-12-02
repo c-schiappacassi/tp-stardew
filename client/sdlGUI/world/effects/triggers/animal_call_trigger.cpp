@@ -6,14 +6,17 @@ AnimalCallTrigger::Clock::time_point AnimalCallTrigger::schedule(AnimalType type
     return Clock::now() + std::chrono::seconds(seconds);
 }
 
-bool AnimalCallTrigger::is_cow(AnimalType t) { return t == AnimalType::BrownCow || t == AnimalType::WhiteCow; }
+bool AnimalCallTrigger::is_cow(AnimalType t) {
+    return t == AnimalType::BrownCow || t == AnimalType::WhiteCow;
+}
 
 void AnimalCallTrigger::observe(AnimalType type, const Position& pos) {
     if (!next_call) {
         next_call = schedule(type);
         return;
     }
-    if (Clock::now() < *next_call) return;
+    if (Clock::now() < *next_call)
+        return;
 
     next_call = schedule(type);
     const AnimalCall call{type, pos};

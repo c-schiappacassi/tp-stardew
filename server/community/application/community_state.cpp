@@ -6,7 +6,8 @@
 
 #include "community_donations.h"
 
-CommunityState::CommunityState(const CommunityCenter& center, const CommunityRewards& rewards): center(center), rewards(rewards) {}
+CommunityState::CommunityState(const CommunityCenter& center, const CommunityRewards& rewards):
+        center(center), rewards(rewards) {}
 
 CommunityRewardData CommunityState::rewardFor(CommunityBundle bundle) const {
     CommunityRewardData reward;
@@ -33,7 +34,8 @@ CommunityRewardData CommunityState::rewardFor(CommunityBundle bundle) const {
     return reward;
 }
 
-CommunityStateData CommunityState::forPlayer(const PlayerSnapshot& player, const std::string& name, bool actionsBlocked) const {
+CommunityStateData CommunityState::forPlayer(const PlayerSnapshot& player, const std::string& name,
+                                             bool actionsBlocked) const {
     CommunityStateData state;
     state.available = true;
     state.insideCenter = CommunityDonations::isInsideCenter(player);

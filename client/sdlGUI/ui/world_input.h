@@ -1,17 +1,18 @@
 #pragma once
 
+#include <map>
 #include <memory>
+#include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
-#include <utility>
-#include <optional>
-#include <map>
 #include "dtos/command_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
+
 #include "game_time.h"
 #include "input_event.h"
+#include "position.h"
+#include "protocol_types.h"
 
 class WorldInput {
 public:

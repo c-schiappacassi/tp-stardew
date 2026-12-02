@@ -1,12 +1,12 @@
 #include "game_registry.h"
 
-#include "server_constants.h"
-
 #include <exception>
 #include <stdexcept>
 #include <utility>
 
 #include "game/game.h"
+
+#include "server_constants.h"
 
 GameRegistry::GameRegistry(const std::vector<GameIndexDTO>& saved) {
     const std::string prefix = server_constants::GAME;
@@ -44,7 +44,6 @@ void GameRegistry::start(const std::string& id, const std::shared_ptr<Game>& gam
     if (!inserted)
         throw std::logic_error(server_constants::THE_GAME_IS_ALREADY_ACTIVE);
     try {
-
         game->start();
     } catch (...) {
         games.erase(it);
@@ -72,8 +71,6 @@ void GameRegistry::stopAll() {
         stopping.swap(games);
     }
 
-    for (const auto& [id, game]: stopping)
-        game->stop();
-    for (const auto& [id, game]: stopping)
-        game->join();
+    for (const auto& [id, game]: stopping) game->stop();
+    for (const auto& [id, game]: stopping) game->join();
 }

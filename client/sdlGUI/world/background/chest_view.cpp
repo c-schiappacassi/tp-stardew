@@ -1,11 +1,11 @@
 #include "chest_view.h"
 
 namespace {
-    const int CHEST_CELL_H = 32;
-    ClipId clip_of(ChestState state) {
-        return ClipId{SpriteId::Craftables, Action{state}, Direction::None};
-    }
+const int CHEST_CELL_H = 32;
+ClipId clip_of(ChestState state) {
+    return ClipId{SpriteId::Craftables, Action{state}, Direction::None};
 }
+}  // namespace
 
 ChestView::ChestView(const FurnitureData& data) {
     chest_trigger.add<ChestSound>(sfx);
@@ -36,6 +36,6 @@ void ChestView::draw(const RenderInfo& ctx) {
     } else if (state == ChestState::Opening) {
         state = ChestState::Closing;
     }
-    
+
     player.draw_at(ctx, clip_of(state), pos);
 }

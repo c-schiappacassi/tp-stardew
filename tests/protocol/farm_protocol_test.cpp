@@ -77,4 +77,3 @@ TEST(FarmProtocolTest, FarmWithFurnitureAndSoil) {
     EXPECT_EQ(data.tilledSoil[0].getX(), 30);
     EXPECT_EQ(data.tilledSoil[0].getY(), 40);
 }
-

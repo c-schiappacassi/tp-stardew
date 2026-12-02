@@ -3,7 +3,7 @@
 #include <QAbstractButton>
 #include <QPixmap>
 
-class SpriteButton : public QAbstractButton {
+class SpriteButton: public QAbstractButton {
     Q_OBJECT
 
 public:

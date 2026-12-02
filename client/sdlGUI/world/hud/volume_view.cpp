@@ -17,7 +17,8 @@ void VolumeView::bar(const UiBox& b, int lit) {
     }
 }
 
-void VolumeView::draw(const RenderInfo& ctx, const std::array<int, 2>& levels, int max_level, Hitboxes& hits) {
+void VolumeView::draw(const RenderInfo& ctx, const std::array<int, 2>& levels, int max_level,
+                      Hitboxes& hits) {
     const UiBox screen = UiBox::screen(ctx);
     screen.fill(DIM);
 
@@ -29,7 +30,8 @@ void VolumeView::draw(const RenderInfo& ctx, const std::array<int, 2>& levels, i
     for (int r = 0; r < 2; ++r) {
         const UiBox row = box.sub(PAD, PAD + r * (BTN + GAP), row_w, BTN);
         row.sub(0, 0, label_w, BTN).text(LABELS[r], TEXT, Anchor::Left);
-        const int minus_x = label_w + GAP, bar_x = minus_x + BTN + GAP, plus_x = bar_x + BAR_W + GAP;
+        const int minus_x = label_w + GAP, bar_x = minus_x + BTN + GAP,
+                  plus_x = bar_x + BAR_W + GAP;
         button(row.sub(minus_x, 0, BTN, BTN), "-", hits);
         bar(row.sub(bar_x, 0, BAR_W, BTN), levels[r] * SEGMENTS / max_level);
         button(row.sub(plus_x, 0, BTN, BTN), "+", hits);

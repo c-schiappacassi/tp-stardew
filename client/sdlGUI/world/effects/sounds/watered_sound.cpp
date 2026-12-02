@@ -2,4 +2,6 @@
 
 WateredSound::WateredSound(SoundEmitter& sfx): sfx(sfx) {}
 
-void WateredSound::on_watered(const CropWatering& watering) { sfx.cue(SoundId::PlantWatered, watering.pos); }
+void WateredSound::on_watered(const CropWatering& watering) {
+    sfx.cue(SoundId::PlantWatered, watering.pos);
+}

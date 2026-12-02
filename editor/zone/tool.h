@@ -1,5 +1,4 @@
-#ifndef TOOL_H
-#define TOOL_H
+#pragma once
 
 #include "../model/catalog.h"
 
@@ -10,5 +9,3 @@ struct Tool {
     TileTextureId floor;
     ElementId element;
 };
-
-#endif  // TOOL_H

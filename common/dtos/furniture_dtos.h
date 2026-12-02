@@ -1,8 +1,9 @@
 #pragma once
 
 #include <cstdint>
-#include "../protocol_types.h"
+
 #include "../position.h"
+#include "../protocol_types.h"
 
 struct FurnitureData {
     uint32_t id = 0;

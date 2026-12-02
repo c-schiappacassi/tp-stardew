@@ -3,11 +3,12 @@
 #include <cstdint>
 #include <optional>
 
-#include "trigger.h"
 #include "../listeners/health_listener.h"
-#include "position.h"
 
-class HealthTrigger : public Trigger<HealthListener> {
+#include "position.h"
+#include "trigger.h"
+
+class HealthTrigger: public Trigger<HealthListener> {
     std::optional<uint16_t> last_health;
 
 public:

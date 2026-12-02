@@ -1,14 +1,14 @@
 #pragma once
 
 #include <algorithm>
-#include <cstddef>
 #include <cmath>
+#include <cstddef>
 #include <optional>
 #include <stdexcept>
-#include "render_info.h"
-#include "utils.h"
 
 #include "constants.h"
+#include "render_info.h"
+#include "utils.h"
 
 class Animator {
 private:

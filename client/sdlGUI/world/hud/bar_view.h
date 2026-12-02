@@ -1,12 +1,12 @@
 #pragma once
-#include <cstdint>
-
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <string>
 
-#include "ui_box.h"
 #include "../../render_info.h"
+
+#include "ui_box.h"
 
 class BarView {
 private:

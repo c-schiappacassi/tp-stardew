@@ -15,7 +15,8 @@ bool on_screen(const RenderInfo& ctx, const Position& pos, int radius_world) {
     return on_screen(ctx, pos.getX(), pos.getY(), radius_world);
 }
 
-std::optional<float> depth_if_visible(const RenderInfo& ctx, const Position& pos, int radius_world, int y_offset) {
+std::optional<float> depth_if_visible(const RenderInfo& ctx, const Position& pos, int radius_world,
+                                      int y_offset) {
     if (!on_screen(ctx, pos, radius_world)) {
         return std::nullopt;
     }
@@ -23,20 +24,22 @@ std::optional<float> depth_if_visible(const RenderInfo& ctx, const Position& pos
 }
 
 int bob_offset(const RenderInfo& ctx, int amplitude, double speed, double phase) {
-    return static_cast<int>(std::lround(std::sin(static_cast<double>(ctx.it) * speed + phase) * amplitude));
+    return static_cast<int>(
+            std::lround(std::sin(static_cast<double>(ctx.it) * speed + phase) * amplitude));
 }
 
 SDL2pp::Rect scaled_rect(const SDL2pp::Rect& area, const Sprite& s, bool cover) {
     const int sw = std::max(1, s.get_width()), sh = std::max(1, s.get_height());
     int w = area.w, h = area.h;
     if (cover) {
-        const double k = std::max(static_cast<double>(area.w) / sw, static_cast<double>(area.h) / sh);
+        const double k =
+                std::max(static_cast<double>(area.w) / sw, static_cast<double>(area.h) / sh);
         w = static_cast<int>(std::ceil(sw * k));
         h = static_cast<int>(std::ceil(sh * k));
-    } else if (static_cast<long long>(area.w) * sh <= static_cast<long long>(area.h) * sw) {
-        h = static_cast<int>(static_cast<long long>(sh) * area.w / sw);
+    } else if (static_cast<int64_t>(area.w) * sh <= static_cast<int64_t>(area.h) * sw) {
+        h = static_cast<int>(static_cast<int64_t>(sh) * area.w / sw);
     } else {
-        w = static_cast<int>(static_cast<long long>(sw) * area.h / sh);
+        w = static_cast<int>(static_cast<int64_t>(sw) * area.h / sh);
     }
     w = std::max(1, w);
     h = std::max(1, h);

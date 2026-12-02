@@ -3,9 +3,10 @@
 #include <QApplication>
 #include <iostream>
 
-#include "network.h"
 #include "qt/main_window.h"
 #include "sdlGUI/game.h"
+
+#include "network.h"
 
 class Client {
 private:

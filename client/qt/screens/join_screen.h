@@ -1,12 +1,11 @@
-#ifndef JOINSCREEN_H
-#define JOINSCREEN_H
+#pragma once
 
 #include <QWidget>
 
 class QLineEdit;
 class QLabel;
 
-class JoinScreen : public QWidget {
+class JoinScreen: public QWidget {
     Q_OBJECT
 
 public:
@@ -23,5 +22,3 @@ private:
     QLineEdit* input;
     QLabel* errorLabel;
 };
-
-#endif  // JOINSCREEN_H

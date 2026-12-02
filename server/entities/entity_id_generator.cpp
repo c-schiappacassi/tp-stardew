@@ -1,10 +1,10 @@
 #include "entity_id_generator.h"
 
-#include "server_constants.h"
-
 #include <stdexcept>
 
-EntityIdGenerator::EntityIdGenerator(EntityId nextId):nextId(nextId) {}
+#include "server_constants.h"
+
+EntityIdGenerator::EntityIdGenerator(EntityId nextId): nextId(nextId) {}
 
 EntityId EntityIdGenerator::generate() {
     if (nextId == 0) {
@@ -13,9 +13,8 @@ EntityId EntityIdGenerator::generate() {
     return nextId++;
 }
 
-EntityId EntityIdGenerator::getNextId() const {
-    return nextId;
-}
+EntityId EntityIdGenerator::getNextId() const { return nextId; }
 void EntityIdGenerator::ensureNextId(EntityId minimum) {
-    if (nextId != 0 && nextId < minimum) nextId = minimum;
+    if (nextId != 0 && nextId < minimum)
+        nextId = minimum;
 }

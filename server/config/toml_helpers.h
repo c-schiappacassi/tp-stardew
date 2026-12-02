@@ -7,10 +7,8 @@
 
 namespace toml_helpers {
 
-[[noreturn]] void invalid(const std::string& field,
-                          const std::string& reason);
+[[noreturn]] void invalid(const std::string& field, const std::string& reason);
 
-const toml::table& tableAt(const toml::node* node,
-                           std::string_view field);
+const toml::table& tableAt(const toml::node* node, std::string_view field);
 
 }  // namespace toml_helpers

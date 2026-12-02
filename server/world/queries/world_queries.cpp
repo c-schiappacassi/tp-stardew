@@ -8,8 +8,10 @@
 #include "world/interiors/interior_rooms.h"
 #include "world/travel/world_travel.h"
 
-WorldQueries::WorldQueries(const DungeonManager& dungeon, const FarmManager& farm, const TownMap& town, const InteriorRooms& interiors, const WorldTravel& travel):
-    dungeon(dungeon), farm(farm), town(town), interiors(interiors), travel(travel) {}
+WorldQueries::WorldQueries(const DungeonManager& dungeon, const FarmManager& farm,
+                           const TownMap& town, const InteriorRooms& interiors,
+                           const WorldTravel& travel):
+        dungeon(dungeon), farm(farm), town(town), interiors(interiors), travel(travel) {}
 
 ConstMapData WorldQueries::buildConstMap() const {
     ConstMapData map;
@@ -18,7 +20,8 @@ ConstMapData WorldQueries::buildConstMap() const {
 
     if (const auto entrance = travel.getDungeonEntrance(Zone::Farm)) {
         const int rowsBelow = map_rules::doorRowsBelowSprite(PortalId::FarmToMine);
-        map.farm.portals.push_back({Position(entrance->getX(), entrance->getY() - rowsBelow * 16), PortalId::FarmToMine});
+        map.farm.portals.push_back({Position(entrance->getX(), entrance->getY() - rowsBelow * 16),
+                                    PortalId::FarmToMine});
     }
     map.levels.resize(DUNGEON_ROOM_COUNT);
     for (uint8_t number = 1; number <= DUNGEON_ROOM_COUNT; ++number) {
@@ -51,7 +54,8 @@ bool WorldQueries::canMove(const PlayerSnapshot& player, const Position& next) c
     }
 }
 
-void WorldQueries::completeZoneData(const PlayerSnapshot& player, PlayerDataLocal& data, bool includeBroken) const {
+void WorldQueries::completeZoneData(const PlayerSnapshot& player, PlayerDataLocal& data,
+                                    bool includeBroken) const {
     data.combatProgress = dungeon.getCombatProgress();
     data.zoneData = std::monostate{};
     data.openChest.reset();

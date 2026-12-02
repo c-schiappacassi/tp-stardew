@@ -9,10 +9,10 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../../state.h"
-#include "ui_box.h"
 
-#include "protocol_types.h"
 #include "game_time.h"
+#include "protocol_types.h"
+#include "ui_box.h"
 
 class InfoView {
 private:
@@ -35,7 +35,10 @@ private:
     static constexpr double ALERT_BOB_PHASE = 0.8;
 
     static constexpr TextStyle TEXT{.size = 1, .color = {107, 33, 0, 255}};
-    static constexpr TextStyle ALERT{.size = 4, .color = {220, 40, 30, 255}, .shadow = pixel_font::SHADOW_COLOR, .shadow_offset = 1};
+    static constexpr TextStyle ALERT{.size = 4,
+                                     .color = {220, 40, 30, 255},
+                                     .shadow = pixel_font::SHADOW_COLOR,
+                                     .shadow_offset = 1};
 
     uint32_t current_gold = 0;
     uint16_t current_time = game_time::START_MINUTES;
@@ -52,7 +55,8 @@ private:
 public:
     InfoView() = default;
 
-    void update(const PlayerDataLocal& local, const uint16_t& time, const std::set<ItemId>& to_alert);
+    void update(const PlayerDataLocal& local, const uint16_t& time,
+                const std::set<ItemId>& to_alert);
 
     void draw(const RenderInfo& ctx) const;
 };

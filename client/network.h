@@ -1,20 +1,20 @@
 #pragma once
 
 #include <atomic>
-#include <optional>
-
-#include "client_constants.h"
-#include "client_protocol.h"
-
-#include <string>
-#include <stdexcept>
 #include <memory>
+#include <optional>
+#include <stdexcept>
+#include <string>
+
 #include "dtos/command_dtos.h"
 #include "dtos/map_dtos.h"
 #include "dtos/response_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
+
+#include "client_constants.h"
+#include "client_protocol.h"
 #include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
 #include "queue.h"
 #include "recv_thread.h"
 #include "send_thread.h"
@@ -40,8 +40,8 @@ public:
 
     void push_to_send(const std::shared_ptr<CommandDTO>& dto);
 
-    void quit() ;
-    
+    void quit();
+
     qtStatus handshakeQt(const CommandDTO& dto);
 
     const ConstMapData recvMap();

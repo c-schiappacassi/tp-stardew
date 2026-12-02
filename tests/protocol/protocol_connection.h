@@ -1,7 +1,8 @@
 #pragma once
 
-#include "client_protocol.h"
 #include "network/server_protocol.h"
+
+#include "client_protocol.h"
 
 class ProtocolConnection {
 private:

@@ -1,11 +1,11 @@
 #pragma once
 #include <cstdint>
+#include <stdexcept>
 
+#include "dtos/mine_dtos.h"
 #include "entities/collision_bounds.h"
 #include "entities/entity_id.h"
 
-#include <stdexcept>
-#include "dtos/mine_dtos.h"
 #include "game_time.h"
 #include "position.h"
 #include "protocol_types.h"

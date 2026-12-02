@@ -5,8 +5,9 @@
 #include <QPixmap>
 #include <QVBoxLayout>
 
-#include "editor_constants.h"
 #include "widgets/sprite_button.h"
+
+#include "editor_constants.h"
 
 namespace {
 const QRect logoRect(0, 0, 400, 187);
@@ -23,7 +24,7 @@ SpriteButton* makeButton(const QPixmap& sheet, int column, QWidget* parent) {
     button->setFixedSize(buttonSize);
     return button;
 }
-}
+}  // namespace
 
 StartScreen::StartScreen(QWidget* parent): QWidget(parent) {
     const QPixmap titleSheet(MENUS_PATH + "title_screen.png");

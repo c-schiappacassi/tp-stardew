@@ -1,12 +1,11 @@
-#ifndef USERNAMESCREEN_H
-#define USERNAMESCREEN_H
+#pragma once
 
 #include <QWidget>
 
 class QLineEdit;
 class QLabel;
 
-class UsernameScreen : public QWidget {
+class UsernameScreen: public QWidget {
     Q_OBJECT
 
 public:
@@ -22,5 +21,3 @@ private:
     QLineEdit* input;
     QLabel* errorLabel;
 };
-
-#endif  // USERNAMESCREEN_H

@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
-#include "protocol_connection.h"
 #include "constants.h"
+#include "protocol_connection.h"
 
 TEST(ChestProtocolTest, OpenEmptyChest) {
     ProtocolConnection connection;
@@ -67,4 +67,3 @@ TEST(ChestProtocolTest, ClosedChest) {
     EXPECT_FALSE(received.localPlayer.openChest.has_value());
     EXPECT_EQ(data.furniture.size(), 1u);
 }
-

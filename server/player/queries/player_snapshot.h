@@ -2,17 +2,17 @@
 
 #include <chrono>
 #include <optional>
-
-#include "entities/collision_box.h"
-
 #include <string>
+
 #include "dtos/interior_dtos.h"
 #include "dtos/inventory_dtos.h"
 #include "dtos/player_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
-#include "game_time.h"
+#include "entities/collision_box.h"
 #include "player/player_types.h"
+
+#include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
 
 class Player;
 
@@ -37,7 +37,8 @@ class PlayerSnapshot {
     std::optional<uint32_t> openChestId;
 
 public:
-    PlayerSnapshot(const Player& player, const PlayerConfig& config,std::chrono::steady_clock::time_point readyAt);
+    PlayerSnapshot(const Player& player, const PlayerConfig& config,
+                   std::chrono::steady_clock::time_point readyAt);
 
     const std::string& getCharacterName() const;
     const PlayerVitalsData& getVitals() const;

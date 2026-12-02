@@ -1,10 +1,10 @@
 #pragma once
+#include "../../../audio/sound_emitter.h"
 #include "../listeners/animal_call_listener.h"
 #include "../triggers/animal_call_trigger.h"
-#include "../../../audio/sound_emitter.h"
 
 
-class AnimalCallSound : public AnimalCallListener {
+class AnimalCallSound: public AnimalCallListener {
     SoundEmitter& sfx;
 
 public:

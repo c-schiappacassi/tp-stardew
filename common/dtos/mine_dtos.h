@@ -2,8 +2,10 @@
 
 #include <cstdint>
 #include <vector>
-#include "../protocol_types.h"
+
 #include "../position.h"
+#include "../protocol_types.h"
+
 #include "combat_dtos.h"
 #include "furniture_dtos.h"
 
@@ -23,7 +25,7 @@ struct LevelData {
     std::vector<FurnitureData> furniture;
 };
 
-struct MineData{
+struct MineData {
     uint8_t current_level = 0;
     LevelData current_level_data;
 };

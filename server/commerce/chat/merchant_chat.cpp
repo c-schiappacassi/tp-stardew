@@ -1,20 +1,23 @@
 #include "merchant_chat.h"
 
-#include "server_constants.h"
-
 #include "commerce/catalog/merchant_catalog.h"
 #include "commerce/shop_products.h"
 #include "commerce/trading/merchant_trade.h"
 #include "player/player_manager.h"
 #include "world/world_manager.h"
 
-MerchantChat::MerchantChat(WorldManager& world, const MerchantCatalog& catalog, const MerchantTrade& trade): world(world), catalog(catalog), trade(trade) {}
+#include "server_constants.h"
+
+MerchantChat::MerchantChat(WorldManager& world, const MerchantCatalog& catalog,
+                           const MerchantTrade& trade):
+        world(world), catalog(catalog), trade(trade) {}
 
 void MerchantChat::clearConversations() noexcept { conversations.clear(); }
 
 void MerchantChat::onDisconnect(uint16_t playerId) noexcept { conversations.erase(playerId); }
 
-std::optional<std::vector<ChatMessageData>> MerchantChat::interact(const ChatCommandContext& context, Direction direction) {
+std::optional<std::vector<ChatMessageData>> MerchantChat::interact(
+        const ChatCommandContext& context, Direction direction) {
     const auto player = context.players.snapshot(context.playerId);
     if (context.actionsBlocked || !player.canAct())
         return std::nullopt;
@@ -25,11 +28,13 @@ std::optional<std::vector<ChatMessageData>> MerchantChat::interact(const ChatCom
     const std::string name{shop_products::merchantName(npc->id)};
     context.players.apply(context.playerId, player_action::FaceTarget{npc->pos});
     return std::vector<ChatMessageData>{
-        {name, server_constants::HELLO_PREFIX + player.getCharacterName() + server_constants::FIELD_USE_CATALOG_TO_SEE_MY_PRODUCTS_AND_PRICES},
-        {name, server_constants::COMMANDS_CATALOG_BUY_PRODUCT_AMOUNT_SELL_PRODUCT_AMOUNT}};
+            {name, server_constants::HELLO_PREFIX + player.getCharacterName() +
+                           server_constants::FIELD_USE_CATALOG_TO_SEE_MY_PRODUCTS_AND_PRICES},
+            {name, server_constants::COMMANDS_CATALOG_BUY_PRODUCT_AMOUNT_SELL_PRODUCT_AMOUNT}};
 }
 
-std::vector<ChatMessageData> MerchantChat::execute(const ChatCommandContext& context, const TradeCommand& command) {
+std::vector<ChatMessageData> MerchantChat::execute(const ChatCommandContext& context,
+                                                   const TradeCommand& command) {
     const auto player = context.players.snapshot(context.playerId);
     if (context.actionsBlocked || !player.canAct()) {
         conversations.erase(context.playerId);
@@ -37,14 +42,18 @@ std::vector<ChatMessageData> MerchantChat::execute(const ChatCommandContext& con
     }
     const auto conversation = conversations.find(context.playerId);
     if (conversation == conversations.end()) {
-        return {{server_constants::SERVER, server_constants::APPROACH_A_MERCHANT_AND_INTERACT_BEFORE_TRADING}};
+        return {{server_constants::SERVER,
+                 server_constants::APPROACH_A_MERCHANT_AND_INTERACT_BEFORE_TRADING}};
     }
     const auto npc = world.nearbyMerchant(player);
     const auto& active = conversation->second;
-    const bool sameMerchant = npc && npc->id == active.npc.id && npc->pos.getX() == active.npc.pos.getX() && npc->pos.getY() == active.npc.pos.getY();
+    const bool sameMerchant = npc && npc->id == active.npc.id &&
+                              npc->pos.getX() == active.npc.pos.getX() &&
+                              npc->pos.getY() == active.npc.pos.getY();
     if (player.getInterior() != active.location || !sameMerchant) {
         conversations.erase(conversation);
-        return {{server_constants::SERVER, server_constants::YOU_MOVED_AWAY_FROM_THE_MERCHANT_APPROACH_AND_INTERACT_AGAIN}};
+        return {{server_constants::SERVER,
+                 server_constants::YOU_MOVED_AWAY_FROM_THE_MERCHANT_APPROACH_AND_INTERACT_AGAIN}};
     }
     if (command.action == TradeAction::Catalog)
         return catalog.messages(npc->id, world.farmPrices());
@@ -67,8 +76,9 @@ std::string MerchantChat::tradeMessage(const TradeCommand& command, const TradeR
             if (buying) {
                 prefix = server_constants::YOU_BOUGHT_PREFIX;
             }
-            return std::string(prefix) + std::to_string(command.quantity) + server_constants::SPACE +
-                command.product + server_constants::FOR_SEPARATOR + std::to_string(result.gold) + server_constants::GOLD_SUFFIX;
+            return std::string(prefix) + std::to_string(command.quantity) +
+                   server_constants::SPACE + command.product + server_constants::FOR_SEPARATOR +
+                   std::to_string(result.gold) + server_constants::GOLD_SUFFIX;
         }
         case TradeStatus::UnknownAnimal:
             if (buying) {

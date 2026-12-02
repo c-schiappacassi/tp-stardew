@@ -1,5 +1,4 @@
-#ifndef COLOR_PALETTE_H
-#define COLOR_PALETTE_H
+#pragma once
 
 #include <QColor>
 #include <QString>
@@ -9,5 +8,3 @@
 QColor colorAt(int value);
 QString sliderStyle();
 Color toColor(const QColor& color);
-
-#endif  // COLOR_PALETTE_H

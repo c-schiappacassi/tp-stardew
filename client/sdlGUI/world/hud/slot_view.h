@@ -2,21 +2,21 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "dtos/inventory_dtos.h"
+
+#include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
 #include "ui_box.h"
 
-#include <utility>
-#include "dtos/inventory_dtos.h"
-#include "position.h"
-#include "game_time.h"
-#include "protocol_types.h"
-
 namespace slot_layout {
-    constexpr int SLOT_PX = 64;
-    constexpr int PANEL_CORNER = 16;
-}
+constexpr int SLOT_PX = 64;
+constexpr int PANEL_CORNER = 16;
+}  // namespace slot_layout
 
 class SlotView {
 private:

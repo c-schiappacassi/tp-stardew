@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <random>
+#include <vector>
 
 #include "catalog/merchant_catalog.h"
 #include "chat/merchant_chat.h"
@@ -20,15 +21,18 @@ class CommerceManager final: public MerchantChatService {
     MerchantChat chat;
 
 public:
-    explicit CommerceManager(WorldManager& world, const MarketConfig& config = {}, uint32_t seed = std::random_device{}());
+    explicit CommerceManager(WorldManager& world, const MarketConfig& config = {},
+                             uint32_t seed = std::random_device()());
 
     CommerceManager(const CommerceManager&) = delete;
     CommerceManager& operator=(const CommerceManager&) = delete;
     CommerceManager(CommerceManager&&) = delete;
     CommerceManager& operator=(CommerceManager&&) = delete;
 
-    std::optional<std::vector<ChatMessageData>> interact(const ChatCommandContext& context, Direction direction) override;
-    std::vector<ChatMessageData> execute(const ChatCommandContext& context, const TradeCommand& command) override;
+    std::optional<std::vector<ChatMessageData>> interact(const ChatCommandContext& context,
+                                                         Direction direction) override;
+    std::vector<ChatMessageData> execute(const ChatCommandContext& context,
+                                         const TradeCommand& command) override;
     void onDisconnect(uint16_t playerId) noexcept override;
     void finishDay();
     void scheduleDiscount();

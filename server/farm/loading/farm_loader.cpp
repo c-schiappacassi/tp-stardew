@@ -1,5 +1,6 @@
 #include "farm_loader.h"
 
+#include <algorithm>
 #include <limits>
 #include <stdexcept>
 
@@ -11,28 +12,28 @@
 #include "farm/spatial/farm_terrain.h"
 
 bool FarmLoader::load(const FarmLayout& layout, FarmTerrain& terrain, CropManager& crops,
-    AnimalManager& animals, DecorationManager& decorations, ChestManager& chests, EntityIdGenerator& ids) const {
+                      AnimalManager& animals, DecorationManager& decorations, ChestManager& chests,
+                      EntityIdGenerator& ids) {
     const auto validBase = [](const Position& base) {
         return base.getX() >= 0 && base.getY() > 0 &&
-            base.getX() <= std::numeric_limits<uint16_t>::max() &&
-            base.getY() <= std::numeric_limits<uint16_t>::max();
+               base.getX() <= std::numeric_limits<uint16_t>::max() &&
+               base.getY() <= std::numeric_limits<uint16_t>::max();
     };
     if (!terrain.initialize(layout))
         return false;
     auto& space = terrain.getSpace();
-    for (const auto& base : layout.tilledSoil) {
-        if (!crops.tillSoil(base, terrain)) {
-            return false;
-        }
+    if (!std::all_of(layout.tilledSoil.begin(), layout.tilledSoil.end(),
+                     [&](const auto& base) { return crops.tillSoil(base, terrain); })) {
+        return false;
     }
-    for (const auto& spawn : layout.animals) {
+    for (const auto& spawn: layout.animals) {
         if (!validBase(spawn.base) || ids.getNextId() == 0 ||
             !animals.add(ids.getNextId(), spawn.base, spawn.type, space)) {
             return false;
         }
         ids.generate();
     }
-    for (const auto& spawn : layout.crops) {
+    for (const auto& spawn: layout.crops) {
         if (!validBase(spawn.base)) {
             return false;
         }
@@ -47,7 +48,7 @@ bool FarmLoader::load(const FarmLayout& layout, FarmTerrain& terrain, CropManage
         }
         ids.generate();
     }
-    for (const auto& spawn : layout.decorations) {
+    for (const auto& spawn: layout.decorations) {
         if (!validBase(spawn.base) || ids.getNextId() == 0 ||
             !decorations.place(ids.getNextId(), spawn.base, spawn.item, space)) {
             return false;

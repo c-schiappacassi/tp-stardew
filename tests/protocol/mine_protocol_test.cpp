@@ -6,9 +6,9 @@ TEST(MineProtocolTest, MineWithMinerals) {
     ProtocolConnection connection;
     ServerStatus sent;
     MineData mine;
-        mine.current_level = 2;
-        sent.localPlayer.currentZone = Zone::Dungeon;
-        sent.localPlayer.dungeonLevel = 2;
+    mine.current_level = 2;
+    sent.localPlayer.currentZone = Zone::Dungeon;
+    sent.localPlayer.dungeonLevel = 2;
     MineralData mineral;
     mineral.id = 10;
     mineral.pos = Position(40, 50);
@@ -34,9 +34,9 @@ TEST(MineProtocolTest, MineWithEnemies) {
     ProtocolConnection connection;
     ServerStatus sent;
     MineData mine;
-        mine.current_level = 2;
-        sent.localPlayer.currentZone = Zone::Dungeon;
-        sent.localPlayer.dungeonLevel = 2;
+    mine.current_level = 2;
+    sent.localPlayer.currentZone = Zone::Dungeon;
+    sent.localPlayer.dungeonLevel = 2;
     EnemySnapshot enemy;
     enemy.id = 9;
     enemy.pos = Position(20, 30);
@@ -71,9 +71,9 @@ TEST(MineProtocolTest, MineWithProjectiles) {
     ProtocolConnection connection;
     ServerStatus sent;
     MineData mine;
-        mine.current_level = 2;
-        sent.localPlayer.currentZone = Zone::Dungeon;
-        sent.localPlayer.dungeonLevel = 2;
+    mine.current_level = 2;
+    sent.localPlayer.currentZone = Zone::Dungeon;
+    sent.localPlayer.dungeonLevel = 2;
     mine.current_level_data.combat.projectiles.push_back({5, Position(12, 15), FlameType::Blue});
     sent.localPlayer.zoneData = mine;
 
@@ -93,9 +93,9 @@ TEST(MineProtocolTest, MineWithTraps) {
     ProtocolConnection connection;
     ServerStatus sent;
     MineData mine;
-        mine.current_level = 2;
-        sent.localPlayer.currentZone = Zone::Dungeon;
-        sent.localPlayer.dungeonLevel = 2;
+    mine.current_level = 2;
+    sent.localPlayer.currentZone = Zone::Dungeon;
+    sent.localPlayer.dungeonLevel = 2;
     TrapData trap;
     trap.id = 8;
     trap.pos = Position(30, 60);
@@ -125,9 +125,9 @@ TEST(MineProtocolTest, MineWithLoot) {
     ProtocolConnection connection;
     ServerStatus sent;
     MineData mine;
-        mine.current_level = 2;
-        sent.localPlayer.currentZone = Zone::Dungeon;
-        sent.localPlayer.dungeonLevel = 2;
+    mine.current_level = 2;
+    sent.localPlayer.currentZone = Zone::Dungeon;
+    sent.localPlayer.dungeonLevel = 2;
     LootData loot;
     loot.id = 6;
     loot.pos = Position(11, 22);
@@ -156,9 +156,9 @@ TEST(MineProtocolTest, EmptyMine) {
     ProtocolConnection connection;
     ServerStatus sent;
     MineData mine;
-        mine.current_level = 2;
-        sent.localPlayer.currentZone = Zone::Dungeon;
-        sent.localPlayer.dungeonLevel = 2;
+    mine.current_level = 2;
+    sent.localPlayer.currentZone = Zone::Dungeon;
+    sent.localPlayer.dungeonLevel = 2;
     mine.current_level_data.entry = Position(10, 20);
     mine.current_level_data.exit = Position(30, 40);
     mine.current_level_data.combat.visitId = 70000;
@@ -185,4 +185,3 @@ TEST(MineProtocolTest, EmptyMine) {
     EXPECT_TRUE(data.combat.traps.empty());
     EXPECT_TRUE(data.combat.loot.empty());
 }
-

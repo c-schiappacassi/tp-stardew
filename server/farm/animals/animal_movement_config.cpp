@@ -1,8 +1,8 @@
 #include "animal_movement_config.h"
 
-#include "server_constants.h"
-
 #include <stdexcept>
+
+#include "server_constants.h"
 
 void AnimalMovementConfig::validate() const {
     if (stepPerTick <= 0 || decisionIntervalTicks == 0) {

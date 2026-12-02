@@ -6,9 +6,10 @@ std::pair<int, int> FarmView::cell_of(const Position& base) {
 
 SDL_Color FarmView::ambient_light(const RenderInfo& ctx) { return lighting::outdoor_ambient(ctx); }
 
-FarmView::FarmView(const BackgroundData& data, AssetManager& assets) : BackgroundZoneView(data, assets),
-      dry_soil(assets.get_sprite(TileTextureId::TilledDirt)),
-      wet_soil(assets.get_sprite(TileTextureId::WateredDirt)) {
+FarmView::FarmView(const BackgroundData& data, AssetManager& assets):
+        BackgroundZoneView(data, assets),
+        dry_soil(assets.get_sprite(TileTextureId::TilledDirt)),
+        wet_soil(assets.get_sprite(TileTextureId::WateredDirt)) {
     soil_trigger.add<TilledSound>(sfx);
 }
 
@@ -23,13 +24,14 @@ void FarmView::update(const FarmData& farm) {
     update_loot(farm.loot);
 
     std::set<std::pair<int, int>> watered;
-    for (const auto& crop : farm.crops) {
-        if (crop.wattered) watered.insert(cell_of(crop.pos));
+    for (const auto& crop: farm.crops) {
+        if (crop.wattered)
+            watered.insert(cell_of(crop.pos));
     }
 
     soil.clear();
     soil.reserve(farm.tilledSoil.size());
-    for (const auto& base : farm.tilledSoil) {
+    for (const auto& base: farm.tilledSoil) {
         const auto cell = cell_of(base);
         const Position pos(cell.first * TILE_TO_PIXEL, cell.second * TILE_TO_PIXEL);
         if (watered.count(cell) > 0) {
@@ -42,7 +44,7 @@ void FarmView::update(const FarmData& farm) {
 
 void FarmView::draw_floor_overlay(const RenderInfo& ctx) {
     sfx.flush(ctx);
-    for (const TileView& t : soil) t.draw(ctx);
+    for (const TileView& t: soil) t.draw(ctx);
 }
 
 void FarmView::collect_entities(const RenderInfo& ctx, std::vector<Drawable>& out, uint64_t& tie) {

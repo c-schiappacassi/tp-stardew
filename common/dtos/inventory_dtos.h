@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <map>
+
 #include "../protocol_types.h"
 
 struct Stack {

@@ -2,7 +2,7 @@
 
 #include "animal.h"
 
-class Cow final : public Animal {
+class Cow final: public Animal {
 public:
     Cow(EntityId id, const Position& position, AnimalType type,
         std::chrono::milliseconds productionInterval,

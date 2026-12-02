@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <limits>
+#include <utility>
+#include <vector>
 
 #include "commerce/catalog/merchant_catalog.h"
 #include "commerce/market_prices.h"
@@ -9,9 +11,12 @@
 #include "player/player_manager.h"
 #include "world/world_manager.h"
 
-MerchantTrade::MerchantTrade(WorldManager& world, const MarketPrices& prices, const MerchantCatalog& catalog): world(world), prices(prices), catalog(catalog) {}
+MerchantTrade::MerchantTrade(WorldManager& world, const MarketPrices& prices,
+                             const MerchantCatalog& catalog):
+        world(world), prices(prices), catalog(catalog) {}
 
-TradeResult MerchantTrade::buy(PlayerManager& players, uint16_t playerId, NpcId merchant, const TradeCommand& command) const {
+TradeResult MerchantTrade::buy(PlayerManager& players, uint16_t playerId, NpcId merchant,
+                               const TradeCommand& command) const {
     const auto player = players.snapshot(playerId);
     if (merchant == NpcId::Marnie) {
         const auto species = shop_products::animal(command.product);
@@ -39,13 +44,16 @@ TradeResult MerchantTrade::buy(PlayerManager& players, uint16_t playerId, NpcId 
     const uint64_t total = prices.buyingPrice(*unitPrice) * command.quantity;
     if (total > player.getGold())
         return {TradeStatus::InsufficientGold};
-    if (!players.apply(playerId, player_action::BuyItem{{*item, command.quantity, Quality::None}, static_cast<uint32_t>(total)}).applied) {
+    if (!players.apply(playerId, player_action::BuyItem{{*item, command.quantity, Quality::None},
+                                                        static_cast<uint32_t>(total)})
+                 .applied) {
         return {TradeStatus::InventoryFull};
     }
     return {TradeStatus::Completed, static_cast<uint32_t>(total)};
 }
 
-TradeResult MerchantTrade::sell(PlayerManager& players, uint16_t playerId, NpcId merchant, const TradeCommand& command) const {
+TradeResult MerchantTrade::sell(PlayerManager& players, uint16_t playerId, NpcId merchant,
+                                const TradeCommand& command) const {
     const auto player = players.snapshot(playerId);
     const uint64_t goldSpace = std::numeric_limits<uint32_t>::max() - player.getGold();
     if (merchant == NpcId::Marnie) {
@@ -92,7 +100,8 @@ TradeResult MerchantTrade::sell(PlayerManager& players, uint16_t playerId, NpcId
     const uint64_t total = totalQuarters / 4;
     if (total > goldSpace)
         return {TradeStatus::GoldLimit};
-    if (!players.apply(playerId, player_action::SellItems{quantities, static_cast<uint32_t>(total)}).applied)
+    if (!players.apply(playerId, player_action::SellItems{quantities, static_cast<uint32_t>(total)})
+                 .applied)
         return {TradeStatus::Rejected};
     return {TradeStatus::Completed, static_cast<uint32_t>(total)};
 }

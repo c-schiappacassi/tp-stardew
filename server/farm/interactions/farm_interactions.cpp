@@ -25,27 +25,38 @@ std::optional<CropType> FarmInteractions::cropTypeForSeed(ItemId item) {
     }
 }
 
-FarmInteractions::FarmInteractions(FarmTerrain& terrain, CropManager& crops, AnimalManager& animals, DecorationManager& decorations,
-    ChestManager& chests, GroundItems& groundItems):
-    terrain(terrain), crops(crops), animals(animals), decorations(decorations), chests(chests), groundItems(groundItems) {}
+FarmInteractions::FarmInteractions(FarmTerrain& terrain, CropManager& crops, AnimalManager& animals,
+                                   DecorationManager& decorations, ChestManager& chests,
+                                   GroundItems& groundItems):
+        terrain(terrain),
+        crops(crops),
+        animals(animals),
+        decorations(decorations),
+        chests(chests),
+        groundItems(groundItems) {}
 
 bool FarmInteractions::collectNearbyItems(PlayerManager& players, uint16_t playerId) const {
     const auto player = players.snapshot(playerId);
     if (!terrain.isInitialized() || player.getZone() != Zone::Farm)
         return false;
-    return groundItems.collect(players, playerId, [&](const Position& position) { return targeting.hasClearPath(player.getPosition(), position, terrain.getMap()); });
+    return groundItems.collect(players, playerId, [&](const Position& position) {
+        return targeting.hasClearPath(player.getPosition(), position, terrain.getMap());
+    });
 }
 
-bool FarmInteractions::useShovel(const PlayerManager& players, uint16_t playerId, Direction direction, EntityIdGenerator& entityIds) const {
+bool FarmInteractions::useShovel(const PlayerManager& players, uint16_t playerId,
+                                 Direction direction, EntityIdGenerator& entityIds) const {
     const auto player = players.snapshot(playerId);
-    const auto position = targeting.findAdjacentPosition(player, direction, terrain.getMap(), CollisionBox{entity_dimensions::CROP});
+    const auto position = targeting.findAdjacentPosition(player, direction, terrain.getMap(),
+                                                         CollisionBox{entity_dimensions::CROP});
     if (!position) {
         return false;
     }
     const auto tile = CollisionBox{entity_dimensions::DECORATION}.at(*position);
     for (const auto& [id, decoration]: decorations.getDecorations()) {
         if (decoration.getBounds().intersects(tile)) {
-            if (!groundItems.drop(decoration.getPosition(), decoration.getItem(), 1, Quality::None, entityIds)) {
+            if (!groundItems.drop(decoration.getPosition(), decoration.getItem(), 1, Quality::None,
+                                  entityIds)) {
                 return false;
             }
             decorations.remove(id, terrain.getSpace());
@@ -55,13 +66,15 @@ bool FarmInteractions::useShovel(const PlayerManager& players, uint16_t playerId
     return crops.tillSoil(*position, terrain);
 }
 
-bool FarmInteractions::waterCrop(const PlayerManager& players, uint16_t playerId, Direction direction) const {
+bool FarmInteractions::waterCrop(const PlayerManager& players, uint16_t playerId,
+                                 Direction direction) const {
     const auto player = players.snapshot(playerId);
     const auto* crop = targeting.findCropToWater(player, terrain, crops, direction);
     return crop && crops.water(crop->getId());
 }
 
-bool FarmInteractions::collectProduct(const PlayerManager& players, uint16_t playerId, Direction direction, EntityIdGenerator& entityIds) const {
+bool FarmInteractions::collectProduct(const PlayerManager& players, uint16_t playerId,
+                                      Direction direction, EntityIdGenerator& entityIds) const {
     const auto player = players.snapshot(playerId);
     const auto target = targeting.findCollectionTarget(player, terrain, crops, animals, direction);
     if (!target) {
@@ -71,14 +84,17 @@ bool FarmInteractions::collectProduct(const PlayerManager& players, uint16_t pla
         return animals.dropProduction(target->id, groundItems, entityIds);
     }
     const auto& product = target->product;
-    if (!groundItems.drop(target->position, product.item, product.quantity, product.quality, entityIds)) {
+    if (!groundItems.drop(target->position, product.item, product.quantity, product.quality,
+                          entityIds)) {
         return false;
     }
     crops.harvest(target->id, terrain.getSpace());
     return true;
 }
 
-bool FarmInteractions::placeSelectedItem(PlayerManager& players, uint16_t playerId, EntityIdGenerator& entityIds, Direction direction, ItemId item) const {
+bool FarmInteractions::placeSelectedItem(PlayerManager& players, uint16_t playerId,
+                                         EntityIdGenerator& entityIds, Direction direction,
+                                         ItemId item) const {
     const auto player = players.snapshot(playerId);
     const auto cropType = cropTypeForSeed(item);
     CollisionBox box{entity_dimensions::CROP};
@@ -102,7 +118,8 @@ bool FarmInteractions::placeSelectedItem(PlayerManager& players, uint16_t player
     return players.apply(playerId, player_action::RemoveItem{player.getSelectedSlot(), 1}).applied;
 }
 
-bool FarmInteractions::applySelectedItem(PlayerManager& players, uint16_t playerId, EntityIdGenerator& entityIds, Direction direction) const {
+bool FarmInteractions::applySelectedItem(PlayerManager& players, uint16_t playerId,
+                                         EntityIdGenerator& entityIds, Direction direction) const {
     const auto player = players.snapshot(playerId);
     const auto* selectedItem = player.getSelectedItem();
     if (!selectedItem) {
@@ -122,19 +139,23 @@ bool FarmInteractions::applySelectedItem(PlayerManager& players, uint16_t player
     }
 }
 
-bool FarmInteractions::interact(
-    PlayerManager& players, uint16_t playerId, EntityIdGenerator& entityIds, Direction direction, std::chrono::steady_clock::time_point now) const {
+bool FarmInteractions::interact(PlayerManager& players, uint16_t playerId,
+                                EntityIdGenerator& entityIds, Direction direction,
+                                std::chrono::steady_clock::time_point now) const {
     const auto player = players.snapshot(playerId);
     if (player.getZone() != Zone::Farm || !player.canAct()) {
         return false;
     }
     const auto* selectedItem = player.getSelectedItem();
-    if (const auto handled = chests.interact(players, playerId, terrain.getSpace(), terrain.getMap(), groundItems, direction, entityIds, now))
+    if (const auto handled =
+                chests.interact(players, playerId, terrain.getSpace(), terrain.getMap(),
+                                groundItems, direction, entityIds, now))
         return *handled;
     players.apply(playerId, player_action::CloseChest{});
     if (!player.canPerformAction(now))
         return false;
-    const bool usesTool = selectedItem && (selectedItem->item_id == ItemId::WateringCan || selectedItem->item_id == ItemId::Shovel);
+    const bool usesTool = selectedItem && (selectedItem->item_id == ItemId::WateringCan ||
+                                           selectedItem->item_id == ItemId::Shovel);
     if (usesTool && !player.canUseTool(now)) {
         return false;
     }
@@ -145,5 +166,8 @@ bool FarmInteractions::interact(
     if (usesTool) {
         return players.apply(playerId, player_action::UseTool{now}).applied;
     }
-    return players.apply(playerId, player_action::PerformAction{farm_constants::ACTION_ENERGY, farm_constants::ACTION_INTERVAL, now}).applied;
+    return players
+            .apply(playerId, player_action::PerformAction{farm_constants::ACTION_ENERGY,
+                                                          farm_constants::ACTION_INTERVAL, now})
+            .applied;
 }

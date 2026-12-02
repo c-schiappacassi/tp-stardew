@@ -1,7 +1,8 @@
 #pragma once
 
-#include "collision_bounds.h"
 #include "entities/entity_dimensions.h"
+
+#include "collision_bounds.h"
 #include "position.h"
 
 class CollisionBox {

@@ -14,11 +14,14 @@ PlayerManager::PlayerManager(const PlayerConfig& config, const MovementRules& mo
         playerStatus(zones),
         spawns(spawns) {}
 
-ServerStatus PlayerManager::addPlayer(const std::string& name, const PlayerData& appearance,const std::shared_ptr<OutQueue>& output, const PlayerRegistration& registerPlayer) {
+ServerStatus PlayerManager::addPlayer(const std::string& name, const PlayerData& appearance,
+                                      const std::shared_ptr<OutQueue>& output,
+                                      const PlayerRegistration& registerPlayer) {
     return completeEntry(roster.addPlayer(name, appearance, output, registerPlayer));
 }
 
-ServerStatus PlayerManager::resumePlayer(const std::string& name,const std::shared_ptr<OutQueue>& output) {
+ServerStatus PlayerManager::resumePlayer(const std::string& name,
+                                         const std::shared_ptr<OutQueue>& output) {
     return completeEntry(roster.resumePlayer(name, output));
 }
 
@@ -51,12 +54,12 @@ std::map<std::string, PlayerDataLocal> PlayerManager::getPersistencePlayers() co
 
 std::vector<std::string> PlayerManager::playerNames() const {
     std::vector<std::string> names;
-    for (const auto& [id, record] : roster)
-        names.push_back(record.getName());
+    for (const auto& [id, record]: roster) names.push_back(record.getName());
     return names;
 }
 
-void PlayerManager::restorePlayers(const std::map<std::string, PlayerDataLocal>& saved, const std::vector<std::string>& names) {
+void PlayerManager::restorePlayers(const std::map<std::string, PlayerDataLocal>& saved,
+                                   const std::vector<std::string>& names) {
     roster.restorePlayers(saved, names);
 }
 
@@ -156,6 +159,4 @@ PlayerActionResult PlayerManager::apply(uint16_t playerId, const PlayerAction& a
 
 std::vector<Combatant> PlayerManager::combatants() const { return roster.combatants(); }
 
-bool PlayerManager::hasAvailableSlot() const {
-    return roster.hasAvailableSlot();
-}
+bool PlayerManager::hasAvailableSlot() const { return roster.hasAvailableSlot(); }

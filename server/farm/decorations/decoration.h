@@ -1,10 +1,12 @@
 #pragma once
 
 #include <stdexcept>
+
 #include "dtos/furniture_dtos.h"
-#include "game_time.h"
 #include "entities/collision_box.h"
 #include "entities/entity_id.h"
+
+#include "game_time.h"
 #include "position.h"
 #include "protocol_types.h"
 
@@ -16,7 +18,8 @@ private:
     Direction direction;
 
 public:
-    Decoration(EntityId id, const Position& position, ItemId item, Direction direction = Direction::Down);
+    Decoration(EntityId id, const Position& position, ItemId item,
+               Direction direction = Direction::Down);
 
     static bool isDecoration(ItemId item);
     static CollisionBox collisionBoxFor(ItemId item, Direction direction);

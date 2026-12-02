@@ -1,5 +1,4 @@
-#ifndef MAPSELECTOR_H
-#define MAPSELECTOR_H
+#pragma once
 
 #include <QString>
 #include <QWidget>
@@ -9,7 +8,7 @@ class MenuHelpers;
 class QButtonGroup;
 class QLabel;
 
-class MapSelector : public QWidget {
+class MapSelector: public QWidget {
     Q_OBJECT
 
 public:
@@ -26,5 +25,3 @@ private:
     QLabel* customLabel;
     QString customMap;
 };
-
-#endif  // MAPSELECTOR_H

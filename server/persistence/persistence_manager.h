@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "dtos/game_dtos.h"
+
 #include "persistence_dto.h"
 #include "persistence_index.h"
 #include "persistence_reader.h"
@@ -15,11 +16,12 @@ class PersistenceManager {
 public:
     explicit PersistenceManager(const std::filesystem::path& directory);
 
-    std::vector<GameIndexDTO> getGames() const;
+    const std::vector<GameIndexDTO>& getGames() const;
     bool gameExists(const std::string& gameId) const;
     std::string mapPathFor(const std::string& gameId) const;
     std::vector<GameInfoDTO> listGamesFor(const std::string& userName) const;
-    void registerPlayer(const std::string& gameId, const std::string& userName, const PlayerDataLocal& initial);
+    void registerPlayer(const std::string& gameId, const std::string& userName,
+                        const PlayerDataLocal& initial);
     void registerGame(const GameIndexDTO& game);
     void updateGameIndex(const GameIndexDTO& game);
 

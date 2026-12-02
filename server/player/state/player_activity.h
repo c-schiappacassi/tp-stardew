@@ -5,9 +5,10 @@
 #include <optional>
 
 #include "dtos/player_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
+
 #include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
 
 class PlayerActivity {
 private:
@@ -33,7 +34,8 @@ public:
     void faceDirection(Direction requested);
     void stopMovementAfterRelocation();
     void resumeMovement();
-    void startCooldown(std::chrono::steady_clock::time_point now,std::chrono::milliseconds interval);
+    void startCooldown(std::chrono::steady_clock::time_point now,
+                       std::chrono::milliseconds interval);
     void startTool(Direction toolDirection);
     void updateToolState(std::chrono::steady_clock::time_point now);
     bool passOut();

@@ -45,22 +45,29 @@ private:
 
     bool canArrive(const PlayerSnapshot& player, const ReturnPoint& target) const;
     bool enterMine(PlayerManager& players, uint16_t playerId, const ReturnPoint& origin);
-    std::optional<bool> usePortal(PlayerManager& players, uint16_t playerId, const PlayerSnapshot& player);
-    std::optional<bool> useTownPassage(PlayerManager& players, uint16_t playerId, const PlayerSnapshot& player);
+    std::optional<bool> usePortal(PlayerManager& players, uint16_t playerId,
+                                  const PlayerSnapshot& player);
+    std::optional<bool> useTownPassage(PlayerManager& players, uint16_t playerId,
+                                       const PlayerSnapshot& player);
     bool useMinePassage(PlayerManager& players, uint16_t playerId, const PlayerSnapshot& player);
     bool useEntrance(PlayerManager& players, uint16_t playerId, const PlayerSnapshot& player);
-    bool teleportTo(PlayerManager& players, uint16_t playerId, const PlayerSnapshot& player, Zone destination, uint8_t level, std::optional<InteriorLocation> inside);
-    void onTeleport(uint16_t playerId, const PlayerSnapshot& origin, const PlayerSnapshot& destination);
-    void notifyTravel(uint16_t playerId, const PlayerSnapshot& origin, const PlayerSnapshot& arrived);
+    bool teleportTo(PlayerManager& players, uint16_t playerId, const PlayerSnapshot& player,
+                    Zone destination, uint8_t level, std::optional<InteriorLocation> inside);
+    void onTeleport(uint16_t playerId, const PlayerSnapshot& origin,
+                    const PlayerSnapshot& destination);
+    void notifyTravel(uint16_t playerId, const PlayerSnapshot& origin,
+                      const PlayerSnapshot& arrived);
 
 public:
-    WorldTravel(DungeonManager& dungeon, const FarmManager& farm, const TownMap& town, const InteriorRooms& interiors, EntityIdGenerator& ids);
+    WorldTravel(DungeonManager& dungeon, const FarmManager& farm, const TownMap& town,
+                const InteriorRooms& interiors, EntityIdGenerator& ids);
     void configureFarm(const FarmLayout& layout);
     void resetDungeon();
     bool configureEntrance(const DungeonEntrance& data);
     std::optional<Position> getDungeonEntrance(Zone zone) const;
     bool canConnectTown(const TownMap& candidate) const;
     bool use(PlayerManager& players, uint16_t playerId);
-    bool teleport(PlayerManager& players, uint16_t playerId, Zone destination, uint8_t level, std::optional<InteriorLocation> inside);
+    bool teleport(PlayerManager& players, uint16_t playerId, Zone destination, uint8_t level,
+                  std::optional<InteriorLocation> inside);
     void finishDay();
 };

@@ -1,12 +1,13 @@
 #pragma once
 
-#include "trigger.h"
-#include "rising_edge.h"
 #include "../listeners/attack_listener.h"
+
 #include "position.h"
 #include "protocol_types.h"
+#include "rising_edge.h"
+#include "trigger.h"
 
-class AttackTrigger : public Trigger<AttackListener> {
+class AttackTrigger: public Trigger<AttackListener> {
     RisingEdge edge;
 
 public:

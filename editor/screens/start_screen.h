@@ -2,7 +2,7 @@
 
 #include <QWidget>
 
-class StartScreen : public QWidget {
+class StartScreen: public QWidget {
     Q_OBJECT
 
 public:

@@ -4,9 +4,10 @@
 #include <string>
 
 #include "../../world/hud/dialog_view.h"
+
 #include "modal_layer.h"
 
-class GameCodeLayer : public ModalLayer {
+class GameCodeLayer: public ModalLayer {
 private:
     DialogView::Spec dialog;
 

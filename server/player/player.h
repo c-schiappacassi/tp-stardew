@@ -4,24 +4,24 @@
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
 
+#include "dtos/interior_dtos.h"
+#include "dtos/inventory_dtos.h"
+#include "dtos/player_dtos.h"
 #include "inventory/inventory.h"
 #include "queries/player_snapshot.h"
 #include "state/player_activity.h"
 #include "state/player_location.h"
 #include "state/player_vitals.h"
 
-#include <stdexcept>
-#include "dtos/interior_dtos.h"
-#include "dtos/inventory_dtos.h"
-#include "dtos/player_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
 #include "game_time.h"
 #include "player_config.h"
+#include "position.h"
+#include "protocol_types.h"
 
 class Player {
     friend class PlayerSnapshot;
@@ -44,7 +44,8 @@ private:
     void resetActivity();
 
 public:
-    Player(const PlayerData& initialData, uint8_t inventoryCapacity, uint16_t maxHealth,uint16_t maxEnergy, uint32_t initialGold, const PlayerConfig& config = {});
+    Player(const PlayerData& initialData, uint8_t inventoryCapacity, uint16_t maxHealth,
+           uint16_t maxEnergy, uint32_t initialGold, const PlayerConfig& config = {});
 
     const std::string& getCharacterName() const;
     void setMovement(Direction direction);
@@ -59,8 +60,10 @@ public:
     uint8_t getDungeonLevel() const;
     const Position& getPosition() const;
     const std::optional<InteriorLocation>& getInterior() const;
-    bool changeLocation(Zone destination, uint8_t level, const Position& target,std::optional<InteriorLocation> inside = std::nullopt);
-    bool restoreLocation(Zone destination, uint8_t level, const Position& target,std::optional<InteriorLocation> inside = std::nullopt);
+    bool changeLocation(Zone destination, uint8_t level, const Position& target,
+                        std::optional<InteriorLocation> inside = std::nullopt);
+    bool restoreLocation(Zone destination, uint8_t level, const Position& target,
+                         std::optional<InteriorLocation> inside = std::nullopt);
     bool canReach(const Position& target, uint16_t range) const;
     CollisionBounds getCollisionBounds(const Position& position) const;
     Position getCollisionCenter() const;
@@ -79,11 +82,15 @@ public:
     void restoreVitals();
 
     bool canPerformAction(std::chrono::steady_clock::time_point now) const;
-    bool performAction(uint16_t energyCost, std::chrono::milliseconds interval,std::chrono::steady_clock::time_point now);
-    bool canUsePickaxe(std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now()) const;
-    bool canUseTool(std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now()) const;
+    bool performAction(uint16_t energyCost, std::chrono::milliseconds interval,
+                       std::chrono::steady_clock::time_point now);
+    bool canUsePickaxe(
+            std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now()) const;
+    bool canUseTool(
+            std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now()) const;
     bool useTool(std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now());
-    void updateToolState(std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now());
+    void updateToolState(
+            std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now());
 
     uint16_t receiveDamage(uint16_t damage, std::chrono::steady_clock::time_point now);
     uint16_t getSwordDamage() const;

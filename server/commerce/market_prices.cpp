@@ -1,8 +1,8 @@
 #include "market_prices.h"
 
-#include "server_constants.h"
-
 #include <stdexcept>
+
+#include "server_constants.h"
 
 uint64_t MarketPrices::buyingPrice(uint64_t basePrice) const {
     if (hasDiscount()) {

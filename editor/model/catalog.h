@@ -31,9 +31,7 @@ struct ElementId {
     ElementKind kind;
     int id;
 
-    bool operator==(const ElementId& other) const {
-        return kind == other.kind && id == other.id;
-    }
+    bool operator==(const ElementId& other) const { return kind == other.kind && id == other.id; }
 };
 
 ElementId buildingElement(BuildingId id);

@@ -1,21 +1,22 @@
 #include "game_completed_layer.h"
 
 #include <memory>
+#include <string>
 #include <utility>
 
 #include "../../render_info.h"
 #include "../../state.h"
-
-#include <string>
 #include "dtos/command_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
+
 #include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
 
 GameCompletedLayer::GameCompletedLayer(std::string name): player_name(std::move(name)) {}
 
 void GameCompletedLayer::request_exit(Out& out) {
-    if (exit_requested) return;
+    if (exit_requested)
+        return;
     exit_requested = true;
     out.push_back(std::make_shared<DisconnectDTO>(player_name));
 }

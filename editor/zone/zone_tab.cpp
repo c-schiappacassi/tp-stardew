@@ -8,10 +8,14 @@
 namespace {
 int leftFor(ElementId element, int x) { return x - ElementCatalog::infoOf(element).tilesWidth / 2; }
 int topFor(ElementId element, int y) { return y - ElementCatalog::infoOf(element).tilesHeight + 1; }
-}
+}  // namespace
 
-ZoneTab::ZoneTab(ZoneMap& zone, const Sprites& sprites, const std::vector<TileTextureId>& floors, const std::vector<ElementId>& elements, QWidget* parent):
-        QWidget(parent), zone(zone), canvas(new ZoneCanvas(zone, sprites, this)), current{Tool::Kind::Move, {}, {}} {
+ZoneTab::ZoneTab(ZoneMap& zone, const Sprites& sprites, const std::vector<TileTextureId>& floors,
+                 const std::vector<ElementId>& elements, QWidget* parent):
+        QWidget(parent),
+        zone(zone),
+        canvas(new ZoneCanvas(zone, sprites, this)),
+        current{Tool::Kind::Move, {}, {}} {
     SideBar* sideBar = new SideBar(sprites, floors, elements, this);
 
     QHBoxLayout* layout = new QHBoxLayout(this);

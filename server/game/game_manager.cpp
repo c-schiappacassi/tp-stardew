@@ -1,16 +1,16 @@
 #include "game_manager.h"
 
-#include "server_constants.h"
-
 #include <exception>
 #include <utility>
 
-#include "game.h"
 #include "loading/game_loader.h"
 #include "sessions/game_sessions.h"
 
+#include "game.h"
+#include "server_constants.h"
+
 GameManager::GameManager(const GameConfig& config):
-    config(config), persistence(server_constants::SAVES), games(persistence.getGames()) {}
+        config(config), persistence(server_constants::SAVES), games(persistence.getGames()) {}
 
 GameManager::~GameManager() { stopAll(); }
 
@@ -22,12 +22,14 @@ void GameManager::startGame(const std::string& id, const std::shared_ptr<Game>& 
     games.start(id, game);
 }
 
-GameSession GameManager::createGame(const CreateGameDTO& dto, const std::shared_ptr<OutQueue>& output) {
+GameSession GameManager::createGame(const CreateGameDTO& dto,
+                                    const std::shared_ptr<OutQueue>& output) {
     std::lock_guard<std::mutex> lock(lifecycleMtx);
     try {
         const auto id = games.reserveGameId();
         auto prepared = GameLoader::prepare(dto.mapPath, dto.worldId, config.interiors);
-        auto game = std::make_shared<Game>(id, dto.gameName, dto.worldId, std::move(prepared), config);
+        auto game =
+                std::make_shared<Game>(id, dto.gameName, dto.worldId, std::move(prepared), config);
         auto session = game->createGame(dto, output);
         if (session.status.status != StatusCode::Ok)
             return session;
@@ -38,7 +40,8 @@ GameSession GameManager::createGame(const CreateGameDTO& dto, const std::shared_
         startGame(id, game);
         return session;
     } catch (const std::exception& error) {
-        return GameSessions::failure(std::string(server_constants::COULD_NOT_CREATE_GAME_PREFIX) + error.what());
+        return GameSessions::failure(std::string(server_constants::COULD_NOT_CREATE_GAME_PREFIX) +
+                                     error.what());
     }
 }
 
@@ -53,7 +56,8 @@ std::shared_ptr<Game> GameManager::loadSavedGame(const std::string& code) {
         mapPath = persistence.mapPathFor(code);
     }
     auto prepared = GameLoader::prepare(mapPath, saved.mapId, config.interiors);
-    auto game = std::make_shared<Game>(saved.id, saved.farmName, saved.mapId, std::move(prepared), config, ChatServices{}, saved.worldSeed);
+    auto game = std::make_shared<Game>(saved.id, saved.farmName, saved.mapId, std::move(prepared),
+                                       config, ChatServices{}, saved.worldSeed);
     game->restorePersistenceData(saved);
     return game;
 }
@@ -75,11 +79,13 @@ GameSession GameManager::joinGame(const JoinGameDTO& dto, const std::shared_ptr<
             startGame(dto.code, game);
         return session;
     } catch (const std::exception& error) {
-        return GameSessions::failure(std::string(server_constants::ERROR_RESTORING_THE_GAME_PREFIX) + error.what());
+        return GameSessions::failure(
+                std::string(server_constants::ERROR_RESTORING_THE_GAME_PREFIX) + error.what());
     }
 }
 
-GameSession GameManager::resumeGame(const ResumeGameDTO& dto, const std::shared_ptr<OutQueue>& output) {
+GameSession GameManager::resumeGame(const ResumeGameDTO& dto,
+                                    const std::shared_ptr<OutQueue>& output) {
     std::lock_guard<std::mutex> lock(lifecycleMtx);
     try {
         if (const auto game = games.find(dto.gameId)) {
@@ -94,7 +100,8 @@ GameSession GameManager::resumeGame(const ResumeGameDTO& dto, const std::shared_
         startGame(dto.gameId, game);
         return session;
     } catch (const std::exception& error) {
-        return GameSessions::failure(std::string(server_constants::ERROR_RESTORING_THE_GAME_PREFIX) + error.what());
+        return GameSessions::failure(
+                std::string(server_constants::ERROR_RESTORING_THE_GAME_PREFIX) + error.what());
     }
 }
 
@@ -122,7 +129,8 @@ CommandSubmission GameManager::disconnectPlayer(const std::string& gameId, uint1
     return CommandSubmission::Enqueued;
 }
 
-CommandSubmission GameManager::enqueueCommand(const std::string& gameId, uint16_t playerId, std::shared_ptr<CommandDTO> command) {
+CommandSubmission GameManager::enqueueCommand(const std::string& gameId, uint16_t playerId,
+                                              std::shared_ptr<CommandDTO> command) {
     if (command && command->type() == MessageType::ExitGame) {
         return disconnectPlayer(gameId, playerId);
     }
@@ -148,7 +156,8 @@ qtStatus GameManager::checkJoin(const CheckCodeDTO& dto) {
         }
     } catch (const std::exception& error) {
         reply.status = StatusCode::Error;
-        reply.errorMsg = std::string(server_constants::ERROR_RESTORING_THE_GAME_PREFIX) + error.what();
+        reply.errorMsg =
+                std::string(server_constants::ERROR_RESTORING_THE_GAME_PREFIX) + error.what();
     }
     return reply;
 }

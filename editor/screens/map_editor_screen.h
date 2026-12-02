@@ -2,14 +2,16 @@
 
 #include <QString>
 #include <QWidget>
+
 #include "model/world_map.h"
 #include "zone/sprites.h"
 
-class MapEditorScreen : public QWidget {
+class MapEditorScreen: public QWidget {
     Q_OBJECT
 
 public:
-    MapEditorScreen(const WorldMap& startingMap, const QString& filePath, QWidget* parent = nullptr);
+    MapEditorScreen(const WorldMap& startingMap, const QString& filePath,
+                    QWidget* parent = nullptr);
 
 signals:
     void backRequested();

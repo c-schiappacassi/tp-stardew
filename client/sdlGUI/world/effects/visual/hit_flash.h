@@ -1,9 +1,10 @@
 #pragma once
 
 #include "../listeners/health_listener.h"
+
 #include "tint_emitter.h"
 
-class HitFlash : public HealthListener {
+class HitFlash: public HealthListener {
     TintEmitter& vfx;
 
 public:

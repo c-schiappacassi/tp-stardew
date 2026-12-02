@@ -2,9 +2,12 @@
 
 SoundId FootstepSound::sound_for(Zone zone) {
     switch (zone) {
-        case Zone::Dungeon: return SoundId::StepStone;
-        case Zone::InsideHouse: return SoundId::StepWood;
-        default: return SoundId::StepGrass;  // Farm y Town
+        case Zone::Dungeon:
+            return SoundId::StepStone;
+        case Zone::InsideHouse:
+            return SoundId::StepWood;
+        default:
+            return SoundId::StepGrass;  // Farm y Town
     }
 }
 

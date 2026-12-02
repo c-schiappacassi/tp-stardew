@@ -8,7 +8,9 @@ void CombatProgress::defeat(uint16_t playerId, uint8_t room, const Enemy& enemy)
         case EnemyType::Skeleton:
             evidence.skeletonRooms.insert(room);
             for (uint8_t first = 1; first <= 8; ++first) {
-                if (evidence.skeletonRooms.contains(first) && evidence.skeletonRooms.contains(first + 1) && evidence.skeletonRooms.contains(first + 2)) {
+                if (evidence.skeletonRooms.contains(first) &&
+                    evidence.skeletonRooms.contains(first + 1) &&
+                    evidence.skeletonRooms.contains(first + 2)) {
                     completed.skeletons = true;
                 }
             }
@@ -64,4 +66,6 @@ void CombatProgress::leave(uint16_t playerId, bool survived) {
 
 const CombatProgressData& CombatProgress::data() const { return completed; }
 
-bool CombatProgress::complete() const { return completed.skeletons && completed.orcs && completed.vampires && completed.skull; }
+bool CombatProgress::complete() const {
+    return completed.skeletons && completed.orcs && completed.vampires && completed.skull;
+}

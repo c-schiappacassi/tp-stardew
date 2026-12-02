@@ -29,7 +29,8 @@ public:
     uint16_t swordDamage(uint16_t normalDamage) const;
 
     void consumeEnergy(uint16_t cost);
-    uint16_t receiveDamage(uint16_t damage, std::chrono::steady_clock::time_point now,std::chrono::milliseconds grace);
+    uint16_t receiveDamage(uint16_t damage, std::chrono::steady_clock::time_point now,
+                           std::chrono::milliseconds grace);
     void clearDamageGrace();
     void applyCombatBonus();
     void recover(bool rested);

@@ -1,17 +1,18 @@
 #pragma once
 
-#include <toml++/toml.h>
-
 #include <cstdint>
 #include <map>
 #include <string>
 #include <vector>
 
+#include <toml++/toml.h>
+
 #include "dtos/inventory_dtos.h"
 #include "dtos/player_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
+
 #include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
 
 class SerializationUtils {
 public:

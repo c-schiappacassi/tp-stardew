@@ -3,9 +3,9 @@
 #include <cstdint>
 
 #include "chat/commands/trade_command.h"
-#include "protocol_types.h"
-
 #include "commerce/commerce_types.h"
+
+#include "protocol_types.h"
 
 class MarketPrices;
 class MerchantCatalog;
@@ -20,6 +20,8 @@ class MerchantTrade {
 public:
     MerchantTrade(WorldManager& world, const MarketPrices& prices, const MerchantCatalog& catalog);
 
-    TradeResult buy(PlayerManager& players, uint16_t playerId, NpcId merchant, const TradeCommand& command) const;
-    TradeResult sell(PlayerManager& players, uint16_t playerId, NpcId merchant, const TradeCommand& command) const;
+    TradeResult buy(PlayerManager& players, uint16_t playerId, NpcId merchant,
+                    const TradeCommand& command) const;
+    TradeResult sell(PlayerManager& players, uint16_t playerId, NpcId merchant,
+                     const TradeCommand& command) const;
 };

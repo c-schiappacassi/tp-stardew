@@ -31,5 +31,6 @@ public:
     void acknowledge(uint16_t playerId, const Player& player, bool multiplayer);
     bool cancel(uint16_t playerId, Player& player, const PlayerSpawnSource& spawns);
     void forgetConfirmation(uint16_t playerId);
-    bool advance(std::chrono::milliseconds time, std::span<const Participant> players,const PlayerSpawnSource& spawns);
+    bool advance(std::chrono::milliseconds time, std::span<const Participant> players,
+                 const PlayerSpawnSource& spawns);
 };

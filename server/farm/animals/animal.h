@@ -1,19 +1,20 @@
 #pragma once
 
-#include <cstdint>
 #include <chrono>
+#include <cstdint>
 #include <optional>
 #include <random>
-
 #include <stdexcept>
+
 #include "dtos/farm_dtos.h"
-#include "protocol_types.h"
-#include "position.h"
-#include "game_time.h"
-#include "animal_movement.h"
-#include "animal_species.h"
 #include "entities/entity_id.h"
 #include "farm/farm_product.h"
+
+#include "animal_movement.h"
+#include "animal_species.h"
+#include "game_time.h"
+#include "position.h"
+#include "protocol_types.h"
 
 class AnimalManager;
 
@@ -31,12 +32,11 @@ private:
     void advanceMovement(Placement& placement, std::mt19937& random);
 
 protected:
-    enum class ProductionMode {
-        WaitForCollection,
-        Accumulate
-    };
+    enum class ProductionMode { WaitForCollection, Accumulate };
 
-    Animal(EntityId id, const Position& base, AnimalType type,std::chrono::milliseconds productionInterval,const AnimalMovementConfig& movementConfig = {});
+    Animal(EntityId id, const Position& base, AnimalType type,
+           std::chrono::milliseconds productionInterval,
+           const AnimalMovementConfig& movementConfig = {});
     void advanceProduction(std::chrono::milliseconds elapsed, ProductionMode mode);
 
 public:

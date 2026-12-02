@@ -2,16 +2,18 @@
 
 #include <cstdint>
 #include <vector>
-#include "../protocol_types.h"
+
 #include "../position.h"
+#include "../protocol_types.h"
+
 #include "loot_dtos.h"
 
-struct EnemyData{
+struct EnemyData {
     uint32_t id = 0;
-    Position pos{0,0};
+    Position pos{0, 0};
     Direction dir{Direction::None};
-    EnemyType type=EnemyType::Skeleton;
-    EnemyState state=EnemyState::Idle;
+    EnemyType type = EnemyType::Skeleton;
+    EnemyState state = EnemyState::Idle;
 };
 
 struct EnemySnapshot: EnemyData {

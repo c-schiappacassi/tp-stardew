@@ -5,10 +5,13 @@
 #include "player/player_manager.h"
 #include "world/interiors/interior_rooms.h"
 
-WorldInteractions::WorldInteractions(DungeonManager& dungeon, FarmManager& farm, InteriorRooms& interiors, EntityIdGenerator& ids):
-    dungeon(dungeon), farm(farm), interiors(interiors), entityIds(ids) {}
+WorldInteractions::WorldInteractions(DungeonManager& dungeon, FarmManager& farm,
+                                     InteriorRooms& interiors, EntityIdGenerator& ids):
+        dungeon(dungeon), farm(farm), interiors(interiors), entityIds(ids) {}
 
-void WorldInteractions::useSelectedItem(PlayerManager& players, uint16_t playerId, Direction direction, std::chrono::steady_clock::time_point now) {
+void WorldInteractions::useSelectedItem(PlayerManager& players, uint16_t playerId,
+                                        Direction direction,
+                                        std::chrono::steady_clock::time_point now) {
     const auto player = players.snapshot(playerId);
     if (!player.canAct())
         return;
@@ -21,7 +24,8 @@ void WorldInteractions::useSelectedItem(PlayerManager& players, uint16_t playerI
     }
 }
 
-void WorldInteractions::depositInChest(PlayerManager& players, uint16_t playerId, const ItemTransferDTO& command) {
+void WorldInteractions::depositInChest(PlayerManager& players, uint16_t playerId,
+                                       const ItemTransferDTO& command) {
     switch (players.snapshot(playerId).getZone()) {
         case Zone::Farm:
             farm.depositInChest(players, playerId, command);
@@ -37,7 +41,8 @@ void WorldInteractions::depositInChest(PlayerManager& players, uint16_t playerId
     }
 }
 
-void WorldInteractions::withdrawFromChest(PlayerManager& players, uint16_t playerId, const SelectItemDTO& command) {
+void WorldInteractions::withdrawFromChest(PlayerManager& players, uint16_t playerId,
+                                          const SelectItemDTO& command) {
     switch (players.snapshot(playerId).getZone()) {
         case Zone::Farm:
             farm.withdrawFromChest(players, playerId, command);
@@ -53,7 +58,8 @@ void WorldInteractions::withdrawFromChest(PlayerManager& players, uint16_t playe
     }
 }
 
-void WorldInteractions::collectNearbyItems(PlayerManager& players, const std::vector<uint16_t>& playerIds) {
+void WorldInteractions::collectNearbyItems(PlayerManager& players,
+                                           const std::vector<uint16_t>& playerIds) {
     for (const auto id: playerIds) {
         const auto zone = players.snapshot(id).getZone();
         if (zone == Zone::Farm)

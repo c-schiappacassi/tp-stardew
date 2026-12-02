@@ -4,10 +4,12 @@
 #include <utility>
 
 std::size_t ChatView::chars_in(int width) {
-    return static_cast<std::size_t>(std::max(1, (width + chat_font::GLYPH_GAP * TEXT_PX) / ADVANCE));
+    return static_cast<std::size_t>(
+            std::max(1, (width + chat_font::GLYPH_GAP * TEXT_PX) / ADVANCE));
 }
 
-std::vector<ChatView::Line> ChatView::wrap(const std::string& text, std::size_t width, std::size_t name_len) {
+std::vector<ChatView::Line> ChatView::wrap(const std::string& text, std::size_t width,
+                                           std::size_t name_len) {
     std::vector<Line> lines;
     std::size_t pos = 0;
 
@@ -44,25 +46,31 @@ std::vector<ChatView::Line> ChatView::wrap(const std::string& text, std::size_t 
 
 void ChatView::draw_line(const UiBox& row, const Line& line) {
     row.text<ChatFont>(line.text.substr(0, line.name_len), NAME, Anchor::TopLeft);
-    row.text<ChatFont>(line.text.substr(line.name_len), TEXT, Anchor::TopLeft, static_cast<int>(line.name_len) * ADVANCE);
+    row.text<ChatFont>(line.text.substr(line.name_len), TEXT, Anchor::TopLeft,
+                       static_cast<int>(line.name_len) * ADVANCE);
 }
 
-std::size_t ChatView::draw_messages(const RenderInfo& ctx, const UiBox& log, int w, std::size_t visible, std::size_t scroll) {
+std::size_t ChatView::draw_messages(const RenderInfo& ctx, const UiBox& log, int w,
+                                    std::size_t visible, std::size_t scroll) {
     const std::size_t width = chars_in(w - 2 * PAD);
 
     std::vector<Line> newest_first;
     const auto& history = ctx.state.get_chat_history();
-    for (auto msg = history.rbegin(); msg != history.rend() && newest_first.size() < MAX_SCROLLBACK_LINES; ++msg) {
+    for (auto msg = history.rbegin();
+         msg != history.rend() && newest_first.size() < MAX_SCROLLBACK_LINES; ++msg) {
         const std::string prefix = msg->sender + ": ";
         const std::vector<Line> lines = wrap(prefix + msg->text, width, prefix.size());
         newest_first.insert(newest_first.end(), lines.rbegin(), lines.rend());
     }
 
-    const std::size_t max_scroll = newest_first.size() > visible ? newest_first.size() - visible : 0;
+    const std::size_t max_scroll =
+            newest_first.size() > visible ? newest_first.size() - visible : 0;
     scroll = std::min(scroll, max_scroll);
     const std::size_t count = std::min(newest_first.size() - scroll, visible);
     for (std::size_t i = 0; i < count; ++i) {
-        draw_line(log.sub(PAD, PAD + static_cast<int>(visible - 1 - i) * LINE_H, w - 2 * PAD, LINE_H), newest_first[scroll + i]);
+        draw_line(
+                log.sub(PAD, PAD + static_cast<int>(visible - 1 - i) * LINE_H, w - 2 * PAD, LINE_H),
+                newest_first[scroll + i]);
     }
     return max_scroll;
 }
@@ -74,11 +82,13 @@ void ChatView::draw_input(const UiBox& box, int w, const std::string& input) {
 
     line.text<ChatFont>(shown, TEXT, Anchor::TopLeft);
     if ((SDL_GetTicks() / CURSOR_BLINK_MS) % 2 == 0) {
-        line.sub(static_cast<int>(shown.size()) * ADVANCE, 0, TEXT_PX, chat_font::CAP_H * TEXT_PX).fill(TEXT.color);
+        line.sub(static_cast<int>(shown.size()) * ADVANCE, 0, TEXT_PX, chat_font::CAP_H * TEXT_PX)
+                .fill(TEXT.color);
     }
 }
 
-std::size_t ChatView::draw(const RenderInfo& ctx, const std::string& input, bool typing, std::size_t scroll) const {
+std::size_t ChatView::draw(const RenderInfo& ctx, const std::string& input, bool typing,
+                           std::size_t scroll) {
     const UiBox screen = UiBox::screen(ctx);
     const SDL2pp::Rect& out = screen.get_rect();
     const int w = std::min(CHAT_W, out.w / screen.get_unit() / 2);

@@ -1,13 +1,13 @@
-#ifndef NEWGAMESCREEN_H
-#define NEWGAMESCREEN_H
+#pragma once
+
+#include <string>
 
 #include "character_screen.h"
-#include <string>
 
 class QLineEdit;
 class MapSelector;
 
-class NewGameScreen : public CharacterScreen {
+class NewGameScreen: public CharacterScreen {
     Q_OBJECT
 
 public:
@@ -22,5 +22,3 @@ private:
     QLineEdit* farmNameInput;
     MapSelector* mapSelector;
 };
-
-#endif  // NEWGAMESCREEN_H

@@ -5,10 +5,12 @@
 std::span<const AnimalType> animalTypesForSpecies(AnimalSpecies species) {
     static constexpr std::array cows{AnimalType::BrownCow, AnimalType::WhiteCow};
     static constexpr std::array chickens{AnimalType::BrownChicken, AnimalType::WhiteChicken,
-                                        AnimalType::BlueChicken, AnimalType::VoidChicken};
+                                         AnimalType::BlueChicken, AnimalType::VoidChicken};
     switch (species) {
-        case AnimalSpecies::Cow: return cows;
-        case AnimalSpecies::Chicken: return chickens;
+        case AnimalSpecies::Cow:
+            return cows;
+        case AnimalSpecies::Chicken:
+            return chickens;
     }
     return {};
 }

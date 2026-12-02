@@ -6,9 +6,10 @@
 #include <string>
 
 #include "../../world/hud/chest_inventory_view.h"
+
 #include "modal_layer.h"
 
-class ChestLayer : public ModalLayer {
+class ChestLayer: public ModalLayer {
 private:
     std::string player_name;
     ChestInventoryView view;

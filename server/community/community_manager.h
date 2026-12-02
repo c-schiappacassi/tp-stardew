@@ -2,9 +2,9 @@
 
 #include <memory>
 
-#include "dtos/community_dtos.h"
 #include "community/application/community_rewards.h"
 #include "community/domain/community_center.h"
+#include "dtos/community_dtos.h"
 #include "persistence/community_center/community_save_data.h"
 
 class CommerceManager;
