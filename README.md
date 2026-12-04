@@ -11,7 +11,7 @@
 
 # Tecnologías y librerías del TP
 
--El cliente, el servidor y el editor de mapas están hechos en C++20.
+- El cliente, el servidor y el editor de mapas están hechos en C++20.
 
 ## Juego e interfaces
 
@@ -25,17 +25,26 @@
 - GoogleTest se usa para escribir las pruebas y CTest para ejecutarlas.
 - pre-commit ejecuta clang-format, cpplint y cppcheck para verificar el formato y la calidad del código.
 
-## Licencia de SOCKET:
+# Licencias
 
--Para este TP se utilizo la implementacion de "https://github.com/eldipa/hands-on-sockets-in-cpp" provista por la catedra para el socket
+## Licencias de implementación
+- Para este TP se utilizo la implementación del [Socket](https://github.com/eldipa/hands-on-sockets-in-cpp) provista por la catedra.
 
-## Licencia de THREAD Y QUEUE
+- Para este Tp se utilizo la implementación de [Thread y Queue](https://github.com/eldipa/hands-on-threads/tree/master/libs) provista por la cátedra.
 
--Para este Tp se utilizo la implementacion de "https://github.com/eldipa/hands-on-threads/tree/master/libs" provista por la catedra para el THREAD Y QUEUE
-
-## Licencia de SONIDOS:
-- https://sounds.spriters-resource.com/pc_computer/stardewvalley/
+## Licencias de assets
+### Sonidos:
+Todos los archivos .wav utilizados en el proyecto fueron provistos por [The Sounds Resource](https://sounds.spriters-resource.com/pc_computer/stardewvalley/)
   
-## Licencia de SPRITES:
-- https://www.spriters-resource.com/pc_computer/stardewvalley/
-- https://github.com/Huu-Yuu/StardewValley-Assets
+### Sprites:
+Para los sprites utilizados, se usaron dos fuentes:
+- [The Spriters Resource](https://www.spriters-resource.com/pc_computer/stardewvalley/)
+- [Stardew Valley Game Assets Repository de Huu-Yuu](https://github.com/Huu-Yuu/StardewValley-Assets)
+
+
+
+
+# Video promocional
+
+El video promocional se encuentra en [Youtube](https://youtu.be/KT4gJfIxknw) y es accesible para cualquiera con el link.
+Tambien, es accesible desde [Drive](https://drive.google.com/file/d/1E2ZMBMgF1CaiUpEzskOlg12j9-M8yjIl/view?usp=sharing), con privilegios de Viewer para cualquiera con el link.
