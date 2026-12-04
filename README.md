@@ -9,51 +9,33 @@
 | Luisana Agrenci       | 111801 |
 
 
+# Tecnologías y librerías del TP
 
-# README del Template de la catedra
+-El cliente, el servidor y el editor de mapas están hechos en C++20.
 
-## Ejemplo de CMAKE para el TP Final
+## Juego e interfaces
 
-**Importante:** el primer commit de este repositorio tiene el setup
-básico para el TP Final que incluye la instalación de la lib de Google
-Tests, `SDL2` y `SDL2pp` (el wrapper de C++).
+- SDL2 y SDL2pp manejan los gráficos 2D, el teclado y el mouse durante la partida.
+- SDL2_image carga los sprites y SDL2_mixer reproduce el audio. La compilación del cliente también incluye SDL2_ttf para soporte de fuentes.
+- Qt 6 Widgets se usa para los menús del cliente, la selección de personajes y el editor de mapas.
 
-El resto de los commits son a modo de ejemplo de como se pueden
-agregar mas código fuente al proyecto.
+## Herramientas de desarrollo
 
-Este ejemplo **no** incluye instalarse otras libs que son dependencias
-tanto de `SDL2` como de `SDL2pp` (pero si estan documentadas en el
-`CMakeFile` para Xubuntu 24.04).
+- CMake configura la compilación y Make ofrece comandos para compilar, ejecutar y probar el proyecto.
+- GoogleTest se usa para escribir las pruebas y CTest para ejecutarlas.
+- pre-commit ejecuta clang-format, cpplint y cppcheck para verificar el formato y la calidad del código.
 
-Este repo **no** incluye tampoco un instalador.
+## Licencia de SOCKET:
 
-**Se deben agregar las librerias necesarias y el instalador.**
+-Para este TP se utilizo la implementacion de "https://github.com/eldipa/hands-on-sockets-in-cpp" provista por la catedra para el socket
 
-También el ejemplo usa una estructura de carpetas muy simple:
+## Licencia de THREAD Y QUEUE
 
-```
-client/
-server/
-editor/
-common/
-```
+-Para este Tp se utilizo la implementacion de "https://github.com/eldipa/hands-on-threads/tree/master/libs" provista por la catedra para el THREAD Y QUEUE
 
-Bien se puede mejorar (cambiando el cmakefile) agregando mas
-sub-carpetas.
-
-Asi tambien **deben** ser cambiados los *targets* del cmake (`taller_client`,
-`taller_server`, ...) por nombres mas acordes al TP que se este
-haciendo.
-
-Tambien, por default solo se compila una version *debug* sin
-optimizar. Si se quiere compilar binarios optimizados
-(lo que cmake llama *release*) se puede, solo hay modificar
-cmake.
-
-Aprender del ejemplo para saber como extenderlo!
-
-**Importante:** este repositorio **no** incluye pre-commits hooks,
-ni scripts adicionales (como correr valgrind).
-
-**Eso esta a cargo de los estudiantes,** tal como fue mostrado
-en los tps individuales, recaps y hands-on.
+## Licencia de SONIDOS:
+- https://sounds.spriters-resource.com/pc_computer/stardewvalley/
+  
+## Licencia de SPRITES:
+- https://www.spriters-resource.com/pc_computer/stardewvalley/
+- https://github.com/Huu-Yuu/StardewValley-Assets
